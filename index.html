@@ -1899,8 +1899,6 @@ function customListsHTML(){
 const DEFAULT_SETTINGS={image_quality:"hd",accent:"red",theme:"onyx",reduce_motion:false,reduce_transparency:false,hero_autoplay:true,hero_interval_secs:9,home_hero:true,home_recommendations:true,player_autoplay:true,player_subtitles:true,player_quality_selector:true,player_skip_intro:true,player_thumbnails:true,player_auto_next:false,player_resume:true,player_auto_complete:true,player_autosave_secs:10,search_history_enabled:true,profile_name:"Invitado",sync_depth:10,sync_enabled:true,sync_interval_days:7,continue_watching_limit:20,start_fullscreen:true,ask_profile_on_start:true,show_toasts:true,toast_duration_secs:3,ui_scale:"md",shortcuts_enabled:true,window_always_on_top:false};
 const SETTING_GROUPS=[
  ["Apariencia",[
-  ["accent","Color de acento","select",[["red","Rojo"],["crimson","Carmesí"],["ruby","Rubí"],["amber","Ámbar"],["emerald","Esmeralda"],["blue","Azul"],["violet","Violeta"]]],
-  ["theme","Tema","select",[["onyx","Ónix"],["graphite","Grafito"],["midnight","Medianoche"],["plum","Ciruela"]]],
   ["ui_scale","Tamaño de interfaz","select",[["sm","Pequeño"],["md","Normal"],["lg","Grande"]]],
   ["image_quality","Calidad de imágenes","select",[["sd","SD"],["hd","HD"],["fhd","Full HD"]]],
   ["reduce_motion","Reducir movimiento","bool"],["reduce_transparency","Reducir transparencias","bool"]]],
@@ -1914,10 +1912,7 @@ function settingsHTML(onlyGroup=""){
     if(type==="select")return `<div class="setting"><div><b>${label}</b></div><select class="input" name="${key}">${opts.map(([v,l])=>`<option value="${v}" ${cur[key]===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
     return `<div class="setting"><div><b>${label}</b></div><input class="input" type="number" min="0" max="999" name="${key}" value="${esc(cur[key])}"></div>`;
   }).join("")}</div>`).join("")}
-  ${(!onlyGroup||onlyGroup==="Apariencia")?`<h3 style="margin:24px 0 12px">Extras</h3><div class="settings-grid">
-    <div class="setting"><div><b>Tema claro/oscuro</b><p>Extras sincronizados</p></div><select class="input" name="extras_theme"><option value="dark" ${state.extras.theme!=="light"?"selected":""}>Oscuro</option><option value="light" ${state.extras.theme==="light"?"selected":""}>Claro</option></select></div>
-    <div class="setting"><div><b>Modo maratón</b><p>${state.extras.marathon?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="extras_marathon" ${state.extras.marathon?"checked":""}><i></i></label></div>
-  </div>`:""}<div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn red">Guardar ajustes</button></div></div></form>`;
+<div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn red">Guardar ajustes</button></div></div></form>`;
 }
 function accountDataHTML(){
   const u=state.user;
@@ -2407,6 +2402,7 @@ function findItem(type,id){
 const CONFIG_CATS=[
  ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
  ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
+ ["seguridad","Cuenta y seguridad","Cambiar contraseña y correo","lock"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
@@ -2446,6 +2442,7 @@ function configPageHTML(slug){
     <div style="margin-top:16px">${customListsHTML()}</div>
     <div style="margin-top:16px">${accountDataHTML()}</div>`;
   }
+  else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
   else if(slug==="ayuda")inner=privacyHTML();
   else if(slug==="acerca"){
