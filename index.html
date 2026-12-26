@@ -1376,10 +1376,76 @@ img{background:rgba(255,255,255,.04)}
   .detail-actions{justify-content:center!important;gap:56px;max-width:620px;margin:26px auto 6px}
   .detail-rate{max-width:920px;margin-inline:auto}
 }
+
+/* Reproductor embebido estilo Netflix — overlay oscuro, cómodo en web */
+.va-player-modal{
+  position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+  background:#000;opacity:0;pointer-events:none;transition:opacity .25s ease;
+  font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.va-player-modal.open{
+  opacity:1;pointer-events:auto;
+}
+.va-player-backdrop{
+  position:absolute;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);
+}
+.va-player-bar{
+  position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  height:60px;padding:0 24px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent);
+  color:#fff;
+}
+.va-player-close{
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;
+  cursor:pointer;font-size:24px;line-height:1;
+}
+.va-player-close:hover{background:rgba(255,255,255,.25)}
+.va-player-title{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.va-player-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.va-player-frame{
+  position:relative;flex:1;background:#000;display:grid;place-items:center;overflow:hidden;
+}
+.va-player-frame iframe{
+  width:100%;height:100%;border:0;background:#000;
+}
+.va-player-loading{
+  position:absolute;z-index:20;grid:place-items-center;inset:0;background:#000;
+}
+.va-player-loading .spin{
+  width:40px;height:40px;border:3px solid rgba(255,255,255,.15);border-top-color:#e50914;
+  border-radius:50%;animation:vaSpin .8s linear infinite;
+}
+@keyframes vaSpin{to{transform:rotate(360deg)}}
+.va-player-hint{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:15;
+  color:#fff;font-size:13px;opacity:.9;pointer-events:none;
+}
+.va-player-hint b{color:#e50914}
+@media (max-width:640px){
+  .va-player-bar{padding:0 12px;height:52px}
+  .va-player-title{font-size:15px}
+  .va-player-close{width:40px;height:40px;font-size:20px}
+}
 </style>
 </head>
 <body>
 <div class="bg"></div>
+
+<!-- Reproductor embebido estilo Netflix (oculto hasta que se da Reproducir) -->
+<div id="va-player-modal" class="va-player-modal">
+  <div class="va-player-backdrop"></div>
+  <div class="va-player-bar">
+    <div>
+      <div class="va-player-title" id="va-player-title">Reproduciendo</div>
+      <div class="va-player-sub">VREK · videoapi.la</div>
+    </div>
+    <button class="va-player-close" aria-label="Cerrar reproductor" onclick="vaClosePlayer()">✕</button>
+  </div>
+  <div class="va-player-frame" id="va-player-frame"></div>
+  <div class="va-player-loading" id="va-player-loading" style="display:none"><div class="spin"></div></div>
+  <div class="va-player-hint">Pulsa <b>ESC</b> o <b>✕</b> para salir · El progreso se guarda y se sincroniza con tu app</div>
+</div>
+
 
 <header><div class="wrap nav">
   <a class="brand" href="#"><img src="assets/logo.png" alt="VREK"></a>
@@ -2567,7 +2633,7 @@ async function renderApp(){
         ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
         </div></div>
       <div class="detail-body">
-        <a class="detail-watch" href="#portada">${lic("play",20,true)} Ver en la app</a>
+        <a class="detail-watch" href="#" data-app-action="play" data-type="${esc(x.type)}" data-id="${esc(x.id)}">${lic("play",20,true)} Reproducir</a>
         <div class="detail-actions">
           <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic(inLibrary("list",x)?"check":"plus",24)}</span>Mi lista</button>
           <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic("heart",24,inLibrary("favorite",x))}</span>Favoritos</button>
@@ -2766,6 +2832,14 @@ document.addEventListener("click",async e=>{
       }
       await loadAccount(false);renderApp();
     }
+    else if(a==="play"){
+      const type=el.dataset.type;const id=el.dataset.id;const x=findItem(type,id);
+      if(!x){fail("No se encontró el título en el catálogo.");return;}
+      if(!state.user){location.hash="#cuenta";return;}
+      const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
+      const season=el.dataset.season||null;const episode=el.dataset.episode||null;
+      vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
+    }
   }catch(err){fail(err);}
 });
 
@@ -2784,6 +2858,93 @@ async function initAuth(){
 }
 initAuth().catch(e=>{console.error(e);setView();});
 })();
+
+/* ------------------------------------------------------------------ */
+/*  Reproductor embebido tipo Netflix (web)                            */
+/* ------------------------------------------------------------------ */
+(function(){
+  const modal=$("#va-player-modal");
+  const frame=$("#va-player-frame");
+  const loading=$("#va-player-loading");
+  const titleEl=$("#va-player-title");
+  let current={type:null,id:null,season:null,episode:null,url:null};
+
+  function buildEmbedSrc(tmdbId,type,season,episode){
+    let path;
+    if(type==="tv"||type==="anime"||type==="novel"){
+      const s=Math.max(1,season||1);const e=Math.max(1,episode||1);
+      path=`/e/tv/${encodeURIComponent(tmdbId)}/${s}/${e}`;
+    }else{
+      path=`/e/movie/${encodeURIComponent(tmdbId)}`;
+    }
+    const p=new URLSearchParams();
+    p.set("autoplay","1");
+    p.set("hide_title","1");
+    return "https://videoapi.la"+path+"?"+p.toString();
+  }
+
+  function setLoading(show){
+    loading.style.display=show?"flex":"none";
+  }
+
+  window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
+    if(!modal||!frame)return;
+    current={type,id:tmdbId,season:season||null,episode:episode||null};
+    titleEl.textContent=title||"Reproduciendo";
+    const src=buildEmbedSrc(tmdbId,type,season,episode);
+    current.url=src;
+    setLoading(true);
+    modal.classList.add("open");
+    document.body.style.overflow="hidden";
+    // Montar el iframe solo cuando se abre (evita cargar de fondo).
+    frame.innerHTML=`<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin" loading="lazy"></iframe>`;
+    // Guardar en historial/progreso de Supabase (como hace la app).
+    vaLogPlay(tmdbId,type,season,episode,title);
+  };
+
+  window.vaClosePlayer=function(){
+    if(!modal)return;
+    modal.classList.remove("open");
+    document.body.style.overflow="";
+    frame.innerHTML="";
+    setLoading(false);
+    current={type:null,id:null,season:null,episode:null,url:null};
+  };
+
+  async function vaLogPlay(tmdbId,type,season,episode,title){
+    if(!state.user||!profile())return;
+    const p=profile();
+    const row={
+      user_id:state.user.id,
+      profile_id:p.id,
+      tmdb_id:Number(tmdbId)||0,
+      type:type||"movie",
+      season:season??null,
+      episode:episode??null,
+      position_secs:0,
+      completed:false,
+      title:title||"",
+      poster_url:null,
+      year:null,
+      genres:[],
+      updated_at:new Date().toISOString()
+    };
+    try{
+      await sb.from("watch_history").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
+      await sb.from("watch_progress").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
+      await loadAccount(false);
+    }catch(e){/* no crítico: la reproducción sigue funcionando */console.error(e);}
+  };
+
+  // Cerrar con Escape y con el botón X.
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&modal&&modal.classList.contains("open"))vaClosePlayer();
+  });
+  modal?.addEventListener("click",e=>{
+    if(e.target===modal||e.target.closest(".va-player-close"))vaClosePlayer();
+  });
+})();
+
 </script>
 
 </body>
