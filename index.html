@@ -539,6 +539,30 @@ body[data-view="app"] #view-app{display:block}
  .app-bottom a.on{color:#fff}.app-bottom svg{display:block;margin:0 auto 3px}
 }
 </style>
+<style>
+/* Igual a escritorio */
+.app-top{position:fixed;left:0;right:0;height:64px;padding:10px 28px;background:transparent;border:0;backdrop-filter:none;pointer-events:none}
+.app-top>*{pointer-events:auto}.app-top .brand img{height:24px}
+.app-nav{position:absolute;left:50%;transform:translateX(-50%);gap:2px;background:rgba(18,18,20,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px;backdrop-filter:blur(18px)}
+.app-nav a{white-space:nowrap;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:13.5px;color:#e8e8e2}
+.app-nav a svg{width:16px;height:16px}.app-nav a.on{background:rgba(255,255,255,.14);color:#fff}.app-nav a.on svg{color:var(--red2)}
+.app-right{margin-left:auto;display:flex;align-items:center;gap:4px;background:rgba(18,18,20,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 14px 5px 8px;backdrop-filter:blur(18px)}
+.app-user .avatar{width:30px;height:30px}
+.app-main{padding:0 48px 90px}.app-hero{margin:0 -48px;min-height:86vh}
+.app-hero-copy{padding:150px 48px 90px;max-width:640px}.app-hero-copy .cat{display:none}
+.app-hero-copy h1{font-size:clamp(44px,4.6vw,64px);font-weight:800}
+.app-btn{padding:12px 26px;background:rgba(24,24,26,.65);backdrop-filter:blur(10px)}
+.app-btn.circle{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;font-size:20px}
+.hero-dots{position:absolute;right:48px;bottom:44px;z-index:2;display:flex;gap:7px}.hero-dots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.hero-dots i.on{background:var(--red2);width:30px}
+.app-row{margin-top:38px}.app-row-head h2{font-size:21px;font-weight:800}
+.app-rail{grid-auto-columns:330px;gap:16px;scrollbar-width:none}.app-rail::-webkit-scrollbar{display:none}
+.app-card .poster{aspect-ratio:16/9;border-radius:12px;padding:0}
+.app-card h3{font-size:15px;margin-top:10px}.app-card p{font-size:12.5px;color:#9a9a94}
+.app-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 16px}
+.app-page{padding-top:110px}.detail-hero{margin:0 -48px;min-height:78vh}
+@media(max-width:1100px){.app-nav a{padding:8px 10px}.app-nav a span{display:none}.app-nav a.on span{display:inline}}
+@media(max-width:700px){.app-main{padding:0 18px 100px}.app-hero,.detail-hero{margin:0 -18px}.app-hero-copy{padding:110px 18px 70px}.app-nav{display:none}.app-rail{grid-auto-columns:250px}.app-grid{grid-template-columns:1fr 1fr}.app-top{padding:10px 16px}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1359,7 +1383,7 @@ const kidsFilter=items=>profile()?.is_kids?items.filter(x=>!/(horror|thriller|cr
 const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
 function appCard(x){
   return `<a class="app-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
-    <div class="poster">${x.poster?`<img loading="lazy" src="${esc(x.poster)}" alt="">`:esc(x.title)}</div>
+    <div class="poster">${(x.backdrop||x.poster)?`<img loading="lazy" src="${esc(x.backdrop||x.poster)}" alt="">`:esc(x.title)}</div>
     <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`★ ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
 }
 function appRow(title,items,sub=""){
@@ -1375,18 +1399,18 @@ function heroHTML(x){
    <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
    <div class="app-actions"><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
-   <button class="app-btn ${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓ En Mi lista":"+ Mi lista"}</button></div>
-   </div></div>`;
+   <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓":"+"}</button></div>
+   </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
 }
-const NAVI=[["#app","Inicio"],["#app/explorar","Explorar"],["#app/categoria/peliculas","Películas"],["#app/categoria/series","Series"],["#app/categoria/anime","Anime"],["#app/categoria/novelas","Novelas"],["#app/categoria/wwe","WWE"],["#app/calendario","Calendario"],["#app/mi-lista","Mi lista"]];
+const NAVI=[["#app","Inicio",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>'],["#app/categoria/peliculas","Películas",'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v14M16 5v14"/>'],["#app/categoria/series","Series",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 3 4 3 4-3"/>'],["#app/categoria/anime","Anime",'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>'],["#app/categoria/novelas","Novelas",'<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Zm0 0v14"/>'],["#app/categoria/wwe","WWE",'<path d="M5 4l7 8 7-8M5 20l7-8 7 8"/>'],["#app/mi-lista","Mi lista",'<path d="M6 3h12v18l-6-4-6 4Z"/>']];
 function appShell(active,body){
   const p=profile();
   const ico=(d)=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   return `<div class="app-top"><a class="brand" href="#app"><img src="assets/logo.png" alt="VREK"></a>
-   <nav class="app-nav">${NAVI.map(([h,l])=>`<a href="${h}" class="${active===l?"on":""}">${l}</a>`).join("")}</nav>
-   <div class="sp"></div>
+   <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
+   <div class="app-right">
    <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</a>
-   <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div>
+   <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
    <a href="#app" class="${active==="Inicio"?"on":""}">${ico('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>')}Inicio</a>
