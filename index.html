@@ -1447,9 +1447,6 @@ img{background:rgba(255,255,255,.04)}
       <div class="va-player-sub" id="va-player-sub">VREK</div>
     </div>
     <div class="va-player-actions">
-      <button class="va-player-btn" id="va-player-fs" aria-label="Pantalla completa" title="Pantalla completa">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg>
-      </button>
       <button class="va-player-btn va-player-close" aria-label="Cerrar reproductor" title="Cerrar (ESC)" onclick="vaClosePlayer()">✕</button>
     </div>
   </div>
@@ -2884,6 +2881,7 @@ initAuth().catch(e=>{console.error(e);setView();});
   const fsBtn=$("#va-player-fs");
   let idleTimer=null;
   let loadFallback=null;
+  let playerOpenFromHash="";
 
   const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela"};
 
@@ -2900,6 +2898,8 @@ initAuth().catch(e=>{console.error(e);setView();});
     const p=new URLSearchParams();
     p.set("autoplay","1");
     p.set("hide_title","1");
+    p.set("skin","netflix");
+    p.set("primary_color","e50914");
     return "https://videoapi.la"+path+"?"+p.toString();
   }
 
@@ -2921,6 +2921,8 @@ initAuth().catch(e=>{console.error(e);setView();});
 
   window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
     if(!modal||!frame||!titleEl)return;
+    // Guardar hash actual antes de abrir el player, para poder restaurarlo al cerrar
+    playerOpenFromHash=location.hash||"#app";
     const kind=type||"movie";
     const isSeries=(kind==="tv"||kind==="anime"||kind==="novel");
     let label=TYPE_LABEL[kind]||"Reproduciendo";
@@ -2960,6 +2962,11 @@ initAuth().catch(e=>{console.error(e);setView();});
 
   window.vaClosePlayer=function(){
     if(!modal)return;
+    // Al cerrar, restaurar el hash guardado para volver a donde se estaba antes
+    if(playerOpenFromHash){
+      location.hash=playerOpenFromHash;
+      playerOpenFromHash="";
+    }
     if(document.fullscreenElement){
       try{document.exitFullscreen();}catch(e){}
     }
