@@ -1349,6 +1349,17 @@ img{background:rgba(255,255,255,.04)}
 .pin-details summary{cursor:pointer;font-weight:700;color:rgba(255,255,255,.85)}
 @media(max-width:560px){.avatar-picker{grid-template-columns:repeat(5,1fr);gap:7px}}
 </style>
+
+<style>
+/* PC sin bordes negros */
+@media (orientation:landscape) and (min-width:1024px){
+  html,body{margin:0;padding:0;width:100%}
+  #view-app{--pad:28px}
+  .app-top{padding:0 28px}
+  .wrap{padding:0 28px}
+  .app-hero,.detail-top{margin-left:-28px;margin-right:-28px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
