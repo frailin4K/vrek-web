@@ -1211,6 +1211,15 @@ img{background:rgba(255,255,255,.04)}
   .app-row{margin-top:26px}
 }
 </style>
+
+<style>
+/* Celular: solo portadas verticales en Inicio */
+@media (orientation:portrait){
+  .app-rail{grid-auto-columns:132px!important;gap:12px}
+  .app-card .poster{aspect-ratio:2/3!important;border-radius:12px}
+  .app-card h3{font-size:13.5px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
