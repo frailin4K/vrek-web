@@ -814,6 +814,50 @@ body[data-view="app"] #view-app{display:block}
 .fact-list div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 17px;color:#e8e8e2;font-size:14.5px;line-height:1.55}
 @media(orientation:landscape){.cat-page{padding-top:96px}.detail-head{max-width:760px}.detail-body{max-width:1100px}.detail-back{top:84px}}
 </style>
+<style>
+/* Compacto como app móvil: sin huecos (la portada no debe filtrar su padding a la app) */
+.view{padding:0}
+#view-app section{padding:0}
+.app-main{padding-bottom:86px}
+.app-row{margin-top:24px}
+.app-row-head{margin-bottom:11px}
+.app-rail{padding-bottom:2px}
+.app-card h3{margin-top:8px}
+.app-page{padding-top:70px}
+.app-page .lead{margin:6px 0 18px}
+.chips{margin-bottom:18px}
+.tabs{margin-bottom:18px}
+.cal-day{margin-top:22px}
+.cal-day h2{margin-bottom:11px}
+.app-loading{padding:56px 0}
+.explore-page,.search-page,.cat-page,.config-page{padding-top:68px}
+.explore-row{margin-top:24px}
+.explore-row h2{margin-bottom:12px}
+.explore-rail{padding-bottom:2px}
+.search-head{margin:22px 0 12px}
+.search-grid{gap:20px 11px}
+.search-filters{margin-top:12px}
+.cat-page h1{margin:6px 0 14px}
+.genre-filters{margin-bottom:18px}
+.detail-sec{margin-top:24px}
+.detail-sec h2{margin-bottom:10px}
+.detail-body{padding-top:14px}
+.detail-actions{margin:18px 0 2px}
+.detail-rate{margin:16px 0 2px}
+.cast-rail{padding-bottom:2px}
+.config-kicker{margin:8px 0 6px}
+.config-search{margin:18px 0 16px}
+.config-sub{margin:6px 0 18px}
+.empty{padding:24px}
+.config-row .config-ico{display:grid;place-items:center;margin-top:0}
+.config-row .config-ico svg{display:block;margin:auto}
+.config-row .chev{margin-top:0;line-height:1}
+@media(orientation:landscape){
+ .app-main{padding-bottom:44px}
+ .app-page,.explore-page,.search-page,.cat-page,.config-page{padding-top:84px}
+ .app-row,.explore-row{margin-top:30px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
