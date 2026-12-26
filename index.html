@@ -681,6 +681,37 @@ body[data-view="app"] #view-app{display:block}
  .app-hero-copy h1{font-size:clamp(44px,4.6vw,68px)}
 }
 </style>
+<style>
+/* Buscar = app móvil (captura Frailin) */
+.search-page{padding-top:74px}
+.search-field{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:rgba(28,28,31,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px}
+.search-field svg{flex:0 0 auto;color:#c9c9c3}
+.search-field input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px}
+.search-field input::placeholder{color:#a8a8a2}
+.search-filters{display:flex;align-items:center;gap:2px;margin-top:16px;padding:4px;background:rgba(24,24,27,.92);border:1px solid rgba(255,255,255,.10);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.search-filters::-webkit-scrollbar{display:none}
+.search-filters button{flex:1 1 auto;border:0;background:transparent;color:#d7d7d1;font:inherit;font-size:13.5px;font-weight:600;padding:9px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.search-filters button.on{background:var(--red2);color:#fff}
+.search-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 16px}
+.search-head h2{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0}
+.search-head h2 svg{color:var(--red2)}
+.search-head button{display:flex;align-items:center;gap:6px;border:0;background:none;color:#e8e8e2;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px 0}
+.search-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 12px}
+.search-card{text-decoration:none;color:#fff;min-width:0}
+.search-card .poster{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#171719;border:1px solid rgba(255,255,255,.08)}
+.search-card .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.search-card h3{font-size:14.5px;line-height:1.3;font-weight:700;margin:10px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.search-card p{font-size:13px;color:#a8a8a2;margin:0}
+.search-card p .star{color:#ffc107}
+@media (orientation:portrait){
+ .search-page{margin:0 -6px;padding-top:72px}
+ .search-head h2{font-size:20px}
+}
+@media (orientation:landscape){
+ .search-page{padding-top:92px;max-width:1100px;margin:0 auto}
+ .search-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:28px 16px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1449,7 +1480,7 @@ const CATS=[
  ["anime","Anime","Su propio apartado","anime"],
  ["novelas","Novelas","Capítulo a capítulo","novel"],
  ["wwe","WWE","Eventos y luchas","wwe"]];
-const appState={catalog:null,loading:false,genre:"",tab:"lista",query:""};
+const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 function normItem(x,source){
   if(!x)return null;
@@ -1532,6 +1563,11 @@ function appCard(x){
   return `<a class="app-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:esc(x.title)}</div>
     <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`★ ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
+}
+function searchCard(x){
+  return `<a class="search-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+    <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
+    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`<span class="star">★</span> ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
 }
 function appRow(title,items,sub=""){
   if(!items.length)return "";
@@ -1617,13 +1653,17 @@ async function renderApp(){
   else if(page==="buscar"){
     active="Buscar";
     const q=appState.query;
-    let results=q?kidsFilter(items).filter(x=>x.title.toLowerCase().includes(q.toLowerCase())||(appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))):[];
-    body=`<div class="app-page"><h1>¿Qué quieres ver hoy?</h1><p class="lead">Busca por título. Tu historial de búsqueda se sincroniza por perfil.</p>
-    <form class="search-box" id="app-search-form"><input name="q" value="${esc(q)}" placeholder="Busca por título…" autocomplete="off"><button class="app-btn red">Buscar</button></form>
-    ${state.searches.length&&!q?`<div class="chips" style="margin-top:28px">${state.searches.slice(0,12).map(s=>`<button class="chip-btn" data-app-action="search-chip" data-q="${esc(s.query)}">${esc(s.query)}</button>`).join("")}</div>`:""}
-    ${q?`<section class="app-row"><div class="app-row-head"><h2>Resultados para “${esc(q)}”</h2><span>${results.length}</span></div>
-      ${results.length?`<div class="app-grid">${results.map(appCard).join("")}</div>`:empty("Sin resultados. Prueba con otro título.")}</section>`
-      :appRow("Tendencias ahora",kidsFilter(items).slice(0,18))}</div>`;
+    const typeFilter=list=>appState.searchType?list.filter(x=>x.type===appState.searchType):list;
+    let results=q?typeFilter(kidsFilter(items).filter(x=>x.title.toLowerCase().includes(q.toLowerCase())||(appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))))
+                 :typeFilter(kidsFilter(items));
+    const filters=[["","Todo"],["movie","Películas"],["tv","Series"],["anime","Anime"],["novel","Novelas"],["wwe","WWE"]];
+    const flame='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 4.8-5 8-1-.7-1.7-1.6-2-3-1.2 1.6-2 3.6-2 5.5C4 19.2 7.6 22 12 22Z"/></svg>';
+    body=`<div class="app-page search-page">
+    <form class="search-field" id="app-search-form"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="${esc(q)}" placeholder="Busca por título, personaje, actor o director" autocomplete="off" enterkeyhint="search"></form>
+    <div class="search-filters">${filters.map(([t,l])=>`<button class="${appState.searchType===t?"on":""}" data-app-action="search-type" data-type="${t}">${l}</button>`).join("")}</div>
+    <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:"Tendencias ahora"}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">↗ Ver más</button>`:""}</div>
+    ${results.length?`<div class="search-grid">${results.slice(0,appState.searchLimit).map(searchCard).join("")}</div>`:empty(q?"Sin resultados. Prueba con otro título.":"Todavía no hay títulos aquí para este perfil.")}
+    </div>`;
   }
   else if(page==="detalle"){
     const x=findItem(parts[1],parts[2]);
@@ -1710,6 +1750,17 @@ async function loadCalendar(){
   }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
 }
 function bindAppForms(){
+  let searchTimer;
+  $("#app-search-form input")?.addEventListener("input",e=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{
+      const q=e.target.value.trim();
+      if(q===appState.query)return;
+      appState.query=q;appState.remoteQuery="";appState.searchLimit=30;
+      const pos=e.target.selectionStart;
+      renderApp().then(()=>{const i=$("#app-search-form input");if(i){i.focus();i.setSelectionRange(pos,pos);}searchRemote(q);});
+    },450);
+  });
   $("#app-search-form")?.addEventListener("submit",async e=>{
     e.preventDefault();const q=String(new FormData(e.target).get("q")||"").trim();
     appState.query=q;appState.remoteQuery="";renderApp();searchRemote(q);
@@ -1728,6 +1779,8 @@ document.addEventListener("click",async e=>{
   try{
     if(a==="genre"){appState.genre=el.dataset.genre;renderApp();}
     else if(a==="tab"){appState.tab=el.dataset.tab;renderApp();}
+    else if(a==="search-type"){appState.searchType=el.dataset.type;appState.searchLimit=30;renderApp();}
+    else if(a==="search-more"){appState.searchLimit+=30;renderApp();}
     else if(a==="search-chip"){appState.query=el.dataset.q;appState.remoteQuery="";renderApp();searchRemote(el.dataset.q);}
     else if(a==="toggle-list"){
       const x=findItem(el.dataset.type,el.dataset.id);if(!x||!profile())return;
