@@ -1544,7 +1544,7 @@ const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles
 function setView(){
   const h=location.hash.replace("#","");
   if(h.startsWith("app")){
-    if(!state.user){if(state.authChecked)location.hash="#cuenta";document.body.dataset.view="home";return;}
+    if(!state.user&&!sessionStorage.getItem("vrek-guest")){if(state.authChecked)location.hash="#cuenta";document.body.dataset.view="home";return;}
     document.body.dataset.view="app";window.scrollTo({top:0});renderApp();return;
   }
   if(!h&&state.user){location.hash="#app";return;}
