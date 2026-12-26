@@ -1367,6 +1367,16 @@ img{background:rgba(255,255,255,.04)}
   .app-hero,.detail-top{margin-left:-28px!important;margin-right:-28px!important;width:calc(100% + 56px)}
 }
 </style>
+
+<style>
+/* Detalle PC coherente */
+@media (orientation:landscape) and (min-width:1024px){
+  .detail-head{max-width:920px;margin-inline:auto}
+  .detail-watch{display:flex;width:fit-content;min-width:340px;margin:28px auto 6px;justify-content:center}
+  .detail-actions{justify-content:center!important;gap:56px;max-width:620px;margin:26px auto 6px}
+  .detail-rate{max-width:920px;margin-inline:auto}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
