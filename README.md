@@ -1,9 +1,14 @@
-# VREK Web — descargas oficiales
+# VREK Web
 
-Sitio estático de descargas e información de VREK. Solo web: sin código de la app,
-sin secretos. Lee en vivo los manifiestos públicos de actualizaciones
-(estable/beta de Android, PC, Admin y Dev), así que las versiones se actualizan solas.
+Sitio oficial de VREK: descargas públicas de Android y Windows, cuenta web
+sincronizada con la aplicación y portal de desarrolladores.
 
-- Hosting: GitHub Pages (rama `main`, raíz).
-- Dominio: `app.vorek.lat` (archivo `CNAME`).
-- DNS necesario: registro `CNAME` · nombre `app` · destino `frailin4k.github.io`.
+- Las descargas públicas leen los manifiestos estables y beta de Android y PC.
+- Admin y Dev no aparecen en descargas públicas: viven en el portal de
+  desarrolladores, con acceso según el rol de la cuenta.
+- La cuenta usa Supabase Auth y las tablas reales de VREK, protegidas por RLS:
+  perfiles, biblioteca, historial, progreso, búsquedas, ajustes y extras.
+- Solo se incluye la clave publicable de Supabase, pensada para clientes web.
+  No hay claves de servicio ni secretos.
+- Hosting: GitHub Pages, rama `main`, raíz.
+- Dominio: `vorek.authentic.lat` (archivo `CNAME`).

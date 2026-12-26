@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#070707;--panel:#101010;--panel2:#161616;--line:rgba(255,255,255,.08);
@@ -181,6 +181,168 @@ footer .giant{font-family:Sora,sans-serif;font-weight:800;font-size:clamp(90px,1
   .stats{gap:24px}
 }
 </style>
+<style>
+/* Cuenta + portal desarrolladores */
+body[data-view="account"] .home-only,body[data-view="dev"] .home-only{display:none!important}
+.view{display:none;min-height:calc(100vh - 66px)}
+body[data-view="account"] #view-account,body[data-view="dev"] #view-dev{display:block}
+.nav .account-link{display:inline-flex;align-items:center;gap:9px;color:#fff;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:8px 14px 8px 9px;border-radius:999px}
+.nav .account-link:hover{border-color:rgba(255,255,255,.3)}
+.nav .account-link .mini-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--red2),#800812);font-size:12px;font-weight:900;overflow:hidden}
+.nav .account-link .mini-av img{width:100%;height:100%;object-fit:cover}
+.portal-shell{padding:54px 0 90px}
+.portal-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:end;margin-bottom:34px}
+.portal-hero h1{font-size:clamp(40px,6vw,68px);line-height:1.02}
+.portal-hero p{color:var(--mut);font-size:17px;max-width:650px;margin-top:16px}
+.sync-card{background:linear-gradient(145deg,rgba(229,9,20,.18),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.sync-card b{font-family:Sora,sans-serif;font-size:19px}
+.sync-card p{font-size:14px;margin-top:7px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 6px rgba(61,220,132,.12);margin-right:8px}
+.auth-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:stretch}
+.auth-art{position:relative;overflow:hidden;border-radius:28px;min-height:560px;border:1px solid var(--line);background:#111}
+.auth-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82}
+.auth-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(0,0,0,.9)),linear-gradient(90deg,rgba(229,9,20,.22),transparent 55%)}
+.auth-art .copy{position:absolute;z-index:2;left:34px;right:34px;bottom:34px}
+.auth-art h2{font-size:42px}.auth-art p{color:rgba(255,255,255,.72);margin-top:10px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.panel h2{font-size:31px}.panel h3{font-size:20px}.muted{color:var(--mut)}.small{font-size:13px;color:var(--mut2)}
+.auth-tabs{display:flex;gap:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:6px;border-radius:999px;margin:24px 0}
+.auth-tabs button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:800;padding:11px;border-radius:999px;cursor:pointer}
+.auth-tabs button.on{background:#fff;color:#111}
+.field{display:grid;gap:8px;margin:16px 0}.field label{font-size:13px;font-weight:800;color:rgba(255,255,255,.78)}
+.input,select.input,textarea.input{width:100%;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:14px;padding:14px 15px;font:inherit;outline:none}
+.input:focus{border-color:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.16)}
+textarea.input{min-height:112px;resize:vertical}
+.btn{cursor:pointer;font:inherit}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.ghost{background:rgba(255,255,255,.05)}.btn.danger{background:rgba(229,9,20,.13);border-color:rgba(229,9,20,.4);color:#ff8b93}
+.btn.smallbtn{padding:9px 14px;font-size:13px}
+.form-error{display:none;background:rgba(229,9,20,.13);border:1px solid rgba(229,9,20,.42);color:#ffb3b8;border-radius:14px;padding:13px 15px;margin:16px 0;font-size:14px}
+.form-error.show{display:block}
+.link-btn{border:0;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:4px}.link-btn:hover{color:var(--red2)}
+.account-layout{display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:start}
+.side{position:sticky;top:88px;background:rgba(16,16,16,.88);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;padding:18px}
+.side .who{display:flex;gap:13px;align-items:center;padding:8px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:14px;min-width:0}
+.avatar{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:900;font-size:22px;background:linear-gradient(145deg,var(--red2),#800812);overflow:hidden;border:2px solid rgba(255,255,255,.18)}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar.round{border-radius:50%}
+.side .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side .who span{font-size:12.5px;color:var(--mut2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side nav{display:grid;gap:5px}.side nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:700;padding:12px 13px;border-radius:13px;cursor:pointer}
+.side nav button:hover{background:rgba(255,255,255,.055);color:#fff}.side nav button.on{background:linear-gradient(90deg,rgba(229,9,20,.24),rgba(255,255,255,.045));color:#fff}
+.side nav em{font-style:normal;font-size:11px;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:999px}
+.account-main{min-width:0}.account-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:20px}
+.account-head h1{font-size:clamp(34px,5vw,54px);line-height:1.05}.account-head p{color:var(--mut);margin-top:9px}
+.profile-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scrollbar-width:thin}
+.profile-chip{min-width:150px;display:flex;align-items:center;gap:11px;text-align:left;color:#fff;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:11px;cursor:pointer;font:inherit}
+.profile-chip.on{border-color:var(--red2);background:rgba(229,9,20,.13);box-shadow:0 12px 34px rgba(229,9,20,.16)}
+.profile-chip .avatar{width:44px;height:44px;border-radius:14px;font-size:17px}.profile-chip b{display:block}.profile-chip span{font-size:11.5px;color:var(--mut2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stat-card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:22px}
+.stat-card b{font-family:Sora,sans-serif;font-size:34px;display:block}.stat-card span{color:var(--mut2);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.section-card{margin-top:18px}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px}.section-head p{color:var(--mut);font-size:14px;margin-top:4px}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.media-card{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.media-card .poster{aspect-ratio:2/3;background:linear-gradient(145deg,#2a0a0d,#111);display:grid;place-items:center;color:rgba(255,255,255,.35);font-family:Sora,sans-serif;font-weight:800;text-align:center;padding:14px}
+.media-card .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.media-card .body{padding:13px}.media-card h4{font-size:14.5px;line-height:1.3;min-height:38px}.media-card p{font-size:12px;color:var(--mut2);margin:5px 0 11px}
+.row-actions{display:flex;gap:7px;flex-wrap:wrap}.row-actions button{border:1px solid var(--line);background:rgba(255,255,255,.055);color:#fff;border-radius:999px;padding:7px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.row-actions button:hover{border-color:rgba(255,255,255,.35)}.row-actions button.danger{color:#ff8b93;border-color:rgba(229,9,20,.35)}
+.empty{border:1px dashed rgba(255,255,255,.18);border-radius:18px;padding:34px;text-align:center;color:var(--mut)}
+.list-rows{display:grid;gap:10px}.list-row{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:13px 15px}.list-row .grow{flex:1;min-width:0}.list-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list-row span{font-size:12.5px;color:var(--mut2)}
+.progressbar{height:6px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:8px}.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff6a3d);border-radius:999px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.setting{display:flex;justify-content:space-between;gap:18px;align-items:center;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:15px}
+.setting b{font-size:14.5px}.setting p{font-size:12.5px;color:var(--mut2);margin-top:3px}.setting .input{width:150px;flex:none;padding:10px}
+.switch{position:relative;width:52px;height:30px;flex:none}.switch input{opacity:0;width:0;height:0}.switch i{position:absolute;inset:0;background:rgba(255,255,255,.16);border-radius:999px;transition:.2s;cursor:pointer}.switch i::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.switch input:checked+i{background:var(--red)}.switch input:checked+i::after{transform:translateX(22px)}
+.avatar-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;max-height:300px;overflow:auto;padding:4px}
+.avatar-picker button{aspect-ratio:1;border-radius:17px;border:2px solid transparent;background:#1b1b1b;color:#fff;overflow:hidden;cursor:pointer;font:inherit;font-weight:900;padding:0}
+.avatar-picker button.on{border-color:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)}.avatar-picker img{width:100%;height:100%;object-fit:cover;display:block}
+.color-row{display:flex;gap:10px;flex-wrap:wrap}.color-row button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer}.color-row button.on{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+dialog{border:1px solid rgba(255,255,255,.16);background:#111;color:#fff;border-radius:26px;padding:0;width:min(720px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 40px 120px #000}
+dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}.dialog-body{padding:28px}
+.toast{position:fixed;z-index:80;left:50%;bottom:26px;transform:translate(-50%,80px);background:#fff;color:#111;font-weight:850;padding:14px 20px;border-radius:999px;box-shadow:0 22px 60px rgba(0,0,0,.55);transition:.3s;max-width:calc(100vw - 30px);text-align:center}.toast.show{transform:translate(-50%,0)}.toast.error{background:#ffdde0;color:#7f0710}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status-pill{display:inline-flex;padding:5px 11px;border-radius:999px;background:rgba(255,193,7,.14);color:var(--amber);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}.status-pill.ok{background:rgba(61,220,132,.14);color:var(--ok)}.status-pill.bad{background:rgba(229,9,20,.15);color:#ff8b93}
+.tool-row{display:flex;justify-content:space-between;gap:16px;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:12px}
+@media(max-width:980px){.portal-hero,.auth-wrap,.dev-grid{grid-template-columns:1fr}.auth-art{min-height:330px}.account-layout{grid-template-columns:1fr}.side{position:static}.side nav{display:flex;overflow-x:auto;padding-bottom:4px}.side nav button{width:auto;white-space:nowrap;gap:8px}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.nav{gap:14px}.nav nav{gap:13px}.nav nav a[href="#proyecto"],.nav nav a[href="#faq"]{display:none!important}.nav .pill{display:none}.portal-shell{padding-top:34px}.grid2,.grid3,.settings-grid{grid-template-columns:1fr}.panel{padding:21px}.account-head{display:block}.account-head .btn{margin-top:16px}.auth-art{min-height:280px}.auth-art .copy{left:22px;right:22px;bottom:22px}.setting{align-items:flex-start}.setting .input{width:128px}}
+</style>
+<style>
+/* Dirección sobria: producto real, una familia tipográfica, rojo solo como señal */
+:root{--bg:#0a0a0b;--panel:#111113;--panel2:#17171a;--line:rgba(255,255,255,.11);--txt:#f5f5f2;--mut:#b8b8b2;--mut2:#8b8b86;--red:#d9232e;--red2:#e50914;--ok:#55c98a;--amber:#d9a441;--r:12px}
+body{background:var(--bg);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6}
+.bg{display:none}
+h1,h2,h3,.chan .n,.stat-card b,.avatar,.media-card .poster{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.035em}
+.wrap{max-width:1180px;padding:0 28px}
+header{background:rgba(10,10,11,.94);backdrop-filter:none}
+.nav{height:64px;gap:34px}.nav .brand img{height:25px}.nav nav{gap:28px;font-size:14px;font-weight:600}
+.nav .pill{background:#f5f5f2;color:#111;border-radius:8px;padding:9px 16px;box-shadow:none}.nav .pill:hover{background:#fff}
+.nav .account-link{border-radius:8px;background:transparent;padding:7px 12px 7px 8px}.nav .account-link .mini-av{border-radius:6px;background:#242428}
+.hero{display:block;padding:72px 0 0}
+.hero-copy{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:64px;align-items:end}
+.eyebrow{border:0;background:none;padding:0;color:var(--mut2);font-size:12px;letter-spacing:.12em}
+.eyebrow .dot{display:none}
+.hero h1{font-size:clamp(44px,6vw,76px);line-height:.98;font-weight:760;margin:18px 0 0;max-width:760px}
+.hero .lead{font-size:18px;line-height:1.65;color:var(--mut);max-width:560px}
+.cta{margin-top:28px;gap:10px}
+.btn{border-radius:8px;padding:13px 20px;font-weight:750;box-shadow:none!important;transform:none!important}
+.btn.red{background:var(--red2);border-color:var(--red2)}
+.btn.red:hover{background:#f6121d}
+.btn:not(.red){background:transparent}
+.btn .v{background:rgba(255,255,255,.16)}
+.live{font-size:13px;color:var(--mut2)}.live b{color:var(--mut)}
+.hero-shot{margin-top:56px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#111}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-caption{display:flex;justify-content:space-between;gap:24px;color:var(--mut2);font-size:13px;padding:14px 2px 0}
+.stats{margin-top:48px;padding:22px 0;border-block:1px solid var(--line);gap:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.stats div{padding:0 24px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border-left:0}
+.stats div b{font-size:20px;font-weight:750}.stats div span{text-transform:none;letter-spacing:0;font-size:13px;font-weight:550;color:var(--mut2)}
+.marquee{display:none!important}
+section{padding:96px 0 8px}
+.kicker{color:var(--mut2);letter-spacing:.12em;font-size:12px}
+h2{font-size:clamp(32px,4vw,48px);line-height:1.08;font-weight:740}
+.sub{font-size:16.5px;color:var(--mut);margin:16px 0 44px}
+.dl-grid{gap:0;border-top:1px solid var(--line)}
+.card{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:32px 0;overflow:visible}
+.card:hover{transform:none;border-color:var(--line)}.card::before{display:none}
+.card .ico{width:42px;height:42px;border-radius:8px;background:#1b1b1e;border-color:var(--line)}
+.card .ico svg{width:21px;height:21px}
+.chan{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;padding:18px 0 4px;margin-top:18px}
+.chan .n{font-size:20px}.tag{border-radius:5px;background:rgba(85,201,138,.12)}.tag.beta{background:rgba(217,164,65,.12)}
+.notes{border-top:0;padding-top:12px;color:var(--mut2)}
+.same::before{background:var(--mut2)}
+.feature-list{border-top:1px solid var(--line)}
+.feature-row{display:grid;grid-template-columns:280px 1fr;gap:48px;padding:28px 0;border-bottom:1px solid var(--line)}
+.feature-row h3{font-size:19px}.feature-row p{color:var(--mut);max-width:680px}
+.showcase{display:grid;grid-template-columns:1.45fr .55fr;gap:28px;align-items:start;margin-top:56px}
+.showcase figure{margin:0}.showcase img{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#111}
+.showcase figcaption{color:var(--mut2);font-size:13px;margin-top:12px}
+details{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0;margin:0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary::after{color:var(--mut2)}
+footer{margin-top:104px;padding:44px 0 48px;text-align:left}
+footer .foot{display:flex;justify-content:space-between;gap:32px;align-items:flex-start}
+footer p{margin:12px 0 0;max-width:480px}
+footer .giant{display:none}
+.rv{opacity:1;transform:none;transition:none}
+/* Cuenta y portal, misma sobriedad */
+.portal-shell{padding:64px 0 96px}
+.portal-hero{gap:64px;margin-bottom:48px}.portal-hero h1{font-size:clamp(40px,5.4vw,64px);font-weight:740}
+.sync-card,.panel,.side,.stat-card{background:var(--panel);border-color:var(--line);border-radius:12px;box-shadow:none}
+.sync-card{background:transparent;border:0;border-left:2px solid var(--red2);border-radius:0;padding:4px 0 4px 22px}
+.live-dot{box-shadow:none;width:7px;height:7px}
+.auth-art{border-radius:12px;min-height:520px}.auth-art::after{background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.88))}
+.auth-tabs{border-radius:8px}.auth-tabs button{border-radius:6px}
+.input,select.input,textarea.input{background:#0d0d0f;border-radius:8px}
+.account-layout{grid-template-columns:248px 1fr;gap:36px}
+.side{top:88px;padding:14px}.side nav button{border-radius:7px}.side nav button.on{background:#202024}
+.avatar{border-radius:9px;border:0;background:#26262b}.profile-chip{border-radius:10px;background:transparent}
+.profile-chip.on{border-color:rgba(255,255,255,.42);background:#17171a;box-shadow:none}
+.profile-chip .avatar{border-radius:7px}
+.stat-card{padding:20px}.stat-card b{font-size:30px;font-weight:740}
+.media-card{background:transparent;border-color:var(--line);border-radius:10px}
+.list-row,.setting,.empty,.tool-row{background:transparent;border-radius:10px}
+.progressbar i{background:var(--red2)}
+dialog{border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.toast{border-radius:8px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
+@media(max-width:920px){.hero-copy{grid-template-columns:1fr;gap:28px}.showcase{grid-template-columns:1fr}.dl-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:24px}.stats div{border-left:0;padding:0}.feature-row{grid-template-columns:1fr;gap:8px}}
+@media(max-width:640px){.wrap{padding:0 20px}.hero{padding-top:48px}.hero h1{font-size:46px}.hero-shot{margin-top:40px}.hero-caption{display:block}.stats{grid-template-columns:1fr 1fr}section{padding-top:72px}.portal-shell{padding-top:44px}footer .foot{display:block}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -191,144 +353,114 @@ footer .giant{font-family:Sora,sans-serif;font-weight:800;font-size:clamp(90px,1
     <a href="#descargas">Descargas</a>
     <a href="#proyecto">El proyecto</a>
     <a href="#faq">Preguntas</a>
+    <a href="#desarrolladores">Desarrolladores</a>
+    <a class="account-link" id="nav-account" href="#cuenta"><span class="mini-av">V</span><span>Iniciar sesión</span></a>
     <a class="pill" href="#descargas">Descargar</a>
   </nav>
 </div></header>
 
-<main class="wrap">
+<main class="wrap home-only">
   <div class="hero">
-    <div>
-      <span class="eyebrow"><span class="dot"></span> Versiones en vivo · Estable y beta</span>
-      <h1>Tu cine,<br><span class="grad">en tu bolsillo</span><br>y en tu PC.</h1>
-      <p class="lead">VREK es una plataforma de streaming con perfiles para toda la familia, catálogo vivo, calendario de estrenos y sincronización entre tus dispositivos.</p>
-      <div class="cta">
-        <a class="btn red" id="cta-android" href="#descargas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
-          Android <span class="v" id="v-android">…</span>
-        </a>
-        <a class="btn" id="cta-pc" href="#descargas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
-          PC · Windows <span class="v" id="v-pc">…</span>
-        </a>
+    <div class="hero-copy">
+      <div>
+        <span class="eyebrow">Android y Windows</span>
+        <h1>Películas y series, con tu cuenta en orden.</h1>
       </div>
-      <p class="live" id="live">Consultando los manifiestos oficiales…</p>
-      <div class="stats">
-        <div><b>5</b><span>Perfiles</span></div>
-        <div><b>5</b><span>Categorías</span></div>
-        <div><b>2</b><span>Canales</span></div>
-        <div><b>24/7</b><span>Sincronizado</span></div>
+      <div>
+        <p class="lead">VREK reúne películas, series, anime, novelas y WWE. Cada perfil conserva su lista, favoritos, historial y progreso entre el celular y la PC.</p>
+        <div class="cta">
+          <a class="btn red" id="cta-android" href="#descargas">Descargar para Android <span class="v" id="v-android">…</span></a>
+          <a class="btn" id="cta-pc" href="#descargas">Descargar para Windows <span class="v" id="v-pc">…</span></a>
+        </div>
+        <p class="live" id="live">Consultando la versión disponible…</p>
       </div>
     </div>
-    <div class="phones" aria-hidden="true">
-      <div class="phone a"><img src="assets/inicio.jpg" alt=""></div>
-      <div class="phone b"><img src="assets/categoria.jpg" alt=""></div>
-      <div class="chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Explorar</div>
-      <div class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Estrenos</div>
+    <figure class="hero-shot"><img src="assets/app-pc.jpg" alt="Inicio de VREK en Windows, con Continuar viendo y títulos del catálogo"></figure>
+    <div class="hero-caption"><span>VREK para Windows</span><span>Inicio y Continuar viendo</span></div>
+    <div class="stats">
+      <div><b>5 perfiles</b><span>Principal, Niños y tres más</span></div>
+      <div><b>5 categorías</b><span>Películas a WWE</span></div>
+      <div><b>Estable o beta</b><span>Tú eliges el canal</span></div>
+      <div><b>Una cuenta</b><span>Celular, PC y web</span></div>
     </div>
   </div>
 </main>
 
-<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
 
-<main class="wrap">
+<main class="wrap home-only">
   <section id="descargas">
-    <p class="kicker rv">Descargas oficiales</p>
-    <h2 class="rv">Siempre la última versión,<br>sin buscarla tú.</h2>
-    <p class="sub rv">Esta página lee los manifiestos oficiales de VREK en el momento en que la abres. <b>Estable</b> para todo el mundo; <b>beta</b> si quieres probar lo nuevo primero.</p>
+    <p class="kicker">Descargas</p>
+    <h2>Versión estable y beta.</h2>
+    <p class="sub">La estable es la recomendada. La beta recibe los cambios primero y puede traer fallos por corregir.</p>
     <div class="dl-grid" id="cards"></div>
   </section>
 
   <section id="proyecto">
-    <p class="kicker rv">El proyecto</p>
-    <h2 class="rv">Hecho en República Dominicana,<br>pulido por fases.</h2>
-    <p class="sub rv">VREK crece con actualizaciones constantes: diseño, rendimiento y detallitos que se sienten. Esto trae hoy:</p>
-    <div class="bento">
-      <div class="feat span2 rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.3c2 .6 3.3 2.1 3.7 4.7"/></svg></div>
-        <h3>Perfiles para todos</h3>
-        <p>Hasta 5 perfiles por cuenta, cada uno con su lista, favoritos e historial. El de niños es oscuro y cuidado, con PIN opcional para los adultos.</p>
-        <div class="avatars">
-          <span style="background:#e50914">🦁</span><span style="background:#7c3aed">🐼</span><span style="background:#0ea5e9">🦊</span><span style="background:#f59e0b">🐯</span><span style="background:#10b981">🐸</span>
-        </div>
-      </div>
-      <div class="feat rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg></div>
-        <h3>Sincronizado</h3>
-        <p>Empieza en el celular y sigue en la PC: listas, progreso y ajustes viajan contigo en tiempo real.</p>
-      </div>
-      <div class="feat rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div>
-        <h3>Explorar</h3>
-        <p>Películas, Series, Anime, Novelas y WWE, cada categoría con su identidad, más tendencias y recomendados.</p>
-      </div>
-      <div class="feat rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-        <h3>Calendario de estrenos</h3>
-        <p>Qué viene y cuándo, con cuenta atrás y pósters, para que no se te pase nada.</p>
-      </div>
-      <div class="feat rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c4.5 0 9-3.6 9-9"/></svg></div>
-        <h3>A tu estilo</h3>
-        <p>Color de acento a tu gusto, tema claro u oscuro y fluidez pensada para 144&nbsp;Hz y celulares modestos.</p>
-      </div>
-      <div class="feat span2 rv">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V7m0 0L7.5 11.5M12 7l4.5 4.5M4 21h16"/></svg></div>
-        <h3>Se actualiza sola</h3>
-        <p>La app avisa con un icono junto al logo cuando hay versión nueva y la instala sin salir de VREK. Tú eliges si vas en estable o en beta, y siempre saltas directo a la última.</p>
-      </div>
+    <p class="kicker">La aplicación</p>
+    <h2>Lo que hace VREK.</h2>
+    <p class="sub">Sin funciones de relleno: cuenta, perfiles, catálogo y actualizaciones.</p>
+    <div class="feature-list">
+      <div class="feature-row"><h3>Perfiles</h3><p>Hasta cinco por cuenta. El principal es de adulto, Niños viene creado y los demás se configuran a gusto. Lista, favoritos, historial, búsquedas y ajustes no se mezclan entre perfiles. El PIN es opcional.</p></div>
+      <div class="feature-row"><h3>Explorar</h3><p>Películas, Series, Anime, Novelas y WWE tienen su propio apartado. Debajo aparecen tendencias, populares, recién añadidos y recomendados del catálogo.</p></div>
+      <div class="feature-row"><h3>Continuar viendo</h3><p>El progreso se guarda por título y episodio. Al cambiar de dispositivo, la cuenta trae también Mi lista, favoritos e historial.</p></div>
+      <div class="feature-row"><h3>Calendario</h3><p>Los próximos estrenos se ordenan por fecha, con póster y cuenta atrás.</p></div>
+      <div class="feature-row"><h3>Actualizaciones</h3><p>VREK avisa junto al logo cuando hay una versión nueva. Puedes quedarte en estable o pasar a beta desde Configuración.</p></div>
+    </div>
+    <div class="showcase">
+      <figure><img src="assets/app-pc.jpg" alt="VREK en Windows"><figcaption>Windows. Inicio, categorías y Continuar viendo.</figcaption></figure>
+      <figure><img src="assets/app-android.jpg" alt="VREK en Android"><figcaption>Android. Inicio compacto y navegación inferior.</figcaption></figure>
     </div>
   </section>
 
   <section id="faq">
-    <p class="kicker rv">Preguntas</p>
-    <h2 class="rv">Antes de instalar</h2>
-    <p class="sub rv">Lo básico, sin letra pequeña.</p>
+    <p class="kicker">Preguntas</p>
+    <h2>Antes de instalar.</h2>
+    <p class="sub">Tres cosas que conviene saber.</p>
     <details class="rv"><summary>¿Estable o beta?</summary><p>La estable es la recomendada para el día a día. La beta recibe primero las novedades y puede traer detallitos por pulir; si algo falla, vuelves a la estable instalándola encima.</p></details>
     <details class="rv"><summary>Android me pide permitir la instalación</summary><p>Como VREK se descarga directo desde aquí (no desde Play Store), Android pedirá permitir «instalar apps desconocidas» para tu navegador la primera vez. Es normal: acepta y sigue.</p></details>
     <details class="rv"><summary>Windows muestra un aviso al abrir el instalador</summary><p>Puede salir SmartScreen («Windows protegió tu PC») porque el instalador aún no tiene firma comercial. Pulsa «Más información» → «Ejecutar de todas formas».</p></details>
-    <details class="rv"><summary>¿Qué son Admin y Dev?</summary><p>Son herramientas internas del equipo VREK: Admin gestiona publicaciones y usuarios, Dev es para desarrolladores del proyecto. Si solo quieres ver contenido, descarga Android o PC.</p></details>
     <details class="rv"><summary>¿Cómo se actualiza?</summary><p>Desde la propia app: aparece un icono circular junto al logo cuando hay versión nueva, y se descarga e instala sin salir de VREK.</p></details>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <img src="assets/logo.png" alt="VREK">
-    <p>VREK — hecho en República Dominicana. Versiones servidas en vivo desde los manifiestos oficiales; esta página nunca se queda vieja.</p>
-    <div class="giant" aria-hidden="true">VREK</div>
+<footer class="home-only">
+  <div class="wrap foot">
+    <div><img src="assets/logo.png" alt="VREK"><p>Descargas y cuenta oficial de VREK.</p></div>
+    <p><a href="#cuenta">Mi cuenta</a> · <a href="#desarrolladores">Desarrolladores</a> · <a href="#descargas">Descargas</a></p>
   </div>
 </footer>
+<section class="view" id="view-account" aria-label="Mi cuenta VREK">
+  <div class="wrap portal-shell" id="account-root">
+    <div class="empty">Cargando tu cuenta…</div>
+  </div>
+</section>
+<section class="view" id="view-dev" aria-label="Portal de desarrolladores VREK">
+  <div class="wrap portal-shell" id="dev-root">
+    <div class="empty">Cargando el portal…</div>
+  </div>
+</section>
+<dialog id="vrek-dialog"><div class="dialog-body" id="dialog-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/supabase.js"></script>
 
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
 const ICONS = {
   movil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
   pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>',
-  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 1 5.6-3.7l-3 3 1.4 2.8 3.4-.6a4 4 0 0 1-5.3 4.6L7 22.2a2 2 0 0 1-2.8-2.8l9.6-9.6a4 4 0 0 1 .7-3.3Z"/></svg>',
-  dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M13.5 5l-3 14"/></svg>',
 };
 const TARGETS = [
   {id:"movil", name:"VREK Android", desc:"Para tu celular · APK arm64 + armv7", ext:"APK"},
   {id:"pc",    name:"VREK PC",      desc:"Para Windows · instalador x64", ext:"EXE"},
-  {id:"admin", name:"VREK Admin",   desc:"Equipo VREK · publicaciones y usuarios", ext:"EXE"},
-  {id:"dev",   name:"VREK Dev",     desc:"Desarrolladores · plantilla y borradores", ext:"EXE"},
 ];
 const FALLBACK = {
   "movil-estable":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
   "movil-beta":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
   "pc-estable":{version:"1.1.182",url:BASE+"VREK_1.1.182_x64-setup.exe"},
   "pc-beta":{version:"1.1.182",url:BASE+"VREK_1.1.182_x64-setup.exe"},
-  "admin-estable":{version:"1.0.11",url:BASE+"VREK-Admin-1.0.11.exe?v=1.0.11"},
-  "admin-beta":{version:"1.0.11",url:BASE+"VREK-Admin-1.0.11.exe?v=1.0.11"},
-  "dev-estable":{version:"1.0.7",url:BASE+"VREK-Dev-1.0.7.exe?v=1.0.7"},
-  "dev-beta":{version:"1.0.7",url:BASE+"VREK-Dev-1.0.7.exe?v=1.0.7"},
 };
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-// marquesina
-const cats = ["Películas","Series","Anime","Novelas","WWE","Tendencias","Estrenos","Recomendados"];
-const seq = cats.map(c=>`<span>${c} <b>◆</b></span>`).join("");
-document.getElementById("track").innerHTML = seq + seq;
 
 // reveal
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), {threshold:.12});
@@ -389,5 +521,538 @@ function chan(t, canal, m){
     : "Mostrando la última versión conocida; algún manifiesto no respondió.";
 })();
 </script>
+<script>
+(() => {
+"use strict";
+const SUPABASE_URL = "https://awkmefvkzsaencazhpyt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vrek-web-auth"}
+});
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString("es-DO",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});};
+const fmtDay = v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"});};
+const typeName = t=>({movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"})[t]||t||"Contenido";
+let toastTimer;
+function toast(msg,error=false){const el=$("#toast");el.textContent=msg;el.className="toast show"+(error?" error":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
+function fail(e,fallback="No se pudo completar. Intenta de nuevo."){console.error(e);toast(translateError(e?.message||fallback),true);}
+function translateError(m=""){const s=String(m).toLowerCase();
+  if(s.includes("invalid login credentials"))return "Correo o contraseña incorrectos.";
+  if(s.includes("email not confirmed"))return "Tu correo todavía no está verificado.";
+  if(s.includes("already registered")||s.includes("already exists"))return "Ya existe una cuenta con este correo.";
+  if(s.includes("password")&&s.includes("6"))return "La contraseña debe tener al menos 6 caracteres.";
+  if(s.includes("failed to fetch")||s.includes("network"))return "No se pudo conectar. Revisa tu internet.";
+  if(s.includes("row-level security")||s.includes("permission denied"))return "Tu cuenta no tiene permiso para eso.";
+  if(s.includes("max")&&s.includes("profile"))return "Ya tienes el máximo de 5 perfiles.";
+  return m||"Algo salió mal.";
+}
+const AVATAR_ICONS=[
+ ["ember","🔥","#E50914","#800812"],["scarlet","★","#FF2635","#800812"],["blood","◐","#800812","#E50914"],
+ ["heart","♥","#BE0C18","#FF1725"],["nova","✦","#FF1725","#BE0C18"],["noir","☾","#27272A","#09090B"],
+ ["carbon","◆","#18181B","#0C0C0D"],["silver","ϟ","#52525B","#27272A"],["ivory","♛","#E4E4E7","#A1A1AA"],
+ ["steel","⚔","#3F3F46","#18181B"],["rose","▤","#9F1239","#4C0519"],["dusk","♪","#450A0A","#0C0A09"]];
+const PHOTO_AVATARS=["00-invitado-incognito","01-frailin-dia","01-ogro-verde","01-reina-de-invierno","02-arquera-pelirroja","02-vaquero-juguete","03-astronauta-juguete","03-nina-maga","04-hechicera-de-luz","04-tortuga-marina","05-burro-parlanchin","05-princesa-del-oasis","06-nina-exploradora","06-panda-bebe","07-dragon-negro","07-hada","08-leon-animado","08-sirena","09-muneco-nieve","09-superheroina","10-monstruo-azul","10-nino-heroe","11-capitan-pirata","11-superheroe-animado","12-robot-espacial","12-vikingo-animado","13-ninos-panda","amiga-10-rizos","amiga-11-vestido-rojo","amigo-1-villano-rojo","amigo-2-camisa-negra","amigo-3-hoodie-negro","amigo-4-corbatin","amigo-5-polo","amigo-6-era-de-piedra","amigo-7-brazos-cruzados","amigo-8-cuadros-azules","frailin-10-mago"];
+const PROFILE_COLORS=[["red","#E50914","Rojo"],["crimson","#BE0C18","Carmesí"],["ruby","#FF2635","Rubí"],["white","#E4E4E7","Blanco"],["gray","#71717A","Gris"],["carbon","#3F3F46","Carbono"]];
+function avatarHTML(p,cls="avatar"){
+  const id=String(p?.avatar||"ember");
+  if(id.startsWith("foto:"))return `<div class="${cls}"><img src="assets/avatars/${esc(id.slice(5))}.jpg" alt=""></div>`;
+  const a=AVATAR_ICONS.find(x=>x[0]===id)||AVATAR_ICONS[0];
+  return `<div class="${cls}" style="background:linear-gradient(145deg,${a[2]},${a[3]})">${a[1]}</div>`;
+}
+const state={
+  user:null,profiles:[],profileId:localStorage.getItem("vrek-web-profile")||"",
+  library:[],history:[],progress:[],searches:[],settingsRow:null,settings:{},extras:{ratings:{},views:{},lists:[],theme:"dark",marathon:false,reminders:[]},
+  devices:[],presence:[],consent:true,feedback:[],section:"resumen",loading:false,lastSync:null,
+  authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",
+  dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
+  realtime:null,poll:null
+};
+const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
+function setView(){
+  const h=location.hash.replace("#","");
+  const view=h==="cuenta"?"account":h==="desarrolladores"?"dev":"home";
+  document.body.dataset.view=view;
+  if(view!=="home")window.scrollTo({top:0});
+  if(view==="account")renderAccount();
+  if(view==="dev")renderDev();
+}
+window.addEventListener("hashchange",setView);
+function updateNav(){
+  const a=$("#nav-account");if(!a)return;
+  if(state.user){const p=profile();a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Mi cuenta</span>`;}
+  else a.innerHTML='<span class="mini-av">V</span><span>Iniciar sesión</span>';
+}
+async function callAuthCode(body){
+  const {data,error}=await sb.functions.invoke("auth-code",{body});
+  if(error){let msg=error.message;try{const j=await error.context.clone().json();if(j?.error)msg=j.error;}catch{}throw new Error(msg);}
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+function authHTML(){
+  const mode=state.authMode,step=state.authStep;
+  let form="";
+  if(step==="code"){
+    form=`<h2>Revisa tu correo</h2><p class="muted" style="margin-top:8px">Te enviamos un código de 6 dígitos a <b style="color:#fff">${esc(state.authEmail)}</b>.</p>
+    <form id="auth-code-form"><div class="field"><label>Código</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" style="font-size:24px;letter-spacing:.35em;text-align:center"></div>
+    <button class="btn red" style="width:100%;justify-content:center">Verificar código</button></form>
+    <p class="small" style="margin-top:16px;text-align:center"><button class="link-btn" data-action="auth-resend">Reenviar código</button> · <button class="link-btn" data-action="auth-back">Volver</button></p>`;
+  }else if(step==="password"){
+    form=`<h2>${state.authPurpose==="reset"?"Nueva contraseña":"Crea tu contraseña"}</h2><p class="muted" style="margin-top:8px">Para ${esc(state.authEmail)}</p>
+    <form id="auth-password-form"><div class="field"><label>Contraseña</label><input class="input" name="password" type="password" autocomplete="new-password" minlength="6" required></div>
+    <div class="field"><label>Repetir contraseña</label><input class="input" name="confirm" type="password" autocomplete="new-password" minlength="6" required></div>
+    ${state.authPurpose==="signup"?`<label style="display:flex;gap:11px;align-items:flex-start;color:var(--mut);font-size:14px;margin:16px 0"><input type="checkbox" name="consent" checked style="margin-top:4px"> Ayudar a mejorar VREK con datos de uso. Puedes apagarlo cuando quieras.</label>`:""}
+    <button class="btn red" style="width:100%;justify-content:center">${state.authPurpose==="reset"?"Guardar y entrar":"Crear cuenta y entrar"}</button></form>`;
+  }else if(mode==="login"){
+    form=`<h2>Bienvenido de vuelta</h2><p class="muted" style="margin-top:8px">La misma cuenta de VREK en tu celular y tu PC.</p>
+    <form id="login-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required value="${esc(state.authEmail)}"></div>
+    <div class="field"><label>Contraseña</label><input class="input" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn red" style="width:100%;justify-content:center">Iniciar sesión</button></form>
+    <p class="small" style="margin-top:16px;text-align:center"><button class="link-btn" data-action="auth-reset">¿Olvidaste tu contraseña?</button></p>`;
+  }else{
+    form=`<h2>Crea tu cuenta</h2><p class="muted" style="margin-top:8px">Un correo, un código y listo. Sin formularios eternos.</p>
+    <form id="signup-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required value="${esc(state.authEmail)}"></div>
+    <button class="btn red" style="width:100%;justify-content:center">Enviarme el código</button></form>`;
+  }
+  return `<div class="portal-hero"><div><p class="kicker">Mi cuenta VREK</p><h1>Mi cuenta</h1><p>Perfiles, Mi lista, favoritos, historial, progreso, búsquedas y ajustes. Los cambios se guardan en tu cuenta de VREK.</p></div>
+  <div class="sync-card"><b><span class="live-dot"></span>La misma cuenta de la app</b><p>Cada perfil guarda sus datos por separado.</p></div></div>
+  <div class="auth-wrap"><div class="auth-art"><img src="assets/app-android.jpg" alt=""></div>
+  <div class="panel"><div class="auth-tabs"><button class="${mode==="login"?"on":""}" data-action="auth-mode" data-mode="login">Iniciar sesión</button><button class="${mode==="signup"?"on":""}" data-action="auth-mode" data-mode="signup">Crear cuenta</button></div>
+  <div class="form-error" id="auth-error"></div>${form}
+  <p class="small" style="margin-top:22px">El código llega desde soporte@auth.authentic.lat. Nunca te pediremos tu contraseña por chat.</p></div></div>`;
+}
+function authError(e){const el=$("#auth-error");if(el){el.textContent=translateError(e?.message||e);el.classList.add("show");}else fail(e);}
+async function ensureProfiles(){
+  let {data,error}=await sb.from("profiles").select("*").order("created_at",{ascending:true});
+  if(error)throw error;
+  data=data||[];
+  if(!data.length){
+    const name=(state.user.email||"VREK").split("@")[0];
+    const rows=[{user_id:state.user.id,name,avatar:"ember",color:"red",is_main:true,is_kids:false},
+      {user_id:state.user.id,name:"Niños",avatar:"foto:13-ninos-panda",color:"white",is_main:false,is_kids:true}];
+    const r=await sb.from("profiles").insert(rows).select();if(r.error)throw r.error;data=r.data;
+  }
+  state.profiles=data;
+  if(!data.some(p=>p.id===state.profileId))state.profileId=(data.find(p=>p.is_main)||data[0]).id;
+  localStorage.setItem("vrek-web-profile",state.profileId);
+}
+async function loadAccount(show=true){
+  if(!state.user)return;
+  state.loading=true;if(show&&document.body.dataset.view==="account")renderAccount();
+  try{
+    await ensureProfiles();
+    const p=profile();
+    const [lib,hist,prog,search,set,devices,presence,consent,feedback]=await Promise.all([
+      sb.from("library_items").select("*").eq("profile_id",p.id).order("created_at",{ascending:false}),
+      sb.from("watch_history").select("*").eq("profile_id",p.id).order("updated_at",{ascending:false}).limit(300),
+      sb.from("watch_progress").select("*").eq("profile_id",p.id).order("updated_at",{ascending:false}).limit(300),
+      sb.from("search_history").select("*").eq("profile_id",p.id).order("last_searched_at",{ascending:false}).limit(100),
+      sb.from("app_settings").select("*").eq("profile_id",p.id).maybeSingle(),
+      sb.from("devices").select("*").order("last_seen_at",{ascending:false}),
+      sb.from("presence").select("*").order("last_seen",{ascending:false}),
+      sb.from("telemetry_consent").select("*").eq("user_id",state.user.id).maybeSingle(),
+      sb.from("feedback").select("*").order("created_at",{ascending:false}).limit(30)
+    ]);
+    for(const r of [lib,hist,prog,search,set,devices,presence,consent,feedback])if(r.error)throw r.error;
+    state.library=lib.data||[];state.history=hist.data||[];state.progress=prog.data||[];state.searches=search.data||[];
+    state.settingsRow=set.data||null;state.settings=set.data?.settings_json||{};
+    state.extras={ratings:{},views:{},lists:[],theme:"dark",marathon:false,reminders:[],...(state.settings.extras||{})};
+    state.devices=devices.data||[];state.presence=presence.data||[];state.consent=consent.data?.enabled??true;state.feedback=feedback.data||[];
+    state.lastSync=new Date();
+  }catch(e){fail(e);}
+  state.loading=false;updateNav();
+  if(document.body.dataset.view==="account")renderAccount();
+  if(document.body.dataset.view==="dev")renderDev();
+}
+function setupRealtime(){
+  if(state.realtime){sb.removeChannel(state.realtime);state.realtime=null;}
+  clearInterval(state.poll);
+  if(!state.user)return;
+  let timer;const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>loadAccount(false),450);};
+  const ch=sb.channel("vrek-web-"+state.user.id);
+  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
+    ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
+  }
+  ch.subscribe();state.realtime=ch;
+  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"))loadAccount(false);},20000);
+}
+const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["privacidad","Privacidad y ayuda"]];
+function countFor(id){return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";}
+function mediaCard(item,kind){
+  const poster=item.poster_url?`<img src="${esc(item.poster_url)}" alt="" loading="lazy">`:esc(item.title||"VREK");
+  const meta=[typeName(item.type),item.year,item.rating?`★ ${item.rating}`:""].filter(Boolean).join(" · ");
+  let actions="";
+  if(kind==="library")actions=`<button data-action="library-move" data-id="${item.id}">${item.kind==="list"?"A favoritos":"A Mi lista"}</button><button class="danger" data-action="library-remove" data-id="${item.id}">Quitar</button>`;
+  if(kind==="history"||kind==="progress")actions=`<button data-action="history-toggle" data-table="${kind==="history"?"watch_history":"watch_progress"}" data-id="${item.id}" data-completed="${item.completed?0:1}">${item.completed?"Marcar viendo":"Marcar visto"}</button><button class="danger" data-action="row-remove" data-table="${kind==="history"?"watch_history":"watch_progress"}" data-id="${item.id}">Quitar</button>`;
+  const pos=item.position_secs?`${Math.floor(item.position_secs/60)} min${item.season?` · T${item.season} E${item.episode||""}`:""}`:"";
+  return `<article class="media-card"><div class="poster">${poster}</div><div class="body"><h4>${esc(item.title||"Sin título")}</h4><p>${esc(meta)}${pos?"<br>"+esc(pos):""}${item.updated_at?"<br>"+fmtDate(item.updated_at):""}</p><div class="row-actions">${actions}</div></div></article>`;
+}
+function empty(msg){return `<div class="empty">${esc(msg)}</div>`;}
+function accountSection(){
+  const p=profile(),s=state.section;
+  if(state.loading&&!state.profiles.length)return `<div class="panel">${empty("Cargando tu cuenta…")}</div>`;
+  if(s==="resumen"){
+    const recent=[...state.history].slice(0,6);
+    return `<div class="grid3">
+      <div class="stat-card"><b>${state.library.filter(x=>x.kind==="list").length}</b><span>En Mi lista</span></div>
+      <div class="stat-card"><b>${state.library.filter(x=>x.kind==="favorite").length}</b><span>Favoritos</span></div>
+      <div class="stat-card"><b>${state.history.length}</b><span>En historial</span></div>
+      <div class="stat-card"><b>${state.progress.filter(x=>!x.completed).length}</b><span>Por continuar</span></div>
+      <div class="stat-card"><b>${state.profiles.length}/5</b><span>Perfiles</span></div>
+      <div class="stat-card"><b>${state.searches.length}</b><span>Búsquedas</span></div></div>
+      <div class="panel section-card"><div class="section-head"><div><h3>Actividad reciente de ${esc(p.name)}</h3><p>Última sincronización: ${state.lastSync?fmtDate(state.lastSync):"ahora"}</p></div><button class="btn ghost smallbtn" data-action="refresh">Actualizar</button></div>
+      ${recent.length?`<div class="media-grid">${recent.map(x=>mediaCard(x,"history")).join("")}</div>`:empty("Todavía no hay actividad en este perfil.")}</div>
+      ${customListsHTML()}`;
+  }
+  if(s==="perfiles"){
+    return `<div class="panel"><div class="section-head"><div><h3>Tus perfiles</h3><p>Máximo 5. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo.</p></div>
+    <button class="btn red smallbtn" data-action="profile-new" ${state.profiles.length>=5?"disabled":""}>Crear perfil</button></div>
+    <div class="list-rows">${state.profiles.map(x=>`<div class="list-row">${avatarHTML(x)}<div class="grow"><b>${esc(x.name)} ${x.is_main?"· Principal":x.is_kids?"· Niños":""}</b><span>${x.has_pin?"PIN activado":"Sin PIN"} · creado ${fmtDay(x.created_at)}</span></div>
+    <div class="row-actions"><button data-action="profile-select" data-id="${x.id}">Usar</button><button data-action="profile-edit" data-id="${x.id}">Editar</button>${!x.is_main&&!x.is_kids?`<button class="danger" data-action="profile-delete" data-id="${x.id}">Eliminar</button>`:""}</div></div>`).join("")}</div></div>`;
+  }
+  if(s==="lista"||s==="favoritos"){
+    const kind=s==="lista"?"list":"favorite",items=state.library.filter(x=>x.kind===kind);
+    return `<div class="panel"><div class="section-head"><div><h3>${s==="lista"?"Mi lista":"Favoritos"} de ${esc(p.name)}</h3><p>Quita o mueve títulos; se sincroniza al instante.</p></div></div>
+    ${items.length?`<div class="media-grid">${items.map(x=>mediaCard(x,"library")).join("")}</div>`:empty("No hay títulos aquí todavía.")}</div>${s==="lista"?customListsHTML():""}`;
+  }
+  if(s==="historial"||s==="continuar"){
+    const items=s==="historial"?state.history:state.progress;
+    return `<div class="panel"><div class="section-head"><div><h3>${s==="historial"?"Historial":"Continuar viendo"} de ${esc(p.name)}</h3><p>${s==="historial"?"Lo visto y su progreso por episodio.":"Tu progreso guardado para seguir donde ibas."}</p></div>
+    ${items.length?`<button class="btn danger smallbtn" data-action="clear-table" data-table="${s==="historial"?"watch_history":"watch_progress"}">Borrar todo</button>`:""}</div>
+    ${items.length?`<div class="media-grid">${items.map(x=>mediaCard(x,s==="historial"?"history":"progress")).join("")}</div>`:empty("Nada por aquí todavía.")}</div>`;
+  }
+  if(s==="busquedas"){
+    return `<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(p.name)}</h3><p>Solo de este perfil.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
+    ${state.searches.length?`<div class="list-rows">${state.searches.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.query)}</b><span>${x.search_count} vez/veces · ${fmtDate(x.last_searched_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="search_history" data-id="${x.id}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin búsquedas guardadas.")}</div>`;
+  }
+  if(s==="ajustes")return settingsHTML();
+  if(s==="cuenta")return accountDataHTML();
+  if(s==="privacidad")return privacyHTML();
+  return "";
+}
+function customListsHTML(){
+  const lists=state.extras.lists||[],ratings=Object.entries(state.extras.ratings||{}),reminders=state.extras.reminders||[];
+  return `<div class="panel section-card"><div class="section-head"><div><h3>Mis listas, estrellas y recordatorios</h3><p>Extras sincronizados de ${esc(profile().name)}.</p></div><button class="btn ghost smallbtn" data-action="custom-list-new">Nueva lista</button></div>
+  ${lists.length?`<div class="list-rows">${lists.map(l=>`<div class="list-row"><div class="grow"><b>${esc(l.name)}</b><span>${(l.items||[]).length} título(s): ${esc((l.items||[]).join(", ")||"vacía")}</span></div><div class="row-actions"><button data-action="custom-list-rename" data-id="${esc(l.id)}">Renombrar</button><button class="danger" data-action="custom-list-delete" data-id="${esc(l.id)}">Eliminar</button></div></div>`).join("")}</div>`:empty("Sin listas personalizadas.")}
+  <div class="grid2" style="margin-top:16px"><div><h3 style="margin-bottom:10px">Tus estrellas</h3>${ratings.length?`<div class="list-rows">${ratings.map(([k,v])=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b><span>${"★".repeat(v)}${"☆".repeat(Math.max(0,5-v))}</span></div><div class="row-actions"><button class="danger" data-action="rating-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin calificaciones.")}</div>
+  <div><h3 style="margin-bottom:10px">Recordatorios</h3>${reminders.length?`<div class="list-rows">${reminders.map(k=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b></div><div class="row-actions"><button class="danger" data-action="reminder-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin recordatorios.")}</div></div></div>`;
+}
+const DEFAULT_SETTINGS={image_quality:"hd",accent:"red",theme:"onyx",reduce_motion:false,reduce_transparency:false,hero_autoplay:true,hero_interval_secs:9,home_hero:true,home_recommendations:true,player_autoplay:true,player_subtitles:true,player_quality_selector:true,player_skip_intro:true,player_thumbnails:true,player_auto_next:false,player_resume:true,player_auto_complete:true,player_autosave_secs:10,search_history_enabled:true,profile_name:"Invitado",sync_depth:10,sync_enabled:true,sync_interval_days:7,continue_watching_limit:20,start_fullscreen:true,ask_profile_on_start:true,show_toasts:true,toast_duration_secs:3,ui_scale:"md",shortcuts_enabled:true,window_always_on_top:false};
+const SETTING_GROUPS=[
+ ["Apariencia",[
+  ["accent","Color de acento","select",[["red","Rojo"],["crimson","Carmesí"],["ruby","Rubí"],["amber","Ámbar"],["emerald","Esmeralda"],["blue","Azul"],["violet","Violeta"]]],
+  ["theme","Tema","select",[["onyx","Ónix"],["graphite","Grafito"],["midnight","Medianoche"],["plum","Ciruela"]]],
+  ["ui_scale","Tamaño de interfaz","select",[["sm","Pequeño"],["md","Normal"],["lg","Grande"]]],
+  ["image_quality","Calidad de imágenes","select",[["sd","SD"],["hd","HD"],["fhd","Full HD"]]],
+  ["reduce_motion","Reducir movimiento","bool"],["reduce_transparency","Reducir transparencias","bool"]]],
+ ["Inicio y búsqueda",[
+  ["home_hero","Mostrar héroe","bool"],["hero_autoplay","Héroe automático","bool"],["hero_interval_secs","Segundos del héroe","number"],
+  ["home_recommendations","Recomendados","bool"],["search_history_enabled","Guardar búsquedas","bool"],["continue_watching_limit","Límite Continuar viendo","number"]]],
+ ["Reproductor",[
+  ["player_autoplay","Reproducir automáticamente","bool"],["player_subtitles","Subtítulos","bool"],["player_quality_selector","Selector de calidad","bool"],
+  ["player_skip_intro","Saltar intro","bool"],["player_thumbnails","Miniaturas","bool"],["player_auto_next","Siguiente episodio automático","bool"],
+  ["player_resume","Reanudar donde ibas","bool"],["player_auto_complete","Marcar visto al terminar","bool"],["player_autosave_secs","Guardar progreso cada (seg)","number"]]],
+ ["App y sincronización",[
+  ["ask_profile_on_start","Preguntar perfil al abrir","bool"],["start_fullscreen","Pantalla completa al iniciar","bool"],["window_always_on_top","Siempre encima (PC)","bool"],
+  ["shortcuts_enabled","Atajos de teclado","bool"],["show_toasts","Avisos en pantalla","bool"],["toast_duration_secs","Duración de avisos (seg)","number"],
+  ["sync_enabled","Sincronización","bool"],["sync_depth","Profundidad de sincronización","number"],["sync_interval_days","Intervalo de sincronización (días)","number"]]]
+];
+function settingsHTML(){
+  const cur={...DEFAULT_SETTINGS,...state.settings};
+  return `<form id="settings-form"><div class="panel"><div class="section-head"><div><h3>Ajustes de ${esc(profile().name)}</h3><p>Los mismos ajustes de la app, por perfil.</p></div><button class="btn red smallbtn">Guardar ajustes</button></div>
+  ${SETTING_GROUPS.map(([title,fields])=>`<h3 style="margin:24px 0 12px">${title}</h3><div class="settings-grid">${fields.map(([key,label,type,opts])=>{
+    if(type==="bool")return `<div class="setting"><div><b>${label}</b><p>${cur[key]?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="${key}" ${cur[key]?"checked":""}><i></i></label></div>`;
+    if(type==="select")return `<div class="setting"><div><b>${label}</b></div><select class="input" name="${key}">${opts.map(([v,l])=>`<option value="${v}" ${cur[key]===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
+    return `<div class="setting"><div><b>${label}</b></div><input class="input" type="number" min="0" max="999" name="${key}" value="${esc(cur[key])}"></div>`;
+  }).join("")}</div>`).join("")}
+  <h3 style="margin:24px 0 12px">Extras</h3><div class="settings-grid">
+    <div class="setting"><div><b>Tema claro/oscuro</b><p>Extras sincronizados</p></div><select class="input" name="extras_theme"><option value="dark" ${state.extras.theme!=="light"?"selected":""}>Oscuro</option><option value="light" ${state.extras.theme==="light"?"selected":""}>Claro</option></select></div>
+    <div class="setting"><div><b>Modo maratón</b><p>${state.extras.marathon?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="extras_marathon" ${state.extras.marathon?"checked":""}><i></i></label></div>
+  </div><div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn red">Guardar ajustes</button></div></div></form>`;
+}
+function accountDataHTML(){
+  const u=state.user;
+  return `<div class="grid2">
+  <div class="panel"><h3>Datos de tu cuenta</h3><div class="list-rows" style="margin-top:18px">
+    <div class="list-row"><div class="grow"><b>${esc(u.email)}</b><span>Correo ${u.email_confirmed_at?"verificado":"sin verificar"}</span></div></div>
+    <div class="list-row"><div class="grow"><b>Cuenta creada</b><span>${fmtDate(u.created_at)}</span></div></div>
+    <div class="list-row"><div class="grow"><b>Último acceso</b><span>${fmtDate(u.last_sign_in_at)}</span></div></div>
+    <div class="list-row"><div class="grow"><b>Perfiles</b><span>${state.profiles.length} de 5</span></div></div></div>
+    <div class="row-actions" style="margin-top:18px"><button data-action="export">Exportar mis datos</button><button data-action="signout">Cerrar sesión</button></div>
+    <p class="small" style="margin-top:16px">Eliminar la cuenta completa no tiene una API segura expuesta hoy; puedes pedirlo desde Privacidad y ayuda y queda registrado.</p></div>
+  <div class="panel"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div>
+    <button class="btn red">Cambiar contraseña</button></form>
+    <h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div>
+    <button class="btn ghost">Enviar confirmación</button></form></div></div>
+  <div class="panel section-card"><div class="section-head"><div><h3>Dispositivos y presencia</h3><p>Registros reales de tu cuenta.</p></div></div>
+  ${state.devices.length||state.presence.length?`<div class="list-rows">${state.devices.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.device_name||d.platform||"Dispositivo")}</b><span>${esc(d.platform||"")} · ${fmtDate(d.last_seen_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="devices" data-id="${d.id}">Quitar</button></div></div>`).join("")}
+  ${state.presence.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.platform||"Dispositivo")} · VREK ${esc(d.app_version||"")}</b><span>Última vez ${fmtDate(d.last_seen)}</span></div></div>`).join("")}</div>`:empty("Sin dispositivos registrados todavía.")}</div>`;
+}
+function privacyHTML(){
+  return `<div class="grid2"><div class="panel"><h3>Privacidad</h3>
+    <div class="setting" style="margin-top:18px"><div><b>Ayudar a mejorar VREK</b><p>Datos de uso y presencia. Si lo apagas, la base bloquea la telemetría.</p></div>
+    <label class="switch"><input type="checkbox" id="consent-toggle" ${state.consent?"checked":""}><i></i></label></div>
+    <p class="small" style="margin-top:16px">Tus perfiles y datos solo se leen con tu sesión: RLS limita cada tabla a tu usuario.</p></div>
+  <div class="panel"><h3>Cuéntanos</h3><form id="feedback-form"><div class="field"><label>Tipo</label><select class="input" name="category"><option value="queja">Queja</option><option value="idea">Idea</option><option value="error">Algo no funciona</option><option value="otro">Otro</option></select></div>
+    <div class="field"><label>Mensaje</label><textarea class="input" name="message" maxlength="2000" required></textarea></div><button class="btn red">Enviar</button></form></div></div>
+  <div class="panel section-card"><h3>Tus mensajes</h3><div style="margin-top:16px">${state.feedback.length?`<div class="list-rows">${state.feedback.map(f=>`<div class="list-row"><div class="grow"><b>${esc(f.category)} · ${esc(f.status||"pendiente")}</b><span>${esc(f.message)}<br>${fmtDate(f.created_at)}</span></div></div>`).join("")}</div>`:empty("Todavía no has enviado mensajes.")}</div></div>`;
+}
+function renderAccount(){
+  const root=$("#account-root");if(!root)return;
+  if(!state.user){root.innerHTML=authHTML();bindAuth();return;}
+  const p=profile();
+  root.innerHTML=`<div class="account-layout">
+    <aside class="side"><div class="who">${p?avatarHTML(p):""}<div style="min-width:0"><b>${esc(p?.name||"VREK")}</b><span>${esc(state.user.email)}</span><span><span class="live-dot"></span>Sincronizado</span></div></div>
+    <nav>${SECTIONS.map(([id,label])=>`<button class="${state.section===id?"on":""}" data-action="section" data-section="${id}"><span>${label}</span>${countFor(id)!==""?`<em>${countFor(id)}</em>`:""}</button>`).join("")}
+    <button data-action="signout"><span>Cerrar sesión</span></button></nav></aside>
+    <div class="account-main"><div class="account-head"><div><p class="kicker">Mi cuenta</p><h1>${esc(SECTIONS.find(x=>x[0]===state.section)?.[1]||"Resumen")}</h1><p>Todo se guarda en la misma cuenta de la app.</p></div>
+    <a class="btn ghost" href="#descargas">Descargar VREK</a></div>
+    <div class="profile-strip">${state.profiles.map(x=>`<button class="profile-chip ${x.id===p.id?"on":""}" data-action="profile-select" data-id="${x.id}">${avatarHTML(x)}<span><b>${esc(x.name)}</b><span>${x.is_main?"Principal":x.is_kids?"Niños":"Perfil"}${x.has_pin?" · PIN":""}</span></span></button>`).join("")}</div>
+    ${accountSection()}</div></div>`;
+  bindAccountForms();
+}
+async function loadDev(){
+  const {data:releases}=await sb.from("releases").select("*").order("target").order("channel");
+  state.dev.releases=releases||[];
+  if(!state.user){state.dev.checked=true;return;}
+  const [isDev,isAdmin,app,messages,subs]=await Promise.all([
+    sb.rpc("is_vrek_dev"),sb.rpc("is_vrek_admin"),
+    sb.from("dev_applications").select("*").eq("user_id",state.user.id).maybeSingle(),
+    sb.from("dev_messages").select("*").order("created_at",{ascending:false}).limit(30),
+    sb.from("beta_submissions").select("*").order("updated_at",{ascending:false}).limit(50)
+  ]);
+  state.dev.isDev=isDev.data===true;state.dev.isAdmin=isAdmin.data===true;
+  state.dev.application=app.data||null;state.dev.messages=messages.data||[];state.dev.submissions=subs.data||[];state.dev.checked=true;
+}
+function releaseCards(){
+  const rows=state.dev.releases.filter(r=>["movil","pc"].includes(r.target));
+  if(!rows.length)return empty("Consultando versiones…");
+  return `<div class="grid2">${rows.map(r=>`<div class="stat-card"><span>${esc(r.target==="movil"?"Android":"PC")} · ${esc(r.channel)}</span><b>${esc(r.version)}</b><p class="muted">${esc(r.display_name||"")}</p><p class="small" style="white-space:pre-line;margin-top:8px">${esc((r.notes||"").split("\n").slice(0,3).join("\n"))}</p></div>`).join("")}</div>`;
+}
+async function toolManifest(key){try{const r=await fetch(BASE+key+".json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();return{version:d.version,url:d.url||Object.values(d.platforms||{})[0]?.url};}catch{return null;}}
+async function renderDev(){
+  const root=$("#dev-root");if(!root)return;
+  if(!state.dev.checked&&!state.dev.loading){state.dev.loading=true;loadDev().catch(e=>fail(e)).finally(()=>{state.dev.loading=false;if(document.body.dataset.view==="dev")renderDev();});}
+  const d=state.dev;
+  let body="";
+  if(!state.user){
+    body=`<div class="panel"><h2>Entra con tu cuenta VREK</h2><p class="muted" style="margin:10px 0 20px">La postulación y las herramientas usan la misma cuenta de la app.</p><a class="btn red" href="#cuenta">Iniciar sesión</a></div>`;
+  }else if(!d.isDev&&!d.isAdmin){
+    const a=d.application;
+    body=`<div class="dev-grid"><div class="panel"><div class="section-head"><div><h3>Postúlate como desarrollador</h3><p>Cuéntanos de ti. El Admin revisa cada postulación.</p></div>${a?`<span class="status-pill ${a.status==="aceptada"||a.status==="aprobada"?"ok":a.status==="rechazada"?"bad":""}">${esc(a.status||"pendiente")}</span>`:""}</div>
+    <form id="dev-apply-form"><div class="field"><label>Nombre</label><input class="input" name="name" required minlength="2" value="${esc(a?.name||"")}"></div>
+    <div class="field"><label>Sobre ti</label><textarea class="input" name="about" required minlength="20">${esc(a?.about||"")}</textarea></div>
+    <div class="field"><label>Experiencia</label><textarea class="input" name="experience" required minlength="10">${esc(a?.experience||"")}</textarea></div>
+    <div class="field"><label>Enlaces</label><input class="input" name="links" value="${esc(a?.links||"")}" placeholder="GitHub, portafolio…"></div>
+    <div class="field"><label>Portafolio PDF opcional (máx. 10 MB)</label><input class="input" name="portfolio" type="file" accept="application/pdf"></div>
+    <button class="btn red">${a?"Actualizar postulación":"Enviar postulación"}</button></form></div>
+    <div class="panel"><h3>Cómo funciona</h3><div class="list-rows" style="margin-top:18px">
+      <div class="list-row"><div class="grow"><b>1. Te postulas</b><span>Con tu cuenta VREK verificada.</span></div></div>
+      <div class="list-row"><div class="grow"><b>2. El Admin decide</b><span>Acepta o rechaza y asigna prioridad.</span></div></div>
+      <div class="list-row"><div class="grow"><b>3. Trabajas en beta</b><span>Plantilla última, borradores colaborativos y revisión antes de estable.</span></div></div></div>
+      <p class="small" style="margin-top:16px">Sin claves, sin acceso al repo privado y sin datos de usuarios.</p></div></div>`;
+  }else{
+    const [devTool,adminTool]=await Promise.all([toolManifest("dev-estable"),d.isAdmin?toolManifest("admin-estable"):Promise.resolve(null)]);
+    body=`<div class="dev-grid"><div class="panel"><div class="section-head"><div><h3>Herramientas</h3><p>Solo visibles dentro del portal.</p></div><span class="status-pill ok">${d.isAdmin?"Admin":"Desarrollador"}</span></div>
+      ${devTool?.url?`<div class="tool-row"><div><b>VREK Dev ${esc(devTool.version)}</b><p class="small">Plantilla, borradores y envíos a revisión.</p></div><a class="btn red smallbtn" href="${esc(devTool.url)}">Descargar</a></div>`:""}
+      ${adminTool?.url?`<div class="tool-row"><div><b>VREK Admin ${esc(adminTool.version)}</b><p class="small">Solo para el Admin de VREK.</p></div><a class="btn ghost smallbtn" href="${esc(adminTool.url)}">Descargar</a></div>`:""}
+      <h3 style="margin-top:26px">Mensajes del equipo</h3><div style="margin-top:14px">${d.messages.length?`<div class="list-rows">${d.messages.map(m=>`<div class="list-row"><div class="grow"><b>${esc(m.title)}</b><span>${esc(m.body)}<br>${fmtDate(m.created_at)}</span></div></div>`).join("")}</div>`:empty("Sin mensajes todavía.")}</div></div>
+    <div class="panel"><h3>Nuevo borrador / envío beta</h3><form id="beta-form">
+      <div class="grid2"><div class="field"><label>Versión</label><input class="input" name="version" required placeholder="1.1.51"></div>
+      <div class="field"><label>Destino</label><select class="input" name="target"><option value="movil">Android</option><option value="pc">PC</option><option value="dev">Dev</option></select></div></div>
+      <div class="grid2"><div class="field"><label>Base</label><select class="input" name="base_channel"><option value="beta">Beta</option><option value="estable">Estable</option></select></div>
+      <div class="field"><label>Versión base</label><input class="input" name="base_version"></div></div>
+      <div class="field"><label>Notas</label><textarea class="input" name="notes" required></textarea></div>
+      <div class="field"><label>Cambios</label><textarea class="input" name="changes"></textarea></div>
+      <div class="field"><label>URL del instalador (opcional)</label><input class="input" name="installer_url" type="url"></div>
+      <div class="row-actions"><button class="btn ghost" name="mode" value="borrador">Guardar borrador</button><button class="btn red" name="mode" value="pendiente">Enviar a revisión</button></div></form></div></div>
+    <div class="panel section-card"><h3>Borradores y envíos</h3><div style="margin-top:16px">${d.submissions.length?`<div class="list-rows">${d.submissions.map(s=>`<div class="list-row"><div class="grow"><b>${esc(s.version)} · ${esc(s.target||"pc")} · ${esc(s.status)}</b><span>${esc(s.notes||"")}<br>${esc(s.email||"")} · ${fmtDate(s.updated_at||s.created_at)}</span></div>
+      ${s.status==="borrador"?`<div class="row-actions"><button data-action="beta-edit" data-id="${s.id}">Editar</button><button data-action="beta-send" data-id="${s.id}">Enviar</button></div>`:""}</div>`).join("")}</div>`:empty("Sin borradores ni envíos.")}</div></div>`;
+  }
+  root.innerHTML=`<div class="portal-hero"><div><p class="kicker">Portal de desarrolladores</p><h1>Desarrolladores</h1><p>Postulaciones, mensajes del equipo, borradores y envíos beta a revisión.</p></div>
+  <div class="sync-card"><b>Beta primero</b><p>Los envíos pasan por revisión antes de llegar a estable.</p></div></div>
+  ${body}<div class="panel section-card"><div class="section-head"><div><h3>Versiones actuales</h3><p>Desde la tabla oficial de releases.</p></div></div>${releaseCards()}</div>`;
+  bindDevForms();
+}
+function busy(btn,on=true){if(btn){btn.disabled=on;if(on){btn.dataset.txt=btn.textContent;btn.textContent="Un momento…";}else if(btn.dataset.txt)btn.textContent=btn.dataset.txt;}}
+function bindAuth(){
+  $("#login-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    state.authEmail=String(f.get("email")).trim().toLowerCase();
+    try{const {error}=await sb.auth.signInWithPassword({email:state.authEmail,password:String(f.get("password"))});
+      if(error){if(String(error.message).toLowerCase().includes("email not confirmed")){state.authPurpose="login";await callAuthCode({action:"send",email:state.authEmail,purpose:"login"});state.authStep="code";renderAccount();toast("Te enviamos un código para verificar tu correo.");return;}throw error;}
+      toast("Sesión iniciada");}catch(err){authError(err);}finally{busy(btn,false);}});
+  $("#signup-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    state.authEmail=String(f.get("email")).trim().toLowerCase();state.authPurpose="signup";
+    try{await callAuthCode({action:"send",email:state.authEmail,purpose:"signup"});state.authStep="code";renderAccount();toast("Código enviado a tu correo.");}catch(err){authError(err);}finally{busy(btn,false);}});
+  $("#auth-code-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    state.authCode=String(f.get("code")).trim();
+    try{await callAuthCode({action:"verify",email:state.authEmail,purpose:state.authPurpose,code:state.authCode});state.authStep="password";renderAccount();}catch(err){authError(err);}finally{busy(btn,false);}});
+  $("#auth-password-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    const password=String(f.get("password"));
+    try{if(password!==String(f.get("confirm")))throw new Error("Las contraseñas no coinciden.");
+      await callAuthCode({action:"complete",email:state.authEmail,purpose:state.authPurpose,code:state.authCode,password});
+      const {error}=await sb.auth.signInWithPassword({email:state.authEmail,password});if(error)throw error;
+      if(state.authPurpose==="signup"){const {data}=await sb.auth.getUser();if(data.user)await sb.from("telemetry_consent").upsert({user_id:data.user.id,enabled:!!f.get("consent"),updated_at:new Date().toISOString()});}
+      state.authStep="main";toast(state.authPurpose==="reset"?"Contraseña actualizada":"Cuenta creada");}catch(err){authError(err);}finally{busy(btn,false);}});
+}
+async function saveSettingsObject(next){
+  const p=profile();
+  const payload={user_id:state.user.id,profile_id:p.id,settings_json:next,updated_at:new Date().toISOString()};
+  const {data,error}=await sb.from("app_settings").upsert(payload,{onConflict:"user_id,profile_id"}).select().single();
+  if(error)throw error;state.settingsRow=data;state.settings=data.settings_json;state.extras={...state.extras,...(data.settings_json.extras||{})};
+}
+async function saveExtras(mutator){
+  const extras=JSON.parse(JSON.stringify(state.extras));mutator(extras);extras.updated_at=Date.now();
+  await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");renderAccount();
+}
+function bindAccountForms(){
+  $("#settings-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{const next={...state.settings};
+      for(const [,fields] of SETTING_GROUPS)for(const [key,,type] of fields){
+        next[key]=type==="bool"?!!f.get(key):type==="number"?Number(f.get(key)||0):String(f.get(key));
+      }
+      const extras={...state.extras,theme:String(f.get("extras_theme")),marathon:!!f.get("extras_marathon"),updated_at:Date.now()};
+      await saveSettingsObject({...next,extras});toast("Ajustes guardados y sincronizados");renderAccount();
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+  $("#password-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{const {error:verify}=await sb.auth.signInWithPassword({email:state.user.email,password:String(f.get("current"))});
+      if(verify)throw new Error("La contraseña actual no es correcta.");
+      const {error}=await sb.auth.updateUser({password:String(f.get("next"))});if(error)throw error;e.target.reset();toast("Contraseña cambiada");
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+  $("#email-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{const {error}=await sb.auth.updateUser({email:String(f.get("email")).trim().toLowerCase()});if(error)throw error;e.target.reset();toast("Revisa el nuevo correo para confirmar el cambio");
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+  $("#consent-toggle")?.addEventListener("change",async e=>{
+    try{const {error}=await sb.from("telemetry_consent").upsert({user_id:state.user.id,enabled:e.target.checked,updated_at:new Date().toISOString()});
+      if(error)throw error;state.consent=e.target.checked;toast(e.target.checked?"Gracias por ayudarnos a mejorar VREK":"Listo, ya no enviaremos datos de uso");
+    }catch(err){e.target.checked=!e.target.checked;fail(err);}});
+  $("#feedback-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category:String(f.get("category")),message:String(f.get("message")).trim(),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
+      if(error)throw error;toast("Recibido, gracias por contarnos");await loadAccount(false);
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+}
+function bindDevForms(){
+  $("#dev-apply-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{let portfolio_path=state.dev.application?.portfolio_path||null;const file=f.get("portfolio");
+      if(file&&file.size){if(file.type!=="application/pdf"||file.size>10000000)throw new Error("El portafolio debe ser PDF de máximo 10 MB.");
+        portfolio_path=`${state.user.id}/portafolio.pdf`;
+        const {error}=await sb.storage.from("dev-portfolios").upload(portfolio_path,file,{upsert:true,contentType:"application/pdf"});if(error)throw error;}
+      const {error}=await sb.from("dev_applications").upsert({user_id:state.user.id,email:state.user.email,name:String(f.get("name")).trim(),about:String(f.get("about")).trim(),experience:String(f.get("experience")).trim(),links:String(f.get("links")).trim(),portfolio_path,status:"pendiente"},{onConflict:"user_id"});
+      if(error)throw error;toast("Postulación enviada");state.dev.checked=false;await loadDev();renderDev();
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+  $("#beta-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{const row={user_id:state.user.id,email:state.user.email,version:String(f.get("version")).trim(),target:String(f.get("target")),base_channel:String(f.get("base_channel")),base_version:String(f.get("base_version")).trim()||null,notes:String(f.get("notes")).trim(),changes:String(f.get("changes")).trim(),installer_url:String(f.get("installer_url")).trim()||null,status:btn?.value||"borrador"};
+      const {error}=await sb.from("beta_submissions").insert(row);if(error)throw error;
+      toast(row.status==="borrador"?"Borrador guardado":"Enviado a revisión");state.dev.checked=false;await loadDev();renderDev();
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+}
+function openDialog(html){$("#dialog-body").innerHTML=html;const d=$("#vrek-dialog");if(!d.open)d.showModal();}
+function closeDialog(){$("#vrek-dialog").close();}
+let editingProfile=null,editingAvatar="ember",editingColor="red";
+function profileEditor(p=null){
+  editingProfile=p;editingAvatar=p?.avatar||"ember";editingColor=p?.color||"red";
+  openDialog(`<div class="section-head"><div><h2 style="font-size:30px">${p?"Editar perfil":"Nuevo perfil"}</h2><p class="muted">Nombre, foto o icono, color y PIN.</p></div><button class="link-btn" data-action="dialog-close">Cerrar ✕</button></div>
+  <form id="profile-form"><div class="field"><label>Nombre</label><input class="input" name="name" maxlength="30" required value="${esc(p?.name||"")}" ${p?.is_kids?"disabled":""}></div>
+  ${p&&!p.is_main&&!p.is_kids?`<label style="display:flex;gap:11px;align-items:center;color:var(--mut);margin:14px 0"><input type="checkbox" name="is_kids" ${p.is_kids?"checked":""}> Perfil de niños</label>`:""}
+  <div class="field"><label>Color</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
+  <div class="field"><label>Iconos</label><div class="avatar-picker">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${glyph}</button>`).join("")}</div></div>
+  <div class="field"><label>Fotos VREK</label><div class="avatar-picker">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" src="assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
+  ${p?`<div class="grid2"><div class="field"><label>${p.has_pin?"Cambiar PIN":"Agregar PIN"} (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
+  <div class="field"><label>Contraseña de la cuenta para el PIN</label><input class="input" name="account_password" type="password" autocomplete="current-password"></div></div>
+  ${p.has_pin?`<label style="display:flex;gap:11px;color:var(--mut);margin:8px 0 16px"><input type="checkbox" name="remove_pin"> Quitar PIN</label>`:""}`:""}
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">${p?"Guardar perfil":"Crear perfil"}</button></div></form>`);
+  $("#profile-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    try{let saved=p;
+      if(p){const patch={avatar:editingAvatar,color:editingColor};if(!p.is_kids)patch.name=String(f.get("name")).trim();
+        if(!p.is_main&&!p.is_kids)patch.is_kids=!!f.get("is_kids");
+        const {data,error}=await sb.from("profiles").update(patch).eq("id",p.id).select().single();if(error)throw error;saved=data;
+        const pin=String(f.get("pin")||""),remove=!!f.get("remove_pin");
+        if(pin||remove){const pass=String(f.get("account_password")||"");if(!pass)throw new Error("Escribe tu contraseña para cambiar el PIN.");
+          const {error:verify}=await sb.auth.signInWithPassword({email:state.user.email,password:pass});if(verify)throw new Error("Contraseña incorrecta.");
+          const {error:pinErr}=await sb.rpc("set_profile_pin",{p_profile_id:p.id,p_pin:remove?null:pin});if(pinErr)throw pinErr;}
+      }else{
+        const {data,error}=await sb.from("profiles").insert({user_id:state.user.id,name:String(f.get("name")).trim(),avatar:editingAvatar,color:editingColor}).select().single();
+        if(error)throw error;saved=data;state.profileId=data.id;localStorage.setItem("vrek-web-profile",data.id);
+      }
+      closeDialog();toast("Perfil guardado y sincronizado");await loadAccount(false);
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+}
+function confirmDialog(title,text,actionLabel,onConfirm){
+  openDialog(`<h2 style="font-size:30px">${esc(title)}</h2><p class="muted" style="margin:12px 0 24px">${esc(text)}</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red" id="confirm-yes">${esc(actionLabel)}</button></div>`);
+  $("#confirm-yes").onclick=async e=>{busy(e.target);try{await onConfirm();closeDialog();}catch(err){fail(err);}finally{busy(e.target,false);}};
+}
+function promptDialog(title,label,value,onSave){
+  openDialog(`<h2 style="font-size:30px">${esc(title)}</h2><form id="prompt-form"><div class="field"><label>${esc(label)}</label><input class="input" name="value" required value="${esc(value||"")}"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">Guardar</button></div></form>`);
+  $("#prompt-form").onsubmit=async e=>{e.preventDefault();const btn=e.submitter;busy(btn);try{await onSave(String(new FormData(e.target).get("value")).trim());closeDialog();}catch(err){fail(err);}finally{busy(btn,false);}};
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-action]");if(!el)return;
+  const a=el.dataset.action;
+  try{
+    if(a==="auth-mode"){state.authMode=el.dataset.mode;state.authStep="main";renderAccount();}
+    else if(a==="auth-back"){state.authStep="main";renderAccount();}
+    else if(a==="auth-reset"){state.authMode="login";state.authPurpose="reset";
+      promptDialog("Recuperar contraseña","Tu correo",state.authEmail,async email=>{state.authEmail=email.toLowerCase();await callAuthCode({action:"send",email:state.authEmail,purpose:"reset"});state.authStep="code";renderAccount();toast("Código enviado a tu correo.");});}
+    else if(a==="auth-resend"){await callAuthCode({action:"send",email:state.authEmail,purpose:state.authPurpose});toast("Código reenviado");}
+    else if(a==="section"){state.section=el.dataset.section;renderAccount();window.scrollTo({top:0,behavior:"smooth"});}
+    else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
+    else if(a==="signout"){await sb.auth.signOut();}
+    else if(a==="profile-select"){state.profileId=el.dataset.id;localStorage.setItem("vrek-web-profile",state.profileId);await loadAccount(false);}
+    else if(a==="profile-new")profileEditor(null);
+    else if(a==="profile-edit")profileEditor(state.profiles.find(p=>p.id===el.dataset.id));
+    else if(a==="profile-avatar"){editingAvatar=el.dataset.avatar;$$("[data-action='profile-avatar']").forEach(x=>x.classList.toggle("on",x===el));}
+    else if(a==="profile-color"){editingColor=el.dataset.color;$$("[data-action='profile-color']").forEach(x=>x.classList.toggle("on",x===el));}
+    else if(a==="dialog-close")closeDialog();
+    else if(a==="profile-delete"){const p=state.profiles.find(x=>x.id===el.dataset.id);
+      confirmDialog("Eliminar perfil",`Se elimina ${p.name} con su lista, historial y ajustes. No se puede deshacer.`,"Eliminar",async()=>{
+        const {error}=await sb.from("profiles").delete().eq("id",p.id);if(error)throw error;toast("Perfil eliminado");await loadAccount(false);});}
+    else if(a==="library-remove"){const {error}=await sb.from("library_items").delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false);}
+    else if(a==="library-move"){const item=state.library.find(x=>x.id===el.dataset.id);const kind=item.kind==="list"?"favorite":"list";
+      const {error}=await sb.from("library_items").upsert({...item,id:undefined,kind,created_at:undefined},{onConflict:"user_id,profile_id,tmdb_id,type,kind"});if(error)throw error;
+      const {error:del}=await sb.from("library_items").delete().eq("id",item.id);if(del)throw del;toast(kind==="favorite"?"Movido a Favoritos":"Movido a Mi lista");await loadAccount(false);}
+    else if(a==="row-remove"){const {error}=await sb.from(el.dataset.table).delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false);}
+    else if(a==="history-toggle"){const {error}=await sb.from(el.dataset.table).update({completed:el.dataset.completed==="1",updated_at:new Date().toISOString()}).eq("id",el.dataset.id);if(error)throw error;await loadAccount(false);}
+    else if(a==="clear-table"){confirmDialog("Borrar todo","Se borra solo lo de este perfil. No se puede deshacer.","Borrar todo",async()=>{
+      const {error}=await sb.from(el.dataset.table).delete().eq("profile_id",profile().id);if(error)throw error;toast("Borrado");await loadAccount(false);});}
+    else if(a==="custom-list-new")promptDialog("Nueva lista","Nombre","",async name=>saveExtras(x=>x.lists.push({id:"l"+Date.now(),name,cover:null,items:[]})));
+    else if(a==="custom-list-rename"){const l=state.extras.lists.find(x=>x.id===el.dataset.id);
+      promptDialog("Renombrar lista","Nombre",l.name,async name=>saveExtras(x=>{x.lists.find(y=>y.id===l.id).name=name;}));}
+    else if(a==="custom-list-delete")confirmDialog("Eliminar lista","La lista personalizada se elimina de este perfil.","Eliminar",async()=>saveExtras(x=>x.lists=x.lists.filter(y=>y.id!==el.dataset.id)));
+    else if(a==="rating-remove")await saveExtras(x=>delete x.ratings[el.dataset.key]);
+    else if(a==="reminder-remove")await saveExtras(x=>x.reminders=x.reminders.filter(k=>k!==el.dataset.key));
+    else if(a==="export"){
+      const data={exported_at:new Date().toISOString(),user:{id:state.user.id,email:state.user.email,created_at:state.user.created_at},profiles:state.profiles,profile:profile(),library:state.library,history:state.history,progress:state.progress,searches:state.searches,settings:state.settings,devices:state.devices,feedback:state.feedback};
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");link.href=url;link.download="vrek-mis-datos.json";link.click();URL.revokeObjectURL(url);toast("Datos exportados");}
+    else if(a==="beta-send"){const {error}=await sb.from("beta_submissions").update({status:"pendiente"}).eq("id",el.dataset.id);if(error)throw error;toast("Enviado a revisión");state.dev.checked=false;await loadDev();renderDev();}
+    else if(a==="beta-edit"){const s=state.dev.submissions.find(x=>x.id===el.dataset.id);
+      openDialog(`<h2 style="font-size:30px">Editar borrador ${esc(s.version)}</h2><form id="beta-edit-form">
+      <div class="field"><label>Notas</label><textarea class="input" name="notes" required>${esc(s.notes||"")}</textarea></div>
+      <div class="field"><label>Cambios</label><textarea class="input" name="changes">${esc(s.changes||"")}</textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">Guardar</button></div></form>`);
+      $("#beta-edit-form").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);
+        const {error}=await sb.from("beta_submissions").update({notes:String(f.get("notes")),changes:String(f.get("changes"))}).eq("id",s.id);
+        if(error){fail(error);return;}closeDialog();toast("Borrador guardado");state.dev.checked=false;await loadDev();renderDev();};}
+  }catch(err){fail(err);}
+});
+async function initAuth(){
+  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;updateNav();setView();
+  if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();setView();}
+  sb.auth.onAuthStateChange(async(_event,session)=>{
+    const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
+    updateNav();setupRealtime();
+    if(next&&changed){await loadAccount(false);await loadDev().catch(()=>{});}
+    if(!next){state.profiles=[];state.library=[];state.history=[];state.progress=[];}
+    setView();
+  });
+}
+initAuth().catch(e=>{console.error(e);setView();});
+})();
+</script>
+
 </body>
 </html>
