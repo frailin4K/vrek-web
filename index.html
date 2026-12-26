@@ -343,6 +343,202 @@ dialog{border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.65)}
 @media(max-width:920px){.hero-copy{grid-template-columns:1fr;gap:28px}.showcase{grid-template-columns:1fr}.dl-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:24px}.stats div{border-left:0;padding:0}.feature-row{grid-template-columns:1fr;gap:8px}}
 @media(max-width:640px){.wrap{padding:0 20px}.hero{padding-top:48px}.hero h1{font-size:46px}.hero-shot{margin-top:40px}.hero-caption{display:block}.stats{grid-template-columns:1fr 1fr}section{padding-top:72px}.portal-shell{padding-top:44px}footer .foot{display:block}}
 </style>
+
+<style>
+/* Presentación de producto — jerarquía editorial, capturas reales */
+:root{--bg:#080809;--panel:#101012;--line:rgba(255,255,255,.10);--mut:#b6b6b0;--mut2:#85857f}
+body{background:var(--bg)}
+.wrap{max-width:1220px}
+header{background:rgba(8,8,9,.92);border-bottom:1px solid var(--line)}
+.nav{height:68px}
+.nav .pill{background:var(--red2);color:#fff;border-radius:999px;padding:10px 20px}
+.nav .pill:hover{background:#f6121d}
+.nav .account-link{border-radius:999px}
+.hero{padding:64px 0 0}
+.hero-grid{display:grid;grid-template-columns:minmax(360px,.82fr) minmax(0,1.18fr);gap:56px;align-items:center}
+.hero-copy{display:block}
+.eyebrow{color:#ff5964;letter-spacing:.14em;font-size:12px;font-weight:800}
+.hero h1{font-size:clamp(46px,5.2vw,68px);line-height:1.02;letter-spacing:-.045em;margin:20px 0 22px;max-width:560px}
+.hero h1 em{font-style:normal;color:#ff2635}
+.hero .lead{font-size:18px;line-height:1.65;max-width:520px}
+.cta{margin-top:32px}
+.btn{border-radius:999px;padding:14px 22px}
+.live{margin-top:18px}
+.hero-points{display:grid;gap:0;margin-top:38px;border-top:1px solid var(--line)}
+.hero-points div{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hero-points b{font-weight:750}.hero-points span{color:var(--mut2);text-align:right}
+.device-stage{position:relative;padding-bottom:64px}
+.browser-frame{border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:hidden;background:#111;box-shadow:0 36px 90px rgba(0,0,0,.58)}
+.browser-bar{height:38px;display:flex;align-items:center;gap:7px;padding:0 16px;background:#151517;border-bottom:1px solid var(--line)}
+.browser-bar i{width:9px;height:9px;border-radius:50%;background:#343438}
+.browser-bar span{margin-left:12px;color:var(--mut2);font-size:12px}
+.browser-frame>img{display:block;width:100%;height:auto}
+.phone-frame{position:absolute;right:28px;bottom:0;width:172px;border:1px solid rgba(255,255,255,.22);border-radius:28px;padding:7px;background:#171719;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.phone-frame img{display:block;width:100%;border-radius:22px}
+.stage-caption{position:absolute;left:2px;bottom:8px;color:var(--mut2);font-size:13px}
+.stage-caption b{color:#fff;display:block;font-size:14px}
+.category-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-top:64px;border-block:1px solid var(--line)}
+.category-strip div{padding:22px 24px;border-left:1px solid var(--line)}
+.category-strip div:first-child{border-left:0;padding-left:0}
+.category-strip b{display:block;font-size:17px;letter-spacing:-.02em}
+.category-strip span{color:var(--mut2);font-size:13px}
+section{padding:104px 0 0}
+.section-head-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.55fr);gap:56px;align-items:end;margin-bottom:48px}
+.section-head-row .sub{margin:0}
+h2{letter-spacing:-.04em}
+.story{display:grid;grid-template-columns:minmax(300px,.72fr) minmax(0,1.28fr);gap:64px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.story.reverse{grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr)}
+.story.reverse .story-copy{order:2}.story.reverse .story-media{order:1}
+.story-copy .num{color:#ff5964;font-size:13px;font-weight:800;letter-spacing:.12em}
+.story-copy h3{font-size:34px;line-height:1.12;letter-spacing:-.035em;margin:14px 0 16px}
+.story-copy p{color:var(--mut);font-size:16.5px;line-height:1.7}
+.story-copy ul{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
+.story-copy li{padding:12px 0;border-bottom:1px solid var(--line);color:#e8e8e3;font-size:14.5px;display:flex;gap:12px}
+.story-copy li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red2);margin-top:9px;flex:none}
+.story-media{margin:0}
+.story-media img{display:block;width:100%;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:#111;box-shadow:0 28px 70px rgba(0,0,0,.45)}
+.story-media figcaption{display:flex;justify-content:space-between;color:var(--mut2);font-size:13px;padding-top:13px}
+.story-media.phone-shot{display:grid;grid-template-columns:250px 1fr;gap:32px;align-items:center}.story-media.phone-shot figcaption{display:block;padding-top:0;line-height:1.6}
+.story-media.phone-shot img{border-radius:26px}
+.sync-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.8fr);gap:64px;align-items:center;background:#101012;border:1px solid var(--line);border-radius:20px;padding:52px}
+.sync-panel h2{font-size:42px}
+.sync-panel p{color:var(--mut);margin-top:16px;font-size:16.5px;line-height:1.7;max-width:620px}
+.sync-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.sync-list div{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.sync-list span{color:var(--mut2);font-size:14px;text-align:right}
+.dl-grid{grid-template-columns:1fr 1fr;gap:20px;border:0}
+.card{background:#101012;border:1px solid var(--line);border-radius:18px;padding:30px}
+.card:hover{border-color:rgba(255,255,255,.22)}
+.card .ico{border-radius:12px;background:rgba(229,9,20,.13);border-color:rgba(229,9,20,.28)}
+.chan{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(255,255,255,.025)}
+.notes{border-top:1px solid var(--line);padding-top:16px}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;border-top:1px solid var(--line)}
+details{padding:24px 0}
+.final-cta{margin-top:104px;border-block:1px solid var(--line);padding:64px 0;display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}
+.final-cta h2{font-size:44px}.final-cta p{color:var(--mut);margin-top:12px}
+footer{margin-top:0;border-top:0;padding:56px 0}
+footer .foot{display:grid;grid-template-columns:1.4fr repeat(3,.6fr);gap:48px}
+footer h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);margin-bottom:16px}
+footer .foot a{display:block;color:var(--mut);text-decoration:none;margin:9px 0;font-size:14.5px}
+footer .foot a:hover{color:#fff}
+@media(max-width:980px){
+ .hero-grid,.story,.story.reverse,.sync-panel,.section-head-row{grid-template-columns:1fr;gap:36px}
+ .story.reverse .story-copy{order:1}.story.reverse .story-media{order:2}
+ .category-strip{grid-template-columns:repeat(2,1fr)}
+ .category-strip div{border-left:0;border-top:1px solid var(--line);padding-left:0}
+ .category-strip div:first-child,.category-strip div:nth-child(2){border-top:0}
+ .dl-grid,.faq-grid{grid-template-columns:1fr}
+ .final-cta{grid-template-columns:1fr}
+ footer .foot{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+ .hero{padding-top:44px}.hero h1{font-size:44px}
+ .device-stage{padding-bottom:52px}.phone-frame{width:128px;right:8px;border-radius:22px}
+ .stage-caption{display:none}
+ .category-strip{margin-top:48px}
+ section{padding-top:76px}
+ .story{padding:42px 0}.story-copy h3{font-size:29px}
+ .story-media.phone-shot{grid-template-columns:190px 1fr;gap:18px}
+ .sync-panel{padding:32px 24px}.sync-panel h2{font-size:34px}
+ .final-cta h2{font-size:36px}
+ footer .foot{grid-template-columns:1fr}
+}
+</style>
+<style>
+/* VREK Web App (con sesión) */
+body[data-view="app"] .home-only,body[data-view="app"]>header{display:none!important}
+body[data-view="app"] #view-app{display:block}
+#view-app{background:#080808;min-height:100vh}
+.app-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:34px;padding:0 4vw;height:68px;background:linear-gradient(180deg,rgba(8,8,8,.96),rgba(8,8,8,.82));backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.app-top .brand img{height:26px;display:block}
+.app-nav{display:flex;gap:24px;font-size:14px;font-weight:600;color:#cfcfc9}
+.app-nav a{text-decoration:none}.app-nav a:hover,.app-nav a.on{color:#fff}
+.app-top .sp{flex:1}
+.app-icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;border:1px solid transparent;background:transparent;cursor:pointer}
+.app-icon-btn:hover{border-color:rgba(255,255,255,.25)}
+.app-user{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.app-user .avatar{width:36px;height:36px;border-radius:50%;font-size:14px}
+.app-main{padding:0 4vw 110px}
+.app-hero{position:relative;margin:0 -4vw;min-height:560px;display:flex;align-items:flex-end;overflow:hidden;background:#111}
+.app-hero img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.app-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.92) 0%,rgba(8,8,8,.55) 45%,transparent 75%),linear-gradient(0deg,#080808 2%,transparent 45%)}
+.app-hero-copy{position:relative;z-index:2;padding:120px 4vw 64px;max-width:680px}
+.app-hero-copy .cat{color:#ff5964;font-weight:800;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+.app-hero-copy h1{font-size:clamp(42px,5.4vw,72px);line-height:1.0;letter-spacing:-.04em;margin:14px 0}
+.app-meta{color:#d8d8d2;font-size:14.5px;display:flex;gap:12px;flex-wrap:wrap}
+.app-meta .star{color:#ffc107;font-weight:800}
+.app-hero-copy p{color:#c9c9c3;margin:16px 0 26px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.app-actions{display:flex;gap:12px;flex-wrap:wrap}
+.app-btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:13px 24px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid rgba(255,255,255,.28);background:rgba(20,20,20,.55);color:#fff;cursor:pointer;font-family:inherit}
+.app-btn:hover{border-color:#fff}
+.app-btn.red{background:var(--red2);border-color:var(--red2)}
+.app-btn.on{background:#fff;color:#111;border-color:#fff}
+.app-row{margin-top:44px}
+.app-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:16px}
+.app-row-head h2{font-size:23px;letter-spacing:-.03em}
+.app-row-head span{color:var(--mut2);font-size:13px}
+.app-rail{display:grid;grid-auto-flow:column;grid-auto-columns:178px;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.app-card{text-decoration:none;color:#fff}
+.app-card .poster{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(150deg,#2a0a0d,#141414);border:1px solid rgba(255,255,255,.09);display:grid;place-items:center;text-align:center;padding:14px;font-weight:800}
+.app-card .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.app-card:hover .poster img{transform:scale(1.05)}
+.app-card h3{font-size:14.5px;margin:10px 0 3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app-card p{color:var(--mut2);font-size:12.5px}
+.app-page{padding-top:44px}
+.app-page h1{font-size:clamp(34px,4.4vw,52px);letter-spacing:-.04em}
+.app-page .lead{color:var(--mut);margin:12px 0 34px;max-width:680px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cat-card{position:relative;border-radius:16px;padding:30px;min-height:168px;text-decoration:none;color:#fff;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.cat-card.wide{grid-column:span 2;min-height:150px}
+.cat-card h3{font-size:28px;letter-spacing:-.03em}
+.cat-card p{color:rgba(255,255,255,.72);margin-top:6px;font-size:14.5px}
+.cat-card .arrow{position:absolute;right:24px;bottom:22px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.cat-peliculas{background:linear-gradient(130deg,#3d0a12,#160507 70%)}
+.cat-series{background:linear-gradient(130deg,#101d4d,#0a0618 72%)}
+.cat-anime{background:linear-gradient(130deg,#3b1054,#160722 72%)}
+.cat-novelas{background:linear-gradient(130deg,#3d1220,#171006 75%)}
+.cat-wwe{background:linear-gradient(130deg,#4d060b,#0c0c0c 72%)}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 28px}
+.chip-btn{border:1px solid rgba(255,255,255,.2);background:transparent;color:#ddd;border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.chip-btn.on{background:#fff;color:#111;border-color:#fff}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 14px}
+.search-box{display:flex;gap:12px;max-width:760px}
+.search-box input{flex:1;background:#141416;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#fff;padding:16px 24px;font:inherit;font-size:16px;outline:none}
+.search-box input:focus{border-color:var(--red2)}
+.detail-hero{position:relative;margin:0 -4vw;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#111}
+.detail-hero img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.detail-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.94),rgba(8,8,8,.45) 55%,transparent),linear-gradient(0deg,#080808,transparent 50%)}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px;margin-top:44px}
+.detail-grid h2{font-size:24px;margin-bottom:16px}
+.detail-grid p.body{color:#c9c9c3;line-height:1.75}
+.fact{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:20px;font-size:14px}
+.fact span{color:var(--mut2)}.fact b{text-align:right}
+.ep-row{display:flex;gap:18px;align-items:center;border-top:1px solid var(--line);padding:16px 0}
+.ep-row .n{font-size:22px;font-weight:800;color:var(--mut2);width:34px;text-align:center}
+.ep-row b{display:block}.ep-row span{color:var(--mut2);font-size:13px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:30px}
+.cal-day{margin-top:36px}.cal-day h2{font-size:21px;margin-bottom:16px;text-transform:capitalize}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.profile-big{background:#111113;border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;color:#fff}
+.profile-big.on{border-color:var(--red2)}
+.profile-big .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 16px;font-size:30px}
+.profile-big h3{font-size:19px}.profile-big p{color:var(--mut2);font-size:13px;margin:5px 0 18px}
+.app-bottom{display:none}
+.app-loading{padding:90px 0;text-align:center;color:var(--mut)}
+.skel{border-radius:12px;background:linear-gradient(100deg,#141416 40%,#1d1d20 50%,#141416 60%);background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:980px){.app-nav a:nth-child(n+5){display:none}.detail-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .app-top{gap:16px;height:60px}.app-nav{display:none}.app-user span.name{display:none}
+ .app-hero{min-height:500px}.app-hero-copy{padding-top:90px}
+ .app-rail{grid-auto-columns:138px}
+ .cat-grid{grid-template-columns:1fr}.cat-card.wide{grid-column:span 1}
+ .app-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+ .app-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,11,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+ .app-bottom a{flex:1;text-align:center;color:#a9a9a3;text-decoration:none;font-size:11px;font-weight:700;padding:6px 0}
+ .app-bottom a.on{color:#fff}.app-bottom svg{display:block;margin:0 auto 3px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -359,76 +555,135 @@ dialog{border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.65)}
   </nav>
 </div></header>
 
+
 <main class="wrap home-only">
   <div class="hero">
-    <div class="hero-copy">
-      <div>
-        <span class="eyebrow">Android y Windows</span>
-        <h1>Películas y series, con tu cuenta en orden.</h1>
-      </div>
-      <div>
-        <p class="lead">VREK reúne películas, series, anime, novelas y WWE. Cada perfil conserva su lista, favoritos, historial y progreso entre el celular y la PC.</p>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">VREK para Android y Windows</span>
+        <h1>Todo lo que ves,<br><em>en un solo lugar.</em></h1>
+        <p class="lead">Películas, series, anime, novelas y WWE, con perfiles separados y tu progreso guardado entre el celular, la PC y la web.</p>
         <div class="cta">
           <a class="btn red" id="cta-android" href="#descargas">Descargar para Android <span class="v" id="v-android">…</span></a>
           <a class="btn" id="cta-pc" href="#descargas">Descargar para Windows <span class="v" id="v-pc">…</span></a>
         </div>
         <p class="live" id="live">Consultando la versión disponible…</p>
+        <div class="hero-points">
+          <div><b>Una cuenta</b><span>Celular, PC y web</span></div>
+          <div><b>Hasta 5 perfiles</b><span>Principal y Niños incluidos</span></div>
+          <div><b>Estable o beta</b><span>Elige cómo actualizar</span></div>
+        </div>
+      </div>
+      <div class="device-stage">
+        <div class="browser-frame">
+          <div class="browser-bar"><i></i><i></i><i></i><span>VREK para Windows</span></div>
+          <img src="assets/app-pc.jpg" alt="Inicio de VREK en Windows">
+        </div>
+        <div class="phone-frame"><img src="assets/app-android.jpg" alt="Inicio de VREK en Android"></div>
+        <p class="stage-caption"><b>La misma cuenta</b>En Windows y Android</p>
       </div>
     </div>
-    <figure class="hero-shot"><img src="assets/app-pc.jpg" alt="Inicio de VREK en Windows, con Continuar viendo y títulos del catálogo"></figure>
-    <div class="hero-caption"><span>VREK para Windows</span><span>Inicio y Continuar viendo</span></div>
-    <div class="stats">
-      <div><b>5 perfiles</b><span>Principal, Niños y tres más</span></div>
-      <div><b>5 categorías</b><span>Películas a WWE</span></div>
-      <div><b>Estable o beta</b><span>Tú eliges el canal</span></div>
-      <div><b>Una cuenta</b><span>Celular, PC y web</span></div>
+    <div class="category-strip" aria-label="Categorías de VREK">
+      <div><b>Películas</b><span>Estrenos y catálogo</span></div>
+      <div><b>Series</b><span>Temporadas y episodios</span></div>
+      <div><b>Anime</b><span>Su propio apartado</span></div>
+      <div><b>Novelas</b><span>Capítulo a capítulo</span></div>
+      <div><b>WWE</b><span>Eventos y luchas</span></div>
     </div>
   </div>
-</main>
 
+  <section id="proyecto">
+    <div class="section-head-row">
+      <div><p class="kicker">La aplicación</p><h2>Pensada para llegar<br>y darle reproducir.</h2></div>
+      <p class="sub">Explorar, buscar, guardar y continuar. Cada apartado tiene una tarea clara y el mismo lenguaje visual en Android y Windows.</p>
+    </div>
 
-<main class="wrap home-only">
+    <article class="story">
+      <div class="story-copy">
+        <span class="num">01 · DESCUBRIR</span>
+        <h3>Cinco categorías, sin dar vueltas.</h3>
+        <p>Explorar separa Películas, Series, Anime, Novelas y WWE. Debajo aparecen tendencias, populares, recién añadidos y recomendados.</p>
+        <ul><li>Inicio con Continuar viendo primero</li><li>Buscar por título, personaje o reparto</li><li>Calendario con próximos estrenos</li></ul>
+      </div>
+      <figure class="story-media"><img src="assets/app-calendario.jpg" alt="Calendario de estrenos de VREK"><figcaption><span>Calendario de estrenos</span><span>Windows</span></figcaption></figure>
+    </article>
+
+    <article class="story reverse">
+      <div class="story-copy">
+        <span class="num">02 · PERFILES</span>
+        <h3>Cada quien, con lo suyo.</h3>
+        <p>Lista, favoritos, historial, búsquedas y ajustes viven separados por perfil. Niños tiene su propia experiencia, oscura y sencilla.</p>
+        <ul><li>Hasta cinco perfiles por cuenta</li><li>PIN opcional de cuatro dígitos</li><li>Foto, avatar y color por perfil</li></ul>
+      </div>
+      <figure class="story-media"><img src="assets/app-ninos.jpg" alt="Modo Niños de VREK"><figcaption><span>Perfil Niños</span><span>Windows</span></figcaption></figure>
+    </article>
+
+    <article class="story">
+      <div class="story-copy">
+        <span class="num">03 · CONTINUAR</span>
+        <h3>Empieza en un sitio.<br>Sigue en el otro.</h3>
+        <p>El progreso por título y episodio se guarda en tu cuenta. Al cambiar de dispositivo, Mi lista, favoritos e historial ya están ahí.</p>
+        <ul><li>Continuar viendo sincronizado</li><li>Mi lista y favoritos por perfil</li><li>Actualizaciones dentro de la app</li></ul>
+      </div>
+      <figure class="story-media phone-shot">
+        <img src="assets/app-android.jpg" alt="Continuar viendo en VREK Android">
+        <figcaption><span><b style="color:#fff;display:block;font-size:16px;margin-bottom:8px">VREK en tu celular</b>Inicio compacto, Explorar, Buscar, Mi lista y Perfil en la barra inferior.</span></figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <section id="cuenta-web">
+    <div class="sync-panel">
+      <div>
+        <p class="kicker">Mi cuenta en la web</p>
+        <h2>Tu cuenta, también desde el navegador.</h2>
+        <p>Entra con el mismo correo de la app y maneja perfiles, Mi lista, favoritos, historial, progreso, búsquedas y ajustes. Todo se guarda en la misma cuenta.</p>
+        <div class="cta"><a class="btn red" href="#cuenta">Abrir Mi cuenta</a><a class="btn" href="#desarrolladores">Portal de desarrolladores</a></div>
+      </div>
+      <div class="sync-list">
+        <div><b>Perfiles</b><span>Crear, editar y PIN</span></div>
+        <div><b>Mi lista</b><span>Favoritos e historial</span></div>
+        <div><b>Ajustes</b><span>Por perfil</span></div>
+        <div><b>Cuenta</b><span>Correo y contraseña</span></div>
+      </div>
+    </div>
+  </section>
+
   <section id="descargas">
-    <p class="kicker">Descargas</p>
-    <h2>Versión estable y beta.</h2>
-    <p class="sub">La estable es la recomendada. La beta recibe los cambios primero y puede traer fallos por corregir.</p>
+    <div class="section-head-row">
+      <div><p class="kicker">Descargas</p><h2>Descarga VREK.</h2></div>
+      <p class="sub">La estable es la recomendada para el día a día. La beta recibe los cambios primero y puede traer detalles por corregir.</p>
+    </div>
     <div class="dl-grid" id="cards"></div>
   </section>
 
-  <section id="proyecto">
-    <p class="kicker">La aplicación</p>
-    <h2>Lo que hace VREK.</h2>
-    <p class="sub">Sin funciones de relleno: cuenta, perfiles, catálogo y actualizaciones.</p>
-    <div class="feature-list">
-      <div class="feature-row"><h3>Perfiles</h3><p>Hasta cinco por cuenta. El principal es de adulto, Niños viene creado y los demás se configuran a gusto. Lista, favoritos, historial, búsquedas y ajustes no se mezclan entre perfiles. El PIN es opcional.</p></div>
-      <div class="feature-row"><h3>Explorar</h3><p>Películas, Series, Anime, Novelas y WWE tienen su propio apartado. Debajo aparecen tendencias, populares, recién añadidos y recomendados del catálogo.</p></div>
-      <div class="feature-row"><h3>Continuar viendo</h3><p>El progreso se guarda por título y episodio. Al cambiar de dispositivo, la cuenta trae también Mi lista, favoritos e historial.</p></div>
-      <div class="feature-row"><h3>Calendario</h3><p>Los próximos estrenos se ordenan por fecha, con póster y cuenta atrás.</p></div>
-      <div class="feature-row"><h3>Actualizaciones</h3><p>VREK avisa junto al logo cuando hay una versión nueva. Puedes quedarte en estable o pasar a beta desde Configuración.</p></div>
-    </div>
-    <div class="showcase">
-      <figure><img src="assets/app-pc.jpg" alt="VREK en Windows"><figcaption>Windows. Inicio, categorías y Continuar viendo.</figcaption></figure>
-      <figure><img src="assets/app-android.jpg" alt="VREK en Android"><figcaption>Android. Inicio compacto y navegación inferior.</figcaption></figure>
-    </div>
-  </section>
-
   <section id="faq">
-    <p class="kicker">Preguntas</p>
-    <h2>Antes de instalar.</h2>
-    <p class="sub">Tres cosas que conviene saber.</p>
-    <details class="rv"><summary>¿Estable o beta?</summary><p>La estable es la recomendada para el día a día. La beta recibe primero las novedades y puede traer detallitos por pulir; si algo falla, vuelves a la estable instalándola encima.</p></details>
-    <details class="rv"><summary>Android me pide permitir la instalación</summary><p>Como VREK se descarga directo desde aquí (no desde Play Store), Android pedirá permitir «instalar apps desconocidas» para tu navegador la primera vez. Es normal: acepta y sigue.</p></details>
-    <details class="rv"><summary>Windows muestra un aviso al abrir el instalador</summary><p>Puede salir SmartScreen («Windows protegió tu PC») porque el instalador aún no tiene firma comercial. Pulsa «Más información» → «Ejecutar de todas formas».</p></details>
-    <details class="rv"><summary>¿Cómo se actualiza?</summary><p>Desde la propia app: aparece un icono circular junto al logo cuando hay versión nueva, y se descarga e instala sin salir de VREK.</p></details>
+    <div class="section-head-row">
+      <div><p class="kicker">Preguntas</p><h2>Antes de instalar.</h2></div>
+      <p class="sub">Lo que suele preguntarse la primera vez.</p>
+    </div>
+    <div class="faq-grid">
+      <details class="rv"><summary>¿Estable o beta?</summary><p>La estable es la recomendada. La beta recibe primero las novedades y puede traer detallitos por pulir; si algo falla, vuelves a la estable instalándola encima.</p></details>
+      <details class="rv"><summary>Android me pide permitir la instalación</summary><p>Como VREK se descarga directo desde aquí, Android pedirá permitir «instalar apps desconocidas» para tu navegador la primera vez. Es normal: acepta y sigue.</p></details>
+      <details class="rv"><summary>Windows muestra un aviso al abrir el instalador</summary><p>Puede salir SmartScreen porque el instalador aún no tiene firma comercial. Pulsa «Más información» → «Ejecutar de todas formas».</p></details>
+      <details class="rv"><summary>¿Cómo se actualiza?</summary><p>Desde la propia app: aparece un icono circular junto al logo cuando hay versión nueva, y se descarga e instala sin salir de VREK.</p></details>
+    </div>
+    <div class="final-cta">
+      <div><h2>Tu próxima película<br>ya te está esperando.</h2><p>Descarga la estable o entra a tu cuenta desde la web.</p></div>
+      <div class="cta" style="margin:0"><a class="btn red" href="#descargas">Descargar VREK</a><a class="btn" href="#cuenta">Iniciar sesión</a></div>
+    </div>
   </section>
 </main>
 
 <footer class="home-only">
   <div class="wrap foot">
-    <div><img src="assets/logo.png" alt="VREK"><p>Descargas y cuenta oficial de VREK.</p></div>
-    <p><a href="#cuenta">Mi cuenta</a> · <a href="#desarrolladores">Desarrolladores</a> · <a href="#descargas">Descargas</a></p>
+    <div><img src="assets/logo.png" alt="VREK"><p>Películas, series, anime, novelas y WWE en Android, Windows y la web.</p></div>
+    <div><h4>Producto</h4><a href="#proyecto">La aplicación</a><a href="#descargas">Descargas</a><a href="#faq">Preguntas</a></div>
+    <div><h4>Cuenta</h4><a href="#cuenta">Mi cuenta</a><a href="#cuenta">Iniciar sesión</a></div>
+    <div><h4>Equipo</h4><a href="#desarrolladores">Desarrolladores</a></div>
   </div>
 </footer>
+<section class="view" id="view-app" aria-label="VREK en la web"><div id="app-root"></div></section>
 <section class="view" id="view-account" aria-label="Mi cuenta VREK">
   <div class="wrap portal-shell" id="account-root">
     <div class="empty">Cargando tu cuenta…</div>
@@ -572,6 +827,11 @@ const state={
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
 function setView(){
   const h=location.hash.replace("#","");
+  if(h.startsWith("app")){
+    if(!state.user){if(state.authChecked)location.hash="#cuenta";document.body.dataset.view="home";return;}
+    document.body.dataset.view="app";window.scrollTo({top:0});renderApp();return;
+  }
+  if(!h&&state.user){location.hash="#app";return;}
   const view=h==="cuenta"?"account":h==="desarrolladores"?"dev":"home";
   document.body.dataset.view=view;
   if(view!=="home")window.scrollTo({top:0});
@@ -581,8 +841,8 @@ function setView(){
 window.addEventListener("hashchange",setView);
 function updateNav(){
   const a=$("#nav-account");if(!a)return;
-  if(state.user){const p=profile();a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Mi cuenta</span>`;}
-  else a.innerHTML='<span class="mini-av">V</span><span>Iniciar sesión</span>';
+  if(state.user){const p=profile();a.href="#app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;}
+  else{a.href="#cuenta";a.innerHTML='<span class="mini-av">V</span><span>Iniciar sesión</span>';}
 }
 async function callAuthCode(body){
   const {data,error}=await sb.functions.invoke("auth-code",{body});
@@ -664,6 +924,7 @@ async function loadAccount(show=true){
   state.loading=false;updateNav();
   if(document.body.dataset.view==="account")renderAccount();
   if(document.body.dataset.view==="dev")renderDev();
+  if(document.body.dataset.view==="app")renderApp();
 }
 function setupRealtime(){
   if(state.realtime){sb.removeChannel(state.realtime);state.realtime=null;}
@@ -675,7 +936,7 @@ function setupRealtime(){
     ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
   }
   ch.subscribe();state.realtime=ch;
-  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"))loadAccount(false);},20000);
+  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app"))loadAccount(false);},20000);
 }
 const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["privacidad","Privacidad y ayuda"]];
 function countFor(id){return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";}
@@ -1039,8 +1300,282 @@ document.addEventListener("click",async e=>{
         if(error){fail(error);return;}closeDialog();toast("Borrador guardado");state.dev.checked=false;await loadDev();renderDev();};}
   }catch(err){fail(err);}
 });
+/* ===== VREK Web App: la app completa en el navegador (sin reproductor) ===== */
+const CATS=[
+ ["peliculas","Películas","Estrenos y catálogo","movie"],
+ ["series","Series","Temporadas y episodios","tv"],
+ ["anime","Anime","Su propio apartado","anime"],
+ ["novelas","Novelas","Capítulo a capítulo","novel"],
+ ["wwe","WWE","Eventos y luchas","wwe"]];
+const appState={catalog:null,loading:false,genre:"",tab:"lista",query:""};
+const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+function normItem(x,source){
+  if(!x)return null;
+  return {id:x.id??x.tmdb_id,type:x.type||"tv",title:x.title||x.name||"Sin título",
+    poster:x.poster||x.poster_url||x.image?.original||x.image?.medium||null,
+    backdrop:x.backdrop||x.backdrop_url||x.image?.original||x.poster||x.poster_url||null,
+    year:x.year||(x.premiered?Number(String(x.premiered).slice(0,4)):null),
+    rating:x.rating?.average??x.rating??null,overview:stripHtml(x.overview||x.summary||""),
+    genres:x.genres||[],source:source||x.source||"tvmaze",status:x.status||null,
+    runtime:x.runtime||x.averageRuntime||null,language:x.language||null,premiered:x.premiered||x.release_date||null};
+}
+function classifyShow(s){
+  const g=(s.genres||[]).join(" ").toLowerCase(),name=(s.name||"").toLowerCase();
+  if(name.includes("wwe")||name.includes("wrestling")||name.includes("raw")&&name.includes("wwe"))return "wwe";
+  if(g.includes("anime")||s.type==="Animation"&&s.language==="Japanese")return "anime";
+  if(s.language==="Spanish")return "novel";
+  return "tv";
+}
+async function fetchJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+async function loadCatalog(force=false){
+  if(appState.catalog&&!force)return appState.catalog;
+  if(appState.loading)return appState.catalog;
+  appState.loading=true;
+  let items=[],source="tvmaze";
+  try{
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
+    if(error||!data?.items?.length)throw new Error("sin catalogo tmdb");
+    items=data.items.map(x=>normItem(x,"tmdb")).filter(Boolean);source="tmdb";
+  }catch{
+    try{
+      const pages=await Promise.all([0,1,2,3].map(p=>fetchJSON(`https://api.tvmaze.com/shows?page=${p}`).catch(()=>[])));
+      const shows=pages.flat();
+      items=shows.map(s=>normItem({...s,type:classifyShow(s)},"tvmaze")).filter(x=>x.poster);
+      const wwe=await fetchJSON("https://api.tvmaze.com/search/shows?q=WWE").catch(()=>[]);
+      for(const r of wwe){const it=normItem({...r.show,type:"wwe"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
+      const novelas=await fetchJSON("https://api.tvmaze.com/search/shows?q=novela").catch(()=>[]);
+      for(const r of novelas){const it=normItem({...r.show,type:"novel"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
+    }catch{items=[];}
+  }
+  // Lo sincronizado del perfil siempre entra (películas incluidas)
+  const mine=[...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta"));
+  for(const m of mine)if(m&&m.title&&!items.some(y=>String(y.id)===String(m.id)&&y.type===m.type))items.push(m);
+  items.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  appState.catalog={items,source};
+  appState.loading=false;
+  return appState.catalog;
+}
+const kidsFilter=items=>profile()?.is_kids?items.filter(x=>!/(horror|thriller|crime|adult)/i.test((x.genres||[]).join(" "))):items;
+const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
+function appCard(x){
+  return `<a class="app-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+    <div class="poster">${x.poster?`<img loading="lazy" src="${esc(x.poster)}" alt="">`:esc(x.title)}</div>
+    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`★ ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
+}
+function appRow(title,items,sub=""){
+  if(!items.length)return "";
+  return `<section class="app-row"><div class="app-row-head"><h2>${esc(title)}</h2>${sub?`<span>${esc(sub)}</span>`:""}</div>
+  <div class="app-rail">${items.slice(0,24).map(appCard).join("")}</div></section>`;
+}
+function inLibrary(kind,x){return state.library.some(y=>y.kind===kind&&String(y.tmdb_id)===String(x.id)&&y.type===x.type);}
+function heroHTML(x){
+  if(!x)return "";
+  return `<div class="app-hero">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
+   <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
+   <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
+   ${x.overview?`<p>${esc(x.overview)}</p>`:""}
+   <div class="app-actions"><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <button class="app-btn ${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓ En Mi lista":"+ Mi lista"}</button></div>
+   </div></div>`;
+}
+const NAVI=[["#app","Inicio"],["#app/explorar","Explorar"],["#app/categoria/peliculas","Películas"],["#app/categoria/series","Series"],["#app/categoria/anime","Anime"],["#app/categoria/novelas","Novelas"],["#app/categoria/wwe","WWE"],["#app/calendario","Calendario"],["#app/mi-lista","Mi lista"]];
+function appShell(active,body){
+  const p=profile();
+  const ico=(d)=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return `<div class="app-top"><a class="brand" href="#app"><img src="assets/logo.png" alt="VREK"></a>
+   <nav class="app-nav">${NAVI.map(([h,l])=>`<a href="${h}" class="${active===l?"on":""}">${l}</a>`).join("")}</nav>
+   <div class="sp"></div>
+   <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</a>
+   <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div>
+  <main class="app-main">${body}</main>
+  <nav class="app-bottom">
+   <a href="#app" class="${active==="Inicio"?"on":""}">${ico('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>')}Inicio</a>
+   <a href="#app/explorar" class="${active==="Explorar"?"on":""}">${ico('<circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5Z"/>')}Explorar</a>
+   <a href="#app/buscar" class="${active==="Buscar"?"on":""}">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}Buscar</a>
+   <a href="#app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('<path d="M6 3h12v18l-6-4-6 4Z"/>')}Mi lista</a>
+   <a href="#app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>')}Perfil</a>
+  </nav>`;
+}
+function findItem(type,id){
+  return appState.catalog?.items.find(x=>x.type===type&&String(x.id)===String(id))
+    || [...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).find(x=>x&&x.type===type&&String(x.id)===String(id));
+}
+async function renderApp(){
+  const root=$("#app-root");if(!root)return;
+  if(!state.user){location.hash="#cuenta";return;}
+  const parts=location.hash.replace(/^#app\/?/,"").split("/").filter(Boolean);
+  const page=parts[0]||"inicio";
+  if(!appState.catalog){
+    root.innerHTML=appShell("Inicio",`<div class="app-loading">Cargando VREK…</div>`);
+    await loadCatalog();
+  }
+  const items=appState.catalog?.items||[];
+  const cont=state.progress.filter(x=>!x.completed).map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
+  let body="",active="Inicio";
+  if(page==="inicio"){
+    const hero=kidsFilter(items).find(x=>x.backdrop)||items[0];
+    body=heroHTML(hero)
+      +appRow("Continuar viendo",cont,"Tu progreso, tal como lo dejaste")
+      +appRow("Tendencias ahora",kidsFilter(items).slice(0,24))
+      +appRow("Películas",byType(items,"movie"))
+      +appRow("Series",byType(items,"tv"))
+      +appRow("Anime",byType(items,"anime"))
+      +appRow("Novelas",byType(items,"novel"))
+      +appRow("WWE",byType(items,"wwe"))
+      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean));
+    if(!items.length)body+=`<div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div>`;
+  }
+  else if(page==="explorar"){
+    active="Explorar";
+    body=`<div class="app-page"><h1>Explorar</h1><p class="lead">Cinco apartados, cada uno con su identidad.</p>
+    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><h3>${name}</h3><p>${desc}</p><span class="arrow">→</span></a>`).join("")}</div>
+    ${appRow("Tendencias",kidsFilter(items).slice(0,18))}
+    ${appRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,18))}
+    ${appRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)).slice(0,18))}
+    </div>`;
+  }
+  else if(page==="categoria"){
+    const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active=cat[1];
+    let list=byType(items,cat[3]);
+    const genres=[...new Set(list.flatMap(x=>x.genres||[]))].slice(0,14);
+    if(appState.genre)list=list.filter(x=>(x.genres||[]).includes(appState.genre));
+    body=`<div class="app-page"><h1>${cat[1]}</h1><p class="lead">${cat[2]}. ${list.length} títulos.</p>
+    ${genres.length?`<div class="chips"><button class="chip-btn ${!appState.genre?"on":""}" data-app-action="genre" data-genre="">Todo</button>${genres.map(g=>`<button class="chip-btn ${appState.genre===g?"on":""}" data-app-action="genre" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
+    ${list.length?`<div class="app-grid">${list.slice(0,120).map(appCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}</div>`;
+  }
+  else if(page==="buscar"){
+    active="Buscar";
+    const q=appState.query;
+    let results=q?kidsFilter(items).filter(x=>x.title.toLowerCase().includes(q.toLowerCase())):[];
+    body=`<div class="app-page"><h1>¿Qué quieres ver hoy?</h1><p class="lead">Busca por título. Tu historial de búsqueda se sincroniza por perfil.</p>
+    <form class="search-box" id="app-search-form"><input name="q" value="${esc(q)}" placeholder="Busca por título…" autocomplete="off"><button class="app-btn red">Buscar</button></form>
+    ${state.searches.length&&!q?`<div class="chips" style="margin-top:28px">${state.searches.slice(0,12).map(s=>`<button class="chip-btn" data-app-action="search-chip" data-q="${esc(s.query)}">${esc(s.query)}</button>`).join("")}</div>`:""}
+    ${q?`<section class="app-row"><div class="app-row-head"><h2>Resultados para “${esc(q)}”</h2><span>${results.length}</span></div>
+      ${results.length?`<div class="app-grid">${results.map(appCard).join("")}</div>`:empty("Sin resultados. Prueba con otro título.")}</section>`
+      :appRow("Tendencias ahora",kidsFilter(items).slice(0,18))}</div>`;
+  }
+  else if(page==="detalle"){
+    const x=findItem(parts[1],parts[2]);
+    if(!x){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="#app">Volver a Inicio</a></div>`;}
+    else{
+      const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g))).slice(0,18);
+      body=`<div class="detail-hero">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
+        <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))}</span><h1>${esc(x.title)}</h1>
+        <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${x.runtime} min</span>`:""}<span>${esc((x.genres||[]).join(" · "))}</span></div>
+        <div class="app-actions" style="margin-top:26px">
+          <button class="app-btn ${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓ En Mi lista":"+ Mi lista"}</button>
+          <button class="app-btn ${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("favorite",x)?"♥ Favorito":"♡ Favorito"}</button>
+          <a class="app-btn" href="#portada">Ver en la app</a>
+        </div></div></div>
+      <div class="detail-grid"><div><h2>Sinopsis</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p>
+        <div id="app-episodes"></div></div>
+        <aside><h2>Detalles</h2>
+          <div class="fact"><span>Tipo</span><b>${esc(typeName(x.type))}</b></div>
+          ${x.year?`<div class="fact"><span>Año</span><b>${x.year}</b></div>`:""}
+          ${x.rating?`<div class="fact"><span>Valoración</span><b>★ ${Number(x.rating).toFixed(1)}</b></div>`:""}
+          ${x.status?`<div class="fact"><span>Estado</span><b>${esc(x.status)}</b></div>`:""}
+          ${x.language?`<div class="fact"><span>Idioma</span><b>${esc(x.language)}</b></div>`:""}
+          <div class="fact"><span>Reproducción</span><b>En Android y Windows</b></div>
+        </aside></div>
+      ${appRow("Títulos similares",similar)}`;
+      setTimeout(()=>loadEpisodes(x),0);
+    }
+  }
+  else if(page==="mi-lista"){
+    active="Mi lista";
+    const tab=appState.tab;
+    const rows=tab==="lista"?state.library.filter(x=>x.kind==="list")
+      :tab==="favoritos"?state.library.filter(x=>x.kind==="favorite")
+      :tab==="historial"?state.history:state.progress.filter(x=>!x.completed);
+    const cards=rows.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
+    body=`<div class="app-page"><h1>Mi lista</h1><p class="lead">Lo tuyo, por perfil y sincronizado.</p>
+    <div class="tabs">${[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Continuar viendo"],["historial","Historial"]].map(([k,l])=>`<button class="chip-btn ${tab===k?"on":""}" data-app-action="tab" data-tab="${k}">${l}</button>`).join("")}</div>
+    ${cards.length?`<div class="app-grid">${cards.map(appCard).join("")}</div>`:empty("Nada por aquí todavía. Explora y guarda algo.")}</div>`;
+  }
+  else if(page==="calendario"){
+    active="Calendario";
+    body=`<div class="app-page"><h1>Calendario</h1><p class="lead">Próximos estrenos y episodios.</p><div id="app-calendar"><div class="app-loading">Cargando estrenos…</div></div></div>`;
+    setTimeout(loadCalendar,0);
+  }
+  else if(page==="perfiles"){
+    active="Perfiles";
+    body=`<div class="app-page"><h1>Perfiles</h1><p class="lead">Elige quién está viendo. Cada perfil guarda lo suyo.</p>
+    <div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
+      <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button></div></div>`).join("")}
+    ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">+</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}
+    </div>
+    <div class="tabs" style="margin-top:40px"><a class="chip-btn" href="#app/ajustes" style="text-decoration:none">Ajustes</a><a class="chip-btn" href="#cuenta" style="text-decoration:none">Mi cuenta</a><a class="chip-btn" href="#desarrolladores" style="text-decoration:none">Desarrolladores</a><a class="chip-btn" href="#portada" style="text-decoration:none">Descargas</a><button class="chip-btn" data-action="signout">Cerrar sesión</button></div></div>`;
+  }
+  else if(page==="ajustes"){
+    active="Perfiles";
+    body=`<div class="app-page"><h1>Ajustes</h1><p class="lead">Los mismos ajustes de la app, por perfil.</p>${settingsHTML()}</div>`;
+  }
+  root.innerHTML=appShell(active,body);
+  bindAppForms();
+}
+async function loadEpisodes(x){
+  const el=$("#app-episodes");if(!el||x.source!=="tvmaze"||x.type==="movie")return;
+  try{
+    const eps=await fetchJSON(`https://api.tvmaze.com/shows/${x.id}/episodes`);
+    if(!eps.length)return;
+    const bySeason={};for(const e of eps)(bySeason[e.season]=bySeason[e.season]||[]).push(e);
+    el.innerHTML=`<h2 style="margin-top:44px">Episodios</h2>`+Object.entries(bySeason).slice(0,4).map(([s,list])=>
+      `<h3 style="margin:26px 0 6px">Temporada ${s}</h3>`+list.slice(0,30).map(e=>
+      `<div class="ep-row"><div class="n">${e.number||"–"}</div><div><b>${esc(e.name||"Episodio")}</b><span>${esc(e.airdate||"")}${e.runtime?` · ${e.runtime} min`:""}</span></div></div>`).join("")).join("");
+  }catch{}
+}
+async function loadCalendar(){
+  const el=$("#app-calendar");if(!el)return;
+  try{
+    const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(Date.now()+i*864e5);return d.toISOString().slice(0,10);});
+    const all=await Promise.all(days.map(d=>fetchJSON(`https://api.tvmaze.com/schedule?date=${d}`).catch(()=>[])));
+    el.innerHTML=days.map((d,i)=>{
+      const seen=new Set(),list=[];
+      for(const e of all[i]){const s=e._embedded?.show||e.show;if(!s||seen.has(s.id))continue;seen.add(s.id);
+        const it=normItem({...s,type:classifyShow(s)},"tvmaze");if(it.poster)list.push(it);}
+      const label=new Date(d+"T12:00:00").toLocaleDateString("es-DO",{weekday:"long",day:"numeric",month:"long"});
+      return list.length?`<div class="cal-day"><h2>${i===0?"Hoy · ":""}${esc(label)}</h2><div class="app-rail">${kidsFilter(list).slice(0,20).map(appCard).join("")}</div></div>`:"";
+    }).join("")||empty("Sin estrenos esta semana.");
+  }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
+}
+function bindAppForms(){
+  $("#app-search-form")?.addEventListener("submit",async e=>{
+    e.preventDefault();const q=String(new FormData(e.target).get("q")||"").trim();
+    appState.query=q;renderApp();
+    if(q&&profile()){
+      try{
+        const prev=state.searches.find(s=>s.query.toLowerCase()===q.toLowerCase());
+        await sb.from("search_history").upsert({user_id:state.user.id,profile_id:profile().id,query:q,search_count:(prev?.search_count||0)+1,last_searched_at:new Date().toISOString()},{onConflict:"user_id,profile_id,query"});
+      }catch{}
+    }
+  });
+  bindAccountForms();
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-app-action]");if(!el)return;
+  const a=el.dataset.appAction;
+  try{
+    if(a==="genre"){appState.genre=el.dataset.genre;renderApp();}
+    else if(a==="tab"){appState.tab=el.dataset.tab;renderApp();}
+    else if(a==="search-chip"){appState.query=el.dataset.q;renderApp();}
+    else if(a==="toggle-list"){
+      const x=findItem(el.dataset.type,el.dataset.id);if(!x||!profile())return;
+      const kind=el.dataset.kind;
+      if(inLibrary(kind,x)){
+        const row=state.library.find(y=>y.kind===kind&&String(y.tmdb_id)===String(x.id)&&y.type===x.type);
+        const {error}=await sb.from("library_items").delete().eq("id",row.id);if(error)throw error;
+        toast(kind==="list"?"Quitado de Mi lista":"Quitado de Favoritos");
+      }else{
+        const {error}=await sb.from("library_items").upsert({user_id:state.user.id,profile_id:profile().id,tmdb_id:Number(x.id)||0,type:x.type,kind,title:x.title,poster_url:x.poster,year:x.year,rating:x.rating},{onConflict:"user_id,profile_id,tmdb_id,type,kind"});
+        if(error)throw error;toast(kind==="list"?"Guardado en Mi lista":"Guardado en Favoritos");
+      }
+      await loadAccount(false);renderApp();
+    }
+  }catch(err){fail(err);}
+});
+
 async function initAuth(){
-  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;updateNav();setView();
+  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;state.authChecked=true;updateNav();setView();
   if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();setView();}
   sb.auth.onAuthStateChange(async(_event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
