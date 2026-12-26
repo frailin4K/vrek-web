@@ -2191,6 +2191,26 @@ async function loadCatalog(force=false){
   appState.loading=false;
   return appState.catalog;
 }
+
+const normSearch=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();
+function fuzzyWord(q,w){if(!q||!w)return 0;if(w===q)return 100;if(w.startsWith(q))return 82;if(w.includes(q))return 68;
+  let i=0;for(const c of w)if(c===q[i])i++;if(i===q.length)return 46;
+  const d=[];for(let a=0;a<=q.length;a++)d[a]=[a];for(let b=0;b<=w.length;b++)d[0][b]=b;
+  for(let a=1;a<=q.length;a++)for(let b=1;b<=w.length;b++)d[a][b]=Math.min(d[a-1][b]+1,d[a][b-1]+1,d[a-1][b-1]+(q[a-1]===w[b-1]?0:1));
+  const dist=d[q.length][w.length];return dist<=1?58:dist===2&&q.length>5?42:0;}
+function searchScore(x,q){
+  const nq=normSearch(q);if(!nq)return 0;
+  const people=[...(x.cast||[]).flatMap(c=>[c?.name,c?.character,c?.role]),...(x.directors||[])].filter(Boolean).join(" ");
+  const fields=[[x.title,3],[people,2.4],[(x.genres||[]).join(" "),1.2],[x.overview,0.7]];
+  let total=0;
+  for(const token of nq.split(" ")){
+    let best=0;
+    for(const [text,weight] of fields)for(const w of normSearch(text).split(" "))best=Math.max(best,fuzzyWord(token,w)*weight);
+    if(best<40)return 0;total+=best;
+  }
+  if(normSearch(x.title).includes(nq))total+=160;
+  return total+(x.rating||0);
+}
 async function searchRemote(q){
   if(!q||appState.remoteQuery===q)return;
   appState.remoteQuery=q;
@@ -2204,6 +2224,10 @@ async function searchRemote(q){
       const r=await fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q));
       found=r.map(x=>normItem({...x.show,type:classifyShow(x.show)},"tvmaze")).filter(x=>x.poster);
     }catch{found=[];}
+  }
+  if(!found.length&&q.trim().includes(" ")){
+    const alt=normSearch(q).split(" ").filter(w=>w.length>2).join(" ");
+    if(alt&&alt!==q.toLowerCase()){appState.remoteQuery="";return searchRemote(alt);}
   }
   appState.remoteResults=found.map(x=>x.type+":"+x.id);
   if(appState.catalog)for(const it of found)
@@ -2399,7 +2423,7 @@ async function renderApp(){
     active="Buscar";
     const q=appState.query;
     const typeFilter=list=>appState.searchType?list.filter(x=>x.type===appState.searchType):list;
-    let results=q?typeFilter(kidsFilter(items).filter(x=>x.title.toLowerCase().includes(q.toLowerCase())||(appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))))
+    let results=q?typeFilter(kidsFilter(items).map(x=>[x,searchScore(x,q)+((appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))?120:0)]).filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x))
                  :typeFilter(kidsFilter(items));
     const filters=[["","Todo"],["movie","Películas"],["tv","Series"],["anime","Anime"],["novel","Novelas"],["wwe","WWE"]];
     const flame=lic('flame',20);
