@@ -858,6 +858,35 @@ body[data-view="app"] #view-app{display:block}
  .app-row,.explore-row{margin-top:30px}
 }
 </style>
+
+<style>
+/* Iconos Lucide unificados */
+.lic{display:block;flex:none}
+.star-ico{display:inline-flex;vertical-align:-2px;color:#ffc107}
+.rate-row{display:inline-flex;gap:2px;color:#ffc107}
+.rate-row .lic{opacity:.95}
+.avatar .lic{width:46%;height:46%}
+.avatar-picker button{display:grid;place-items:center}
+.avatar-picker button .lic{width:26px;height:26px}
+.app-bottom a svg{width:24px;height:24px;margin:0 auto 3px}
+.app-nav a svg{width:17px;height:17px}
+.app-icon-btn{display:grid;place-items:center}
+.config-ico svg{width:22px;height:22px}
+.config-row .chev{display:grid;place-items:center;font-size:0}
+.config-back .lic{display:inline-block;vertical-align:-3px}
+.explore-page .cat-card .cat-ico svg{width:22px;height:22px}
+.explore-page .cat-card .arrow{display:grid;place-items:center}
+.detail-actions .dico{font-size:0}
+.detail-actions .dico svg{width:24px;height:24px}
+.detail-stars button{font-size:0;padding:3px;color:#55554f}
+.detail-stars button.on{color:#ffc107}
+.detail-watch svg{width:20px;height:20px}
+.detail-back svg{width:22px;height:22px}
+.app-btn.circle svg{width:22px;height:22px}
+.search-head h2 svg{width:20px;height:20px}
+.search-head button svg{width:16px;height:16px}
+.detail-newlist svg{width:18px;height:18px}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1020,8 +1049,8 @@ body[data-view="app"] #view-app{display:block}
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
 const ICONS = {
-  movil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
-  pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>',
+  movil:'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+  pc:'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>',
 };
 const TARGETS = [
   {id:"movil", name:"VREK Android", desc:"Para tu celular · APK arm64 + armv7", ext:"APK"},
@@ -1055,7 +1084,7 @@ function fecha(iso){
   const d = new Date(iso); if(isNaN(d)) return "";
   return d.toLocaleDateString("es-DO",{day:"numeric",month:"short",year:"numeric"});
 }
-const DL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>';
+const DL = '<svg class="lic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
 function chan(t, canal, m){
   const nombre = m.display_name && m.display_name !== "—" ? esc(m.display_name) + " · " : "";
   const meta = `${nombre}${t.ext}${m.pub_date ? " · " + fecha(m.pub_date) : ""}${m.live ? "" : " · última conocida"}`;
@@ -1108,6 +1137,51 @@ const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtDate = v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString("es-DO",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});};
 const fmtDay = v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"});};
+
+/* Set de iconos consistente estilo Lucide: trazo 2, viewBox 24, extremos redondos */
+const LUCIDE={
+ home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ compass:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ clapper:'<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+ tv:'<rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/>',
+ sparkles:'<path d="M9.9 15.5 12 3l2.1 12.5L21 18l-6.9 2.5L12 21l-2.1-.5L3 18l6.9-2.5Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ palette:'<circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.73 1.65-1.65 0-.45-.18-.87-.47-1.18-.3-.31-.47-.73-.47-1.17 0-.93.75-1.68 1.68-1.68H17a5 5 0 0 0 5-5c0-5.52-4.48-10-10-10Z"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ chevR:'<path d="m9 18 6-6-6-6"/>',
+ chevL:'<path d="m15 18-6-6 6-6"/>',
+ arrowR:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ arrowUR:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+ play:'<path d="m6 3 14 9-14 9V3z"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+ star:'<path d="M11.53 2.3a.5.5 0 0 1 .94 0l2.31 4.68a2 2 0 0 0 1.45 1.05l5.16.75a.5.5 0 0 1 .29.89l-3.74 3.64a2 2 0 0 0-.55 1.7l.88 5.14a.5.5 0 0 1-.76.55l-4.62-2.43a2 2 0 0 0-1.79 0l-4.62 2.43a.5.5 0 0 1-.76-.55l.88-5.14a2 2 0 0 0-.55-1.7L2.1 9.67a.5.5 0 0 1 .29-.89l5.16-.75a2 2 0 0 0 1.45-1.05Z"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ listPlus:'<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ smartphone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+ monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
+ swords:'<path d="m14.5 17.5-5 5L3 21l1.5-6.5L14.5 4.5 19.5 9.5Z"/><path d="m9.5 17.5 5 5L21 21l-1.5-6.5L9.5 4.5 4.5 9.5Z"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+ gem:'<path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/>',
+ ghost:'<path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>'
+};
+const lic=(name,size=24,filled=false)=>`<svg class="lic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name]||""}</svg>`;
+const starIco=()=>`<span class="star-ico">${lic("star",13,true)}</span>`;
+
 const typeName = t=>({movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"})[t]||t||"Contenido";
 let toastTimer;
 function toast(msg,error=false){const el=$("#toast");el.textContent=msg;el.className="toast show"+(error?" error":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
@@ -1123,17 +1197,17 @@ function translateError(m=""){const s=String(m).toLowerCase();
   return m||"Algo salió mal.";
 }
 const AVATAR_ICONS=[
- ["ember","🔥","#E50914","#800812"],["scarlet","★","#FF2635","#800812"],["blood","◐","#800812","#E50914"],
- ["heart","♥","#BE0C18","#FF1725"],["nova","✦","#FF1725","#BE0C18"],["noir","☾","#27272A","#09090B"],
- ["carbon","◆","#18181B","#0C0C0D"],["silver","ϟ","#52525B","#27272A"],["ivory","♛","#E4E4E7","#A1A1AA"],
- ["steel","⚔","#3F3F46","#18181B"],["rose","▤","#9F1239","#4C0519"],["dusk","♪","#450A0A","#0C0A09"]];
+ ["ember","flame","#E50914","#800812"],["scarlet","star","#FF2635","#800812"],["blood","ghost","#800812","#E50914"],
+ ["heart","heart","#BE0C18","#FF1725"],["nova","sparkles","#FF1725","#BE0C18"],["noir","moon","#27272A","#09090B"],
+ ["carbon","gem","#18181B","#0C0C0D"],["silver","zap","#52525B","#27272A"],["ivory","crown","#E4E4E7","#A1A1AA"],
+ ["steel","swords","#3F3F46","#18181B"],["rose","clapper","#9F1239","#4C0519"],["dusk","music","#450A0A","#0C0A09"]];
 const PHOTO_AVATARS=["00-invitado-incognito","01-frailin-dia","01-ogro-verde","01-reina-de-invierno","02-arquera-pelirroja","02-vaquero-juguete","03-astronauta-juguete","03-nina-maga","04-hechicera-de-luz","04-tortuga-marina","05-burro-parlanchin","05-princesa-del-oasis","06-nina-exploradora","06-panda-bebe","07-dragon-negro","07-hada","08-leon-animado","08-sirena","09-muneco-nieve","09-superheroina","10-monstruo-azul","10-nino-heroe","11-capitan-pirata","11-superheroe-animado","12-robot-espacial","12-vikingo-animado","13-ninos-panda","amiga-10-rizos","amiga-11-vestido-rojo","amigo-1-villano-rojo","amigo-2-camisa-negra","amigo-3-hoodie-negro","amigo-4-corbatin","amigo-5-polo","amigo-6-era-de-piedra","amigo-7-brazos-cruzados","amigo-8-cuadros-azules","frailin-10-mago"];
 const PROFILE_COLORS=[["red","#E50914","Rojo"],["crimson","#BE0C18","Carmesí"],["ruby","#FF2635","Rubí"],["white","#E4E4E7","Blanco"],["gray","#71717A","Gris"],["carbon","#3F3F46","Carbono"]];
 function avatarHTML(p,cls="avatar"){
   const id=String(p?.avatar||"ember");
   if(id.startsWith("foto:"))return `<div class="${cls}"><img src="assets/avatars/${esc(id.slice(5))}.jpg" alt=""></div>`;
   const a=AVATAR_ICONS.find(x=>x[0]===id)||AVATAR_ICONS[0];
-  return `<div class="${cls}" style="background:linear-gradient(145deg,${a[2]},${a[3]})">${a[1]}</div>`;
+  return `<div class="${cls}" style="background:linear-gradient(145deg,${a[2]},${a[3]})">${lic(a[1],26)}</div>`;
 }
 const state={
   user:null,profiles:[],profileId:localStorage.getItem("vrek-web-profile")||"",
@@ -1261,7 +1335,7 @@ const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista
 function countFor(id){return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";}
 function mediaCard(item,kind){
   const poster=item.poster_url?`<img src="${esc(item.poster_url)}" alt="" loading="lazy">`:esc(item.title||"VREK");
-  const meta=[typeName(item.type),item.year,item.rating?`★ ${item.rating}`:""].filter(Boolean).join(" · ");
+  const meta=[typeName(item.type),item.year,item.rating?`${starIco()} ${item.rating}`:""].filter(Boolean).join(" · ");
   let actions="";
   if(kind==="library")actions=`<button data-action="library-move" data-id="${item.id}">${item.kind==="list"?"A favoritos":"A Mi lista"}</button><button class="danger" data-action="library-remove" data-id="${item.id}">Quitar</button>`;
   if(kind==="history"||kind==="progress")actions=`<button data-action="history-toggle" data-table="${kind==="history"?"watch_history":"watch_progress"}" data-id="${item.id}" data-completed="${item.completed?0:1}">${item.completed?"Marcar viendo":"Marcar visto"}</button><button class="danger" data-action="row-remove" data-table="${kind==="history"?"watch_history":"watch_progress"}" data-id="${item.id}">Quitar</button>`;
@@ -1315,7 +1389,7 @@ function customListsHTML(){
   const lists=state.extras.lists||[],ratings=Object.entries(state.extras.ratings||{}),reminders=state.extras.reminders||[];
   return `<div class="panel section-card"><div class="section-head"><div><h3>Mis listas, estrellas y recordatorios</h3><p>Extras sincronizados de ${esc(profile().name)}.</p></div><button class="btn ghost smallbtn" data-action="custom-list-new">Nueva lista</button></div>
   ${lists.length?`<div class="list-rows">${lists.map(l=>`<div class="list-row"><div class="grow"><b>${esc(l.name)}</b><span>${(l.items||[]).length} título(s): ${esc((l.items||[]).join(", ")||"vacía")}</span></div><div class="row-actions"><button data-action="custom-list-rename" data-id="${esc(l.id)}">Renombrar</button><button class="danger" data-action="custom-list-delete" data-id="${esc(l.id)}">Eliminar</button></div></div>`).join("")}</div>`:empty("Sin listas personalizadas.")}
-  <div class="grid2" style="margin-top:16px"><div><h3 style="margin-bottom:10px">Tus estrellas</h3>${ratings.length?`<div class="list-rows">${ratings.map(([k,v])=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b><span>${"★".repeat(v)}${"☆".repeat(Math.max(0,5-v))}</span></div><div class="row-actions"><button class="danger" data-action="rating-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin calificaciones.")}</div>
+  <div class="grid2" style="margin-top:16px"><div><h3 style="margin-bottom:10px">Tus estrellas</h3>${ratings.length?`<div class="list-rows">${ratings.map(([k,v])=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b><span class="rate-row">${[1,2,3,4,5].map(n=>lic("star",15,n<=v)).join("")}</span></div><div class="row-actions"><button class="danger" data-action="rating-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin calificaciones.")}</div>
   <div><h3 style="margin-bottom:10px">Recordatorios</h3>${reminders.length?`<div class="list-rows">${reminders.map(k=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b></div><div class="row-actions"><button class="danger" data-action="reminder-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin recordatorios.")}</div></div></div>`;
 }
 const DEFAULT_SETTINGS={image_quality:"hd",accent:"red",theme:"onyx",reduce_motion:false,reduce_transparency:false,hero_autoplay:true,hero_interval_secs:9,home_hero:true,home_recommendations:true,player_autoplay:true,player_subtitles:true,player_quality_selector:true,player_skip_intro:true,player_thumbnails:true,player_auto_next:false,player_resume:true,player_auto_complete:true,player_autosave_secs:10,search_history_enabled:true,profile_name:"Invitado",sync_depth:10,sync_enabled:true,sync_interval_days:7,continue_watching_limit:20,start_fullscreen:true,ask_profile_on_start:true,show_toasts:true,toast_duration_secs:3,ui_scale:"md",shortcuts_enabled:true,window_always_on_top:false};
@@ -1541,7 +1615,7 @@ function profileEditor(p=null){
   <form id="profile-form"><div class="field"><label>Nombre</label><input class="input" name="name" maxlength="30" required value="${esc(p?.name||"")}" ${p?.is_kids?"disabled":""}></div>
   ${p&&!p.is_main&&!p.is_kids?`<label style="display:flex;gap:11px;align-items:center;color:var(--mut);margin:14px 0"><input type="checkbox" name="is_kids" ${p.is_kids?"checked":""}> Perfil de niños</label>`:""}
   <div class="field"><label>Color</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
-  <div class="field"><label>Iconos</label><div class="avatar-picker">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${glyph}</button>`).join("")}</div></div>
+  <div class="field"><label>Iconos</label><div class="avatar-picker">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</button>`).join("")}</div></div>
   <div class="field"><label>Fotos VREK</label><div class="avatar-picker">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" src="assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
   ${p?`<div class="grid2"><div class="field"><label>${p.has_pin?"Cambiar PIN":"Agregar PIN"} (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
   <div class="field"><label>Contraseña de la cuenta para el PIN</label><input class="input" name="account_password" type="password" autocomplete="current-password"></div></div>
@@ -1713,12 +1787,12 @@ const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
 function appCard(x){
   return `<a class="app-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:esc(x.title)}</div>
-    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`★ ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
+    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
 }
 function searchCard(x){
   return `<a class="search-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
-    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`<span class="star">★</span> ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
+    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
 }
 function appRow(title,items,sub=""){
   if(!items.length)return "";
@@ -1730,28 +1804,28 @@ function heroHTML(x){
   if(!x)return "";
   return `<div class="app-hero">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
    <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
-   <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
+   <div class="app-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
-   <div class="app-actions"><a class="app-btn circle" href="#app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">ⓘ</a><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
-   <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓":"+"}</button></div>
+   <div class="app-actions"><a class="app-btn circle" href="#app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">${lic("info",22)}</a><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
 }
-const NAVI=[["#app","Inicio",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>'],["#app/categoria/peliculas","Películas",'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v14M16 5v14"/>'],["#app/categoria/series","Series",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 3 4 3 4-3"/>'],["#app/categoria/anime","Anime",'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>'],["#app/categoria/novelas","Novelas",'<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Zm0 0v14"/>'],["#app/categoria/wwe","WWE",'<path d="M5 4l7 8 7-8M5 20l7-8 7 8"/>'],["#app/mi-lista","Mi lista",'<path d="M6 3h12v18l-6-4-6 4Z"/>']];
+const NAVI=[["#app","Inicio","home"],["#app/categoria/peliculas","Películas","clapper"],["#app/categoria/series","Series","tv"],["#app/categoria/anime","Anime","sparkles"],["#app/categoria/novelas","Novelas","book"],["#app/categoria/wwe","WWE","trophy"],["#app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
   const p=profile();
-  const ico=(d)=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ico=(n)=>lic(n,23);
   return `<div class="app-top"><a class="brand" href="#app"><img src="assets/logo.png" alt="VREK"></a>
    <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</a>
+   <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
-   <a href="#app" class="${active==="Inicio"?"on":""}">${ico('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>')}Inicio</a>
-   <a href="#app/explorar" class="${active==="Explorar"?"on":""}">${ico('<circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5Z"/>')}Explorar</a>
-   <a href="#app/buscar" class="${active==="Buscar"?"on":""}">${ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}Buscar</a>
-   <a href="#app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('<path d="M6 3h12v18l-6-4-6 4Z"/>')}Mi lista</a>
-   <a href="#app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>')}Perfil</a>
+   <a href="#app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
+   <a href="#app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
+   <a href="#app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
+   <a href="#app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
+   <a href="#app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>
   </nav>`;
 }
 function findItem(type,id){
@@ -1760,27 +1834,27 @@ function findItem(type,id){
 }
 
 const CONFIG_CATS=[
- ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21c5 0 9-3.6 9-8"/>'],
- ["inicio","Inicio","Hero, recomendaciones y carrusel",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>'],
- ["busqueda","Búsqueda e historial","Historial de búsquedas y Continuar viendo",'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'],
- ["notificaciones","Notificaciones y atajos","Avisos emergentes y teclado",'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9ZM10 20a2.2 2.2 0 0 0 4 0"/>'],
- ["biblioteca","Biblioteca y datos","Caché, sincronización y borrado",'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
- ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.4 3.8-5 6.5-5s5.3 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.4c1.6.7 2.6 2.2 3.2 4.6"/>'],
- ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó",'<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 5.8-8.5 10.9-8.5 10.9Z"/>'],
- ["acerca","Acerca de","Versión y actualizaciones",'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']];
-const cfgIco=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
+ ["inicio","Inicio","Hero, recomendaciones y carrusel","home"],
+ ["busqueda","Búsqueda e historial","Historial de búsquedas y Continuar viendo","search"],
+ ["notificaciones","Notificaciones y atajos","Avisos emergentes y teclado","bell"],
+ ["biblioteca","Biblioteca y datos","Caché, sincronización y borrado","database"],
+ ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
+ ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
+ ["acerca","Acerca de","Versión y actualizaciones","info"]];
+const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
-   <label class="config-search">${cfgIco('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
-   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="#app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">›</span></a>`).join("")}
+   <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
+   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="#app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">${lic("chevR",20)}</span></a>`).join("")}
    <div class="config-empty" id="config-empty">Ningún ajuste coincide.</div></div>
    <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
 }
 function profilesGridHTML(){
   return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
     <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button>${!p.is_main&&!p.is_kids?`<button class="danger" data-action="profile-delete" data-id="${p.id}">Eliminar</button>`:""}</div></div>`).join("")}
-  ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">+</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
+  ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">${lic("plus",30)}</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
 }
 function configPageHTML(slug){
   const cat=CONFIG_CATS.find(c=>c[0]===slug)||CONFIG_CATS[0];
@@ -1813,7 +1887,7 @@ function configPageHTML(slug){
     <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="#portada" style="text-decoration:none">Descargar VREK</a><a class="chip-btn" href="#desarrolladores" style="text-decoration:none">Desarrolladores</a></div></div>`;
     setTimeout(loadConfigVersions,0);
   }
-  return `<div class="app-page config-page"><a class="config-back" href="#app/perfiles">‹ Configuración</a>
+  return `<div class="app-page config-page"><a class="config-back" href="#app/perfiles">${lic("chevL",18)} Configuración</a>
    <p class="config-kicker">PREFERENCIAS</p><h1>${cat[1]}</h1><p class="config-sub">${cat[2]} · ${esc(profile()?.name||"")}</p>${inner}</div>`;
 }
 async function loadConfigVersions(){
@@ -1825,16 +1899,11 @@ async function loadConfigVersions(){
   el.innerHTML=rows.join("")||`<div class="list-row"><div class="grow"><b>Versiones</b><span>No se pudieron consultar ahora.</span></div></div>`;
 }
 
-const CAT_ICONS={
- peliculas:'<path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5V17a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17Z"/><path d="m3.5 7 1.8-3h13.4L20.5 7M8 4l2.5 3M13 4l2.5 3"/>',
- series:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/>',
- anime:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/>',
- novelas:'<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Zm0 0v14"/>',
- wwe:'<path d="M6 3v7a6 6 0 0 0 12 0V3M6 3h4v4H6zM14 3h4v4h-4zM12 16v5M8.5 21h7"/>'};
+const CAT_ICONS={peliculas:"clapper",series:"tv",anime:"sparkles",novelas:"book",wwe:"trophy"};
 function exploreCard(x){
   return `<a class="explore-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
    <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
-   <h3>${esc(x.title)}</h3><p>${esc((x.genres||[])[0]||typeName(x.type))}${x.rating?` · <span class="star">★</span> ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
+   <h3>${esc(x.title)}</h3><p>${esc((x.genres||[])[0]||typeName(x.type))}${x.rating?` · ${starIco()} ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
 }
 function exploreRow(title,items){
   if(!items.length)return "";
@@ -1871,7 +1940,7 @@ async function renderApp(){
   else if(page==="explorar"){
     active="Explorar";
     body=`<div class="app-page explore-page">
-    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">→</span></a>`).join("")}</div>
+    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">${lic("chevR",16)}</span></a>`).join("")}</div>
     ${exploreRow("Tendencias",kidsFilter(items))}
     ${exploreRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
     ${exploreRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
@@ -1896,11 +1965,11 @@ async function renderApp(){
     let results=q?typeFilter(kidsFilter(items).filter(x=>x.title.toLowerCase().includes(q.toLowerCase())||(appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))))
                  :typeFilter(kidsFilter(items));
     const filters=[["","Todo"],["movie","Películas"],["tv","Series"],["anime","Anime"],["novel","Novelas"],["wwe","WWE"]];
-    const flame='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 4.8-5 8-1-.7-1.7-1.6-2-3-1.2 1.6-2 3.6-2 5.5C4 19.2 7.6 22 12 22Z"/></svg>';
+    const flame=lic('flame',20);
     body=`<div class="app-page search-page">
-    <form class="search-field" id="app-search-form"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="${esc(q)}" placeholder="Busca por título, personaje, actor o director" autocomplete="off" enterkeyhint="search"></form>
+    <form class="search-field" id="app-search-form">${lic("search",20)}<input name="q" value="${esc(q)}" placeholder="Busca por título, personaje, actor o director" autocomplete="off" enterkeyhint="search"></form>
     <div class="search-filters">${filters.map(([t,l])=>`<button class="${appState.searchType===t?"on":""}" data-app-action="search-type" data-type="${t}">${l}</button>`).join("")}</div>
-    <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:"Tendencias ahora"}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">↗ Ver más</button>`:""}</div>
+    <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:"Tendencias ahora"}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">Ver más ${lic("arrowUR",16)}</button>`:""}</div>
     ${results.length?`<div class="search-grid">${results.slice(0,appState.searchLimit).map(searchCard).join("")}</div>`:empty(q?"Sin resultados. Prueba con otro título.":"Todavía no hay títulos aquí para este perfil.")}
     </div>`;
   }
@@ -1917,21 +1986,21 @@ async function renderApp(){
       const fmtRuntime=m=>m>=60?Math.floor(m/60)+" h "+(m%60?String(m%60).padStart(2,"0")+" min":""):m+" min";
       body=`<div class="detail-page">
       <div class="detail-top">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
-        <a class="detail-back" href="javascript:history.back()" aria-label="Atrás">‹</a>
+        <a class="detail-back" href="javascript:history.back()" aria-label="Atrás">${lic("chevL",22)}</a>
         <div class="detail-head"><span class="detail-type">${esc(typeName(x.type))}</span>
         ${x.logo?`<img class="detail-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1>${esc(x.title)}</h1>`}
-        <div class="detail-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>${x.votes?`<span>(${fmtVotes(x.votes)})</span>`:""}`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${fmtRuntime(x.runtime)}</span>`:""}</div>
+        <div class="detail-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>${x.votes?`<span>(${fmtVotes(x.votes)})</span>`:""}`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${fmtRuntime(x.runtime)}</span>`:""}</div>
         ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
         </div></div>
       <div class="detail-body">
-        <a class="detail-watch" href="#portada">▶ Ver en la app</a>
+        <a class="detail-watch" href="#portada">${lic("play",20,true)} Ver en la app</a>
         <div class="detail-actions">
-          <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${inLibrary("list",x)?"✓":"+"}</span>Mi lista</button>
-          <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${inLibrary("favorite",x)?"♥":"♡"}</span>Favoritos</button>
-          <button data-app-action="share" data-title="${esc(x.title)}"><span class="dico">↗</span>Compartir</button>
+          <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic(inLibrary("list",x)?"check":"plus",24)}</span>Mi lista</button>
+          <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic("heart",24,inLibrary("favorite",x))}</span>Favoritos</button>
+          <button data-app-action="share" data-title="${esc(x.title)}"><span class="dico">${lic("share",23)}</span>Compartir</button>
         </div>
-        <div class="detail-rate"><div><b>Califica</b><div class="detail-stars">${[1,2,3,4,5].map(n=>`<button class="${n<=myRating?"on":""}" data-app-action="rate" data-stars="${n}" data-title="${esc(x.title)}" aria-label="${n} estrella(s)">★</button>`).join("")}</div></div>
-        <button class="detail-newlist" data-app-action="new-list" data-title="${esc(x.title)}">+ Nueva lista</button></div>
+        <div class="detail-rate"><div><b>Califica</b><div class="detail-stars">${[1,2,3,4,5].map(n=>`<button class="${n<=myRating?"on":""}" data-app-action="rate" data-stars="${n}" data-title="${esc(x.title)}" aria-label="${n} estrella(s)">${lic("star",26,n<=myRating)}</button>`).join("")}</div></div>
+        <button class="detail-newlist" data-app-action="new-list" data-title="${esc(x.title)}">${lic("listPlus",18)} Nueva lista</button></div>
         <section class="detail-sec"><h2>Sinopsis</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p></section>
         ${(x.directors||[]).length?`<section class="detail-sec"><h2>Dirección</h2><p class="body">${esc(x.directors.join(", "))}</p></section>`:""}
         <section class="detail-sec"><div class="detail-facts">
