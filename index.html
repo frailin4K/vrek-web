@@ -764,6 +764,56 @@ body[data-view="app"] #view-app{display:block}
 .explore-card p .star{color:#ffc107}
 @media(orientation:landscape){.explore-page{padding-top:96px}.explore-page .cat-grid{grid-template-columns:repeat(3,1fr)}.explore-page .cat-card.wide{grid-column:span 1}.explore-rail{grid-auto-columns:clamp(164px,11vw,212px)}}
 </style>
+
+<style>
+/* Detalle + Categorías = app móvil (capturas Frailin) */
+.cat-page{padding-top:74px}
+.cat-page h1{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:10px 0 20px}
+.genre-filters{display:flex;align-items:center;gap:2px;padding:4px;background:rgba(24,24,27,.92);border:1px solid rgba(255,255,255,.10);border-radius:999px;overflow-x:auto;scrollbar-width:none;margin-bottom:26px}
+.genre-filters::-webkit-scrollbar{display:none}
+.genre-filters button{flex:1 0 auto;border:0;background:transparent;color:#d7d7d1;font:inherit;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.genre-filters button.on{background:var(--red2);color:#fff}
+.detail-page{margin:0 calc(-1*var(--pad))}
+.detail-top{position:relative;min-height:62svh;display:flex;align-items:flex-end;overflow:hidden}
+.detail-top img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.detail-top::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080808 2%,rgba(8,8,8,.45) 45%,rgba(8,8,8,.25) 75%)}
+.detail-back{position:absolute;z-index:3;top:calc(64px + env(safe-area-inset-top));left:var(--pad);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(12,12,14,.55);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-size:22px;backdrop-filter:blur(10px)}
+.detail-head{position:relative;z-index:2;width:100%;padding:120px var(--pad) 8px;text-align:left}
+.detail-type{color:#ff8b93;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.detail-logo{max-width:min(78%,420px);max-height:130px;object-fit:contain;object-position:left bottom;display:block;margin:12px 0 6px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+.detail-head h1{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:-.03em;margin:8px 0 6px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:#e8e8e2;font-size:14.5px;margin-top:10px}
+.detail-meta .star{color:#ffc107;font-weight:800}
+.detail-genres{color:#c9c9c3;font-size:14px;margin-top:6px}
+.detail-body{padding:18px var(--pad) 10px}
+.detail-watch{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:999px;background:var(--red2);color:#fff;text-decoration:none;font-weight:800;font-size:16.5px;box-shadow:0 14px 34px rgba(229,9,20,.35)}
+.detail-actions{display:flex;justify-content:space-around;margin:24px 0 6px}
+.detail-actions button{display:grid;justify-items:center;gap:7px;border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 10px}
+.detail-actions .dico{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:21px}
+.detail-actions button.on .dico{background:rgba(229,9,20,.2);border-color:rgba(229,9,20,.55);color:#ff6b74}
+.detail-rate{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 4px;padding:16px 18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px}
+.detail-rate b{font-size:15px}
+.detail-stars{display:flex;gap:2px}
+.detail-stars button{border:0;background:none;font-size:25px;line-height:1;color:#4a4a48;cursor:pointer;padding:2px}
+.detail-stars button.on{color:#ffc107}
+.detail-newlist{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:13.5px;font-weight:700;padding:10px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.detail-sec{margin-top:34px}
+.detail-sec h2{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
+.detail-sec p.body{color:#c9c9c3;line-height:1.7;font-size:15px}
+.detail-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-fact{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:15px 17px}
+.detail-fact span{display:block;color:#a8a8a2;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.detail-fact b{display:block;margin-top:5px;font-size:15.5px}
+.cast-rail{display:grid;grid-auto-flow:column;grid-auto-columns:86px;gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.cast-rail::-webkit-scrollbar{display:none}
+.cast-person{text-align:center;min-width:0}
+.cast-person img,.cast-person .ph{width:76px;height:76px;border-radius:50%;object-fit:cover;display:grid;place-items:center;margin:0 auto;background:#1d1d20;border:1px solid rgba(255,255,255,.14);font-weight:800;color:#c9c9c3}
+.cast-person b{display:block;font-size:13px;margin-top:9px;line-height:1.3}
+.cast-person span{display:block;color:#a8a8a2;font-size:12px;margin-top:2px;line-height:1.3}
+.fact-list{display:grid;gap:10px}
+.fact-list div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 17px;color:#e8e8e2;font-size:14.5px;line-height:1.55}
+@media(orientation:landscape){.cat-page{padding-top:96px}.detail-head{max-width:760px}.detail-body{max-width:1100px}.detail-back{top:84px}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1546,7 +1596,8 @@ function normItem(x,source){
     year:x.year||(x.premiered?Number(String(x.premiered).slice(0,4)):null),
     rating:x.rating?.average??x.rating??null,overview:stripHtml(x.overview||x.summary||""),
     genres:x.genres||[],source:source||x.source||"tvmaze",status:x.status||null,
-    runtime:x.runtime||x.averageRuntime||null,language:x.language||null,premiered:x.premiered||x.release_date||null};
+    runtime:x.runtime||x.averageRuntime||null,language:x.language||null,premiered:x.premiered||x.release_date||null,
+    votes:x.votes??null,logo:x.logo||null,tagline:x.tagline||"",directors:x.directors||[],cast:x.cast||[],facts:x.facts||[],seasons:x.seasons||[]};
 }
 function classifyShow(s){
   const g=(s.genres||[]).join(" ").toLowerCase(),name=(s.name||"").toLowerCase();
@@ -1781,12 +1832,13 @@ async function renderApp(){
   }
   else if(page==="categoria"){
     const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active="Explorar";
+    if(appState.catSlug!==cat[0]){appState.catSlug=cat[0];appState.genre="";}
     let list=byType(items,cat[3]);
     const genres=[...new Set(list.flatMap(x=>x.genres||[]))].slice(0,14);
     if(appState.genre)list=list.filter(x=>(x.genres||[]).includes(appState.genre));
-    body=`<div class="app-page"><h1>${cat[1]}</h1><p class="lead">${cat[2]}. ${list.length} títulos.</p>
-    ${genres.length?`<div class="chips"><button class="chip-btn ${!appState.genre?"on":""}" data-app-action="genre" data-genre="">Todo</button>${genres.map(g=>`<button class="chip-btn ${appState.genre===g?"on":""}" data-app-action="genre" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
-    ${list.length?`<div class="app-grid">${list.slice(0,120).map(appCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}</div>`;
+    body=`<div class="app-page cat-page"><h1>${cat[1]}</h1>
+    ${genres.length?`<div class="genre-filters"><button class="${!appState.genre?"on":""}" data-app-action="genre" data-genre="">Todos</button>${genres.map(g=>`<button class="${appState.genre===g?"on":""}" data-app-action="genre" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
+    ${list.length?`<div class="search-grid">${list.slice(0,120).map(exploreCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}</div>`;
   }
   else if(page==="buscar"){
     active="Buscar";
@@ -1804,29 +1856,46 @@ async function renderApp(){
     </div>`;
   }
   else if(page==="detalle"){
-    const x=findItem(parts[1],parts[2]);
-    if(!x){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="#app">Volver a Inicio</a></div>`;}
+    const base=findItem(parts[1],parts[2]);
+    if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="#app">Volver a Inicio</a></div>`;}
     else{
-      const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g))).slice(0,18);
-      body=`<div class="detail-hero">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
-        <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))}</span><h1>${esc(x.title)}</h1>
-        <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${x.runtime} min</span>`:""}<span>${esc((x.genres||[]).join(" · "))}</span></div>
-        <div class="app-actions" style="margin-top:26px">
-          <button class="app-btn ${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓ En Mi lista":"+ Mi lista"}</button>
-          <button class="app-btn ${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("favorite",x)?"♥ Favorito":"♡ Favorito"}</button>
-          <a class="app-btn" href="#portada">Ver en la app</a>
-        </div></div></div>
-      <div class="detail-grid"><div><h2>Sinopsis</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p>
-        <div id="app-episodes"></div></div>
-        <aside><h2>Detalles</h2>
-          <div class="fact"><span>Tipo</span><b>${esc(typeName(x.type))}</b></div>
-          ${x.year?`<div class="fact"><span>Año</span><b>${x.year}</b></div>`:""}
-          ${x.rating?`<div class="fact"><span>Valoración</span><b>★ ${Number(x.rating).toFixed(1)}</b></div>`:""}
-          ${x.status?`<div class="fact"><span>Estado</span><b>${esc(x.status)}</b></div>`:""}
-          ${x.language?`<div class="fact"><span>Idioma</span><b>${esc(x.language)}</b></div>`:""}
-          <div class="fact"><span>Reproducción</span><b>En Android y Windows</b></div>
-        </aside></div>
-      ${appRow("Títulos similares",similar)}`;
+      const key=base.type+":"+base.id;
+      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;loadDetail(base);}
+      const x={...base,...(appState.detail||{})};
+      const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g)));
+      const myRating=(state.extras.ratings||{})[x.title]||0;
+      const fmtVotes=v=>v>=1000?(v/1000).toFixed(1).replace(".0","")+" mil votos":v+" votos";
+      const fmtRuntime=m=>m>=60?Math.floor(m/60)+" h "+(m%60?String(m%60).padStart(2,"0")+" min":""):m+" min";
+      body=`<div class="detail-page">
+      <div class="detail-top">${x.backdrop?`<img class="bgimg" src="${esc(x.backdrop)}" alt="">`:""}
+        <a class="detail-back" href="javascript:history.back()" aria-label="Atrás">‹</a>
+        <div class="detail-head"><span class="detail-type">${esc(typeName(x.type))}</span>
+        ${x.logo?`<img class="detail-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1>${esc(x.title)}</h1>`}
+        <div class="detail-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>${x.votes?`<span>(${fmtVotes(x.votes)})</span>`:""}`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${fmtRuntime(x.runtime)}</span>`:""}</div>
+        ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
+        </div></div>
+      <div class="detail-body">
+        <a class="detail-watch" href="#portada">▶ Ver en la app</a>
+        <div class="detail-actions">
+          <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${inLibrary("list",x)?"✓":"+"}</span>Mi lista</button>
+          <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${inLibrary("favorite",x)?"♥":"♡"}</span>Favoritos</button>
+          <button data-app-action="share" data-title="${esc(x.title)}"><span class="dico">↗</span>Compartir</button>
+        </div>
+        <div class="detail-rate"><div><b>Califica</b><div class="detail-stars">${[1,2,3,4,5].map(n=>`<button class="${n<=myRating?"on":""}" data-app-action="rate" data-stars="${n}" data-title="${esc(x.title)}" aria-label="${n} estrella(s)">★</button>`).join("")}</div></div>
+        <button class="detail-newlist" data-app-action="new-list" data-title="${esc(x.title)}">+ Nueva lista</button></div>
+        <section class="detail-sec"><h2>Sinopsis</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p></section>
+        ${(x.directors||[]).length?`<section class="detail-sec"><h2>Dirección</h2><p class="body">${esc(x.directors.join(", "))}</p></section>`:""}
+        <section class="detail-sec"><div class="detail-facts">
+          <div class="detail-fact"><span>Tipo</span><b>${esc(typeName(x.type))}</b></div>
+          <div class="detail-fact"><span>Estreno</span><b>${x.premiered?esc(new Date(x.premiered+"T12:00:00").toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})):(x.year||"—")}</b></div>
+          ${x.status?`<div class="detail-fact"><span>Estado</span><b>${esc(x.status)}</b></div>`:""}
+          ${x.runtime?`<div class="detail-fact"><span>Duración</span><b>${fmtRuntime(x.runtime)}</b></div>`:""}
+        </div></section>
+        ${(x.cast||[]).length?`<section class="detail-sec"><h2>Reparto</h2><div class="cast-rail">${x.cast.map(c=>`<div class="cast-person">${c.photo?`<img loading="lazy" src="${esc(c.photo)}" alt="">`:`<span class="ph">${esc((c.name||"?").slice(0,1))}</span>`}<b>${esc(c.name)}</b>${c.character?`<span>${esc(c.character)}</span>`:""}</div>`).join("")}</div></section>`:""}
+        ${(x.facts||[]).length?`<section class="detail-sec"><h2>Curiosidades</h2><div class="fact-list">${x.facts.map(f=>`<div>${esc(f)}</div>`).join("")}</div></section>`:""}
+        <div id="app-episodes"></div>
+        ${exploreRow("Similares",similar)}
+      </div></div>`;
       setTimeout(()=>loadEpisodes(x),0);
     }
   }
@@ -1854,6 +1923,16 @@ async function renderApp(){
   }
   root.innerHTML=appShell(active,body);
   bindAppForms();
+}
+
+async function loadDetail(base){
+  try{
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}});
+    if(error||!data?.item)return;
+    if(appState.detailKey!==base.type+":"+base.id)return;
+    appState.detail=normItem({...data.item,type:base.type},"tmdb");
+    if(location.hash.startsWith("#app/detalle"))renderApp();
+  }catch{}
 }
 async function loadEpisodes(x){
   const el=$("#app-episodes");if(!el||x.source!=="tvmaze"||x.type==="movie")return;
@@ -1917,6 +1996,22 @@ document.addEventListener("click",async e=>{
     else if(a==="tab"){appState.tab=el.dataset.tab;renderApp();}
     else if(a==="search-type"){appState.searchType=el.dataset.type;appState.searchLimit=30;renderApp();}
     else if(a==="search-more"){appState.searchLimit+=30;renderApp();}
+    else if(a==="share"){
+      const url=location.href;
+      if(navigator.share)await navigator.share({title:el.dataset.title+" · VREK",url});
+      else{await navigator.clipboard.writeText(url);toast("Enlace copiado");}
+    }
+    else if(a==="rate"){
+      const stars=Number(el.dataset.stars),title=el.dataset.title;
+      await saveExtras(x=>{if(x.ratings[title]===stars)delete x.ratings[title];else x.ratings[title]=stars;});
+      renderApp();
+    }
+    else if(a==="new-list"){
+      promptDialog("Nueva lista","Nombre","",async name=>{
+        await saveExtras(x=>x.lists.push({id:"l"+Date.now(),name,cover:null,items:[el.dataset.title]}));
+        renderApp();
+      });
+    }
     else if(a==="search-chip"){appState.query=el.dataset.q;appState.remoteQuery="";renderApp();searchRemote(el.dataset.q);}
     else if(a==="toggle-list"){
       const x=findItem(el.dataset.type,el.dataset.id);if(!x||!profile())return;
