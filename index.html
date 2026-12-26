@@ -2838,7 +2838,7 @@ document.addEventListener("click",async e=>{
       if(!state.user){location.hash="#cuenta";return;}
       const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
       const season=el.dataset.season||null;const episode=el.dataset.episode||null;
-      vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
+      window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
     }
   }catch(err){fail(err);}
 });
