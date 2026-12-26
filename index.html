@@ -712,6 +712,58 @@ body[data-view="app"] #view-app{display:block}
  .search-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:28px 16px}
 }
 </style>
+
+<style>
+/* Configuración = app móvil (captura Frailin), solo lo necesario en web */
+.config-page{padding-top:74px;max-width:760px;margin:0 auto}
+.config-page::before{content:"";position:fixed;inset:0 0 auto;height:340px;background:radial-gradient(620px 260px at 50% -60px,rgba(229,9,20,.20),transparent 70%);pointer-events:none}
+.config-kicker{display:flex;align-items:center;gap:10px;color:#ff8b93;font-size:12px;font-weight:800;letter-spacing:.22em;margin:18px 0 8px}
+.config-kicker::before{content:"";width:22px;height:2px;background:var(--red2);border-radius:2px}
+.config-page h1{font-size:clamp(34px,7vw,44px);font-weight:800;letter-spacing:-.03em}
+.config-search{display:flex;align-items:center;gap:11px;height:54px;padding:0 18px;margin:24px 0 20px;background:rgba(28,28,31,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px;position:relative}
+.config-search svg{color:#c9c9c3;flex:0 0 auto}
+.config-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px}
+.config-search input::placeholder{color:#a8a8a2}
+.config-list{background:rgba(20,20,23,.88);border:1px solid rgba(255,255,255,.10);border-radius:22px;overflow:hidden;position:relative}
+.config-row{display:flex;align-items:center;gap:16px;padding:17px 18px;color:#fff;text-decoration:none}
+.config-row+.config-row{border-top:1px solid rgba(255,255,255,.07)}
+.config-row:active{background:rgba(255,255,255,.05)}
+.config-ico{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:rgba(229,9,20,.16);color:#ff6b74}
+.config-row b{display:block;font-size:17px;font-weight:700}
+.config-row span{display:block;color:#a8a8a2;font-size:13.5px;margin-top:2px}
+.config-row .chev{margin-left:auto;color:#8a8a84;font-size:22px}
+.config-empty{padding:26px;text-align:center;color:#a8a8a2;display:none}
+.config-back{display:inline-flex;align-items:center;gap:6px;color:#e8e8e2;text-decoration:none;font-weight:700;font-size:14.5px;margin:14px 0 4px;position:relative}
+.config-sub{color:#a8a8a2;margin:8px 0 24px;font-size:14.5px;position:relative}
+.config-page .panel{position:relative}
+.config-page .settings-grid{grid-template-columns:1fr}
+.config-page .grid2{grid-template-columns:1fr}
+.config-signout{width:100%;justify-content:center;margin-top:18px;position:relative}
+@media(orientation:landscape){.config-page{padding-top:96px}}
+</style>
+
+<style>
+/* Explorar = app móvil (captura Frailin) */
+.explore-page{padding-top:74px}
+.explore-page .cat-grid{gap:12px}
+.explore-page .cat-card{display:flex;align-items:center;gap:11px;min-height:92px;padding:16px 14px;border-radius:20px}
+.explore-page .cat-card .cat-ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+.explore-page .cat-card h3{font-size:17.5px;margin:0;white-space:nowrap}
+.explore-page .cat-card p{font-size:12px;margin-top:3px;line-height:1.35}
+.explore-page .cat-card .arrow{position:static;margin-left:auto;flex:0 0 28px;width:28px;height:28px;font-size:15px;background:rgba(255,255,255,.07)}
+.explore-page .cat-card.wide{min-height:92px}
+.explore-row{margin-top:34px}
+.explore-row h2{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 16px}
+.explore-rail{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.explore-rail::-webkit-scrollbar{display:none}
+.explore-card{text-decoration:none;color:#fff;min-width:0}
+.explore-card .poster{aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:#171719;border:1px solid rgba(255,255,255,.08)}
+.explore-card .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.explore-card h3{font-size:14.5px;font-weight:700;line-height:1.3;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explore-card p{font-size:12.5px;color:#a8a8a2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explore-card p .star{color:#ffc107}
+@media(orientation:landscape){.explore-page{padding-top:96px}.explore-page .cat-grid{grid-template-columns:repeat(3,1fr)}.explore-page .cat-card.wide{grid-column:span 1}.explore-rail{grid-auto-columns:clamp(164px,11vw,212px)}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1180,30 +1232,29 @@ const SETTING_GROUPS=[
   ["ui_scale","Tamaño de interfaz","select",[["sm","Pequeño"],["md","Normal"],["lg","Grande"]]],
   ["image_quality","Calidad de imágenes","select",[["sd","SD"],["hd","HD"],["fhd","Full HD"]]],
   ["reduce_motion","Reducir movimiento","bool"],["reduce_transparency","Reducir transparencias","bool"]]],
- ["Inicio y búsqueda",[
+ ["Inicio",[
   ["home_hero","Mostrar héroe","bool"],["hero_autoplay","Héroe automático","bool"],["hero_interval_secs","Segundos del héroe","number"],
-  ["home_recommendations","Recomendados","bool"],["search_history_enabled","Guardar búsquedas","bool"],["continue_watching_limit","Límite Continuar viendo","number"]]],
- ["Reproductor",[
-  ["player_autoplay","Reproducir automáticamente","bool"],["player_subtitles","Subtítulos","bool"],["player_quality_selector","Selector de calidad","bool"],
-  ["player_skip_intro","Saltar intro","bool"],["player_thumbnails","Miniaturas","bool"],["player_auto_next","Siguiente episodio automático","bool"],
-  ["player_resume","Reanudar donde ibas","bool"],["player_auto_complete","Marcar visto al terminar","bool"],["player_autosave_secs","Guardar progreso cada (seg)","number"]]],
- ["App y sincronización",[
-  ["ask_profile_on_start","Preguntar perfil al abrir","bool"],["start_fullscreen","Pantalla completa al iniciar","bool"],["window_always_on_top","Siempre encima (PC)","bool"],
-  ["shortcuts_enabled","Atajos de teclado","bool"],["show_toasts","Avisos en pantalla","bool"],["toast_duration_secs","Duración de avisos (seg)","number"],
+  ["home_recommendations","Recomendados","bool"]]],
+ ["Búsqueda e historial",[
+  ["search_history_enabled","Guardar búsquedas","bool"],["continue_watching_limit","Límite Continuar viendo","number"]]],
+ ["Notificaciones y atajos",[
+  ["ask_profile_on_start","Preguntar perfil al abrir","bool"],["shortcuts_enabled","Atajos de teclado","bool"],["show_toasts","Avisos en pantalla","bool"],["toast_duration_secs","Duración de avisos (seg)","number"]]],
+ ["Biblioteca y datos",[
   ["sync_enabled","Sincronización","bool"],["sync_depth","Profundidad de sincronización","number"],["sync_interval_days","Intervalo de sincronización (días)","number"]]]
 ];
-function settingsHTML(){
+function settingsHTML(onlyGroup=""){
   const cur={...DEFAULT_SETTINGS,...state.settings};
-  return `<form id="settings-form"><div class="panel"><div class="section-head"><div><h3>Ajustes de ${esc(profile().name)}</h3><p>Los mismos ajustes de la app, por perfil.</p></div><button class="btn red smallbtn">Guardar ajustes</button></div>
-  ${SETTING_GROUPS.map(([title,fields])=>`<h3 style="margin:24px 0 12px">${title}</h3><div class="settings-grid">${fields.map(([key,label,type,opts])=>{
+  const groups=onlyGroup?SETTING_GROUPS.filter(([t])=>t===onlyGroup):SETTING_GROUPS;
+  return `<form id="settings-form"><div class="panel">${onlyGroup?"":`<div class="section-head"><div><h3>Ajustes de ${esc(profile().name)}</h3><p>Los mismos ajustes de la app, por perfil.</p></div><button class="btn red smallbtn">Guardar ajustes</button></div>`}
+  ${groups.map(([title,fields])=>`${onlyGroup?"":`<h3 style="margin:24px 0 12px">${title}</h3>`}<div class="settings-grid">${fields.map(([key,label,type,opts])=>{
     if(type==="bool")return `<div class="setting"><div><b>${label}</b><p>${cur[key]?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="${key}" ${cur[key]?"checked":""}><i></i></label></div>`;
     if(type==="select")return `<div class="setting"><div><b>${label}</b></div><select class="input" name="${key}">${opts.map(([v,l])=>`<option value="${v}" ${cur[key]===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
     return `<div class="setting"><div><b>${label}</b></div><input class="input" type="number" min="0" max="999" name="${key}" value="${esc(cur[key])}"></div>`;
   }).join("")}</div>`).join("")}
-  <h3 style="margin:24px 0 12px">Extras</h3><div class="settings-grid">
+  ${(!onlyGroup||onlyGroup==="Apariencia")?`<h3 style="margin:24px 0 12px">Extras</h3><div class="settings-grid">
     <div class="setting"><div><b>Tema claro/oscuro</b><p>Extras sincronizados</p></div><select class="input" name="extras_theme"><option value="dark" ${state.extras.theme!=="light"?"selected":""}>Oscuro</option><option value="light" ${state.extras.theme==="light"?"selected":""}>Claro</option></select></div>
     <div class="setting"><div><b>Modo maratón</b><p>${state.extras.marathon?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="extras_marathon" ${state.extras.marathon?"checked":""}><i></i></label></div>
-  </div><div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn red">Guardar ajustes</button></div></div></form>`;
+  </div>`:""}<div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn red">Guardar ajustes</button></div></div></form>`;
 }
 function accountDataHTML(){
   const u=state.user;
@@ -1339,16 +1390,21 @@ async function saveSettingsObject(next){
 }
 async function saveExtras(mutator){
   const extras=JSON.parse(JSON.stringify(state.extras));mutator(extras);extras.updated_at=Date.now();
-  await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");renderAccount();
+  await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");if(location.hash.startsWith("#app"))renderApp();else renderAccount();
 }
 function bindAccountForms(){
   $("#settings-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     try{const next={...state.settings};
       for(const [,fields] of SETTING_GROUPS)for(const [key,,type] of fields){
+        if(!f.has(key)&&type!=="bool")continue;
+        if(type==="bool"&&!e.target.querySelector(`[name="${key}"]`))continue;
         next[key]=type==="bool"?!!f.get(key):type==="number"?Number(f.get(key)||0):String(f.get(key));
       }
-      const extras={...state.extras,theme:String(f.get("extras_theme")),marathon:!!f.get("extras_marathon"),updated_at:Date.now()};
-      await saveSettingsObject({...next,extras});toast("Ajustes guardados y sincronizados");renderAccount();
+      const extras={...state.extras,updated_at:Date.now()};
+      if(f.has("extras_theme"))extras.theme=String(f.get("extras_theme"));
+      if(e.target.querySelector('[name="extras_marathon"]'))extras.marathon=!!f.get("extras_marathon");
+      await saveSettingsObject({...next,extras});toast("Ajustes guardados y sincronizados");
+      if(location.hash.startsWith("#app"))renderApp();else renderAccount();
     }catch(err){fail(err);}finally{busy(btn,false);}});
   $("#password-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     try{const {error:verify}=await sb.auth.signInWithPassword({email:state.user.email,password:String(f.get("current"))});
@@ -1607,6 +1663,88 @@ function findItem(type,id){
   return appState.catalog?.items.find(x=>x.type===type&&String(x.id)===String(id))
     || [...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).find(x=>x&&x.type===type&&String(x.id)===String(id));
 }
+
+const CONFIG_CATS=[
+ ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21c5 0 9-3.6 9-8"/>'],
+ ["inicio","Inicio","Hero, recomendaciones y carrusel",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>'],
+ ["busqueda","Búsqueda e historial","Historial de búsquedas y Continuar viendo",'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'],
+ ["notificaciones","Notificaciones y atajos","Avisos emergentes y teclado",'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9ZM10 20a2.2 2.2 0 0 0 4 0"/>'],
+ ["biblioteca","Biblioteca y datos","Caché, sincronización y borrado",'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
+ ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.4 3.8-5 6.5-5s5.3 1.6 6.5 5M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.4c1.6.7 2.6 2.2 3.2 4.6"/>'],
+ ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó",'<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 5.8-8.5 10.9-8.5 10.9Z"/>'],
+ ["acerca","Acerca de","Versión y actualizaciones",'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']];
+const cfgIco=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+function configHomeHTML(){
+  return `<div class="app-page config-page">
+   <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
+   <label class="config-search">${cfgIco('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
+   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="#app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">›</span></a>`).join("")}
+   <div class="config-empty" id="config-empty">Ningún ajuste coincide.</div></div>
+   <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
+}
+function profilesGridHTML(){
+  return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
+    <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button>${!p.is_main&&!p.is_kids?`<button class="danger" data-action="profile-delete" data-id="${p.id}">Eliminar</button>`:""}</div></div>`).join("")}
+  ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">+</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
+}
+function configPageHTML(slug){
+  const cat=CONFIG_CATS.find(c=>c[0]===slug)||CONFIG_CATS[0];
+  let inner="";
+  if(slug==="apariencia")inner=settingsHTML("Apariencia");
+  else if(slug==="inicio")inner=settingsHTML("Inicio");
+  else if(slug==="notificaciones")inner=settingsHTML("Notificaciones y atajos");
+  else if(slug==="busqueda"){
+    inner=`<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(profile().name)}</h3><p>Solo de este perfil, sincronizado.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
+    ${state.searches.length?`<div class="list-rows">${state.searches.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.query)}</b><span>${x.search_count} vez/veces · ${fmtDate(x.last_searched_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="search_history" data-id="${x.id}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin búsquedas guardadas.")}</div>
+    <div style="margin-top:16px">${settingsHTML("Búsqueda e historial")}</div>`;
+  }
+  else if(slug==="biblioteca"){
+    inner=`<div class="panel"><div class="section-head"><div><h3>Datos de ${esc(profile().name)}</h3><p>Todo vive en tu cuenta y se sincroniza entre dispositivos.</p></div></div>
+    <div class="list-rows">
+     <div class="list-row"><div class="grow"><b>Mi lista y favoritos</b><span>${state.library.length} título(s)</span></div><div class="row-actions"><a class="chip-btn" href="#app/mi-lista" style="text-decoration:none">Abrir</a></div></div>
+     <div class="list-row"><div class="grow"><b>Historial</b><span>${state.history.length} título(s)</span></div>${state.history.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="watch_history">Borrar</button></div>':""}</div>
+     <div class="list-row"><div class="grow"><b>Continuar viendo</b><span>${state.progress.length} título(s)</span></div>${state.progress.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="watch_progress">Borrar</button></div>':""}</div>
+     <div class="list-row"><div class="grow"><b>Búsquedas</b><span>${state.searches.length} guardada(s)</span></div>${state.searches.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="search_history">Borrar</button></div>':""}</div>
+    </div></div>
+    <div style="margin-top:16px">${settingsHTML("Biblioteca y datos")}</div>
+    <div style="margin-top:16px">${customListsHTML()}</div>
+    <div style="margin-top:16px">${accountDataHTML()}</div>`;
+  }
+  else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
+  else if(slug==="ayuda")inner=privacyHTML();
+  else if(slug==="acerca"){
+    inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
+    <div class="list-rows" id="config-versions"><div class="list-row"><div class="grow"><b>Versiones</b><span>Consultando…</span></div></div></div>
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="#portada" style="text-decoration:none">Descargar VREK</a><a class="chip-btn" href="#desarrolladores" style="text-decoration:none">Desarrolladores</a></div></div>`;
+    setTimeout(loadConfigVersions,0);
+  }
+  return `<div class="app-page config-page"><a class="config-back" href="#app/perfiles">‹ Configuración</a>
+   <p class="config-kicker">PREFERENCIAS</p><h1>${cat[1]}</h1><p class="config-sub">${cat[2]} · ${esc(profile()?.name||"")}</p>${inner}</div>`;
+}
+async function loadConfigVersions(){
+  const el=$("#config-versions");if(!el)return;
+  const rows=[];
+  for(const [label,key] of [["Android estable","movil-estable"],["Android beta","movil-beta"],["Windows estable","pc-estable"],["Windows beta","pc-beta"]]){
+    try{const m=await manifest(key);if(m?.version)rows.push(`<div class="list-row"><div class="grow"><b>${label}</b><span>${esc(m.display_name||"VREK")}</span></div><b>${esc(m.version)}</b></div>`);}catch{}
+  }
+  el.innerHTML=rows.join("")||`<div class="list-row"><div class="grow"><b>Versiones</b><span>No se pudieron consultar ahora.</span></div></div>`;
+}
+
+const CAT_ICONS={
+ peliculas:'<path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5V17a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17Z"/><path d="m3.5 7 1.8-3h13.4L20.5 7M8 4l2.5 3M13 4l2.5 3"/>',
+ series:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/>',
+ anime:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/>',
+ novelas:'<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Zm0 0v14"/>',
+ wwe:'<path d="M6 3v7a6 6 0 0 0 12 0V3M6 3h4v4H6zM14 3h4v4h-4zM12 16v5M8.5 21h7"/>'};
+function exploreCard(x){
+  return `<a class="explore-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+   <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
+   <h3>${esc(x.title)}</h3><p>${esc((x.genres||[])[0]||typeName(x.type))}${x.rating?` · <span class="star">★</span> ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
+}
+function exploreRow(title,items){
+  if(!items.length)return "";
+  return `<section class="explore-row"><h2>${esc(title)}</h2><div class="explore-rail">${items.slice(0,18).map(exploreCard).join("")}</div></section>`;
+}
 async function renderApp(){
   const root=$("#app-root");if(!root)return;
   if(!state.user){location.hash="#cuenta";return;}
@@ -1634,11 +1772,11 @@ async function renderApp(){
   }
   else if(page==="explorar"){
     active="Explorar";
-    body=`<div class="app-page">
-    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><h3>${name}</h3><p>${desc}</p><span class="arrow">→</span></a>`).join("")}</div>
-    ${appRow("Tendencias",kidsFilter(items).slice(0,18))}
-    ${appRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,18))}
-    ${appRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)).slice(0,18))}
+    body=`<div class="app-page explore-page">
+    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">→</span></a>`).join("")}</div>
+    ${exploreRow("Tendencias",kidsFilter(items))}
+    ${exploreRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
+    ${exploreRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
     </div>`;
   }
   else if(page==="categoria"){
@@ -1708,18 +1846,11 @@ async function renderApp(){
     body=`<div class="app-page"><h1>Calendario</h1><p class="lead">Próximos estrenos y episodios.</p><div id="app-calendar"><div class="app-loading">Cargando estrenos…</div></div></div>`;
     setTimeout(loadCalendar,0);
   }
-  else if(page==="perfiles"){
-    active="Perfiles";
-    body=`<div class="app-page"><h1>Perfiles</h1><p class="lead">Elige quién está viendo. Cada perfil guarda lo suyo.</p>
-    <div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
-      <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button></div></div>`).join("")}
-    ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">+</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}
-    </div>
-    <div class="tabs" style="margin-top:40px"><a class="chip-btn" href="#app/ajustes" style="text-decoration:none">Ajustes</a><a class="chip-btn" href="#cuenta" style="text-decoration:none">Mi cuenta</a><a class="chip-btn" href="#desarrolladores" style="text-decoration:none">Desarrolladores</a><a class="chip-btn" href="#portada" style="text-decoration:none">Descargas</a><button class="chip-btn" data-action="signout">Cerrar sesión</button></div></div>`;
+  else if(page==="perfiles"||page==="ajustes"){
+    active="Perfiles";body=configHomeHTML();
   }
-  else if(page==="ajustes"){
-    active="Perfiles";
-    body=`<div class="app-page"><h1>Ajustes</h1><p class="lead">Los mismos ajustes de la app, por perfil.</p>${settingsHTML()}</div>`;
+  else if(page==="config"){
+    active="Perfiles";body=configPageHTML(parts[1]||"apariencia");
   }
   root.innerHTML=appShell(active,body);
   bindAppForms();
@@ -1750,6 +1881,11 @@ async function loadCalendar(){
   }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
 }
 function bindAppForms(){
+  $("#config-search")?.addEventListener("input",e=>{
+    const q=e.target.value.trim().toLowerCase();let visible=0;
+    document.querySelectorAll("#config-list .config-row").forEach(r=>{const show=!q||r.dataset.search.includes(q);r.style.display=show?"":"none";if(show)visible++;});
+    const emptyEl=$("#config-empty");if(emptyEl)emptyEl.style.display=visible?"none":"block";
+  });
   let searchTimer;
   $("#app-search-form input")?.addEventListener("input",e=>{
     clearTimeout(searchTimer);
