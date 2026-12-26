@@ -1244,6 +1244,14 @@ img{background:rgba(255,255,255,.04)}
 </style>
 
 <style>.app-card .poster picture,.app-card .poster img{width:100%;height:100%;display:block;object-fit:cover}</style>
+
+<style>
+/* Descargar app solo horizontal PC */
+.download-app-btn{display:none}
+@media (orientation:landscape) and (min-width:1024px){
+  .download-app-btn{display:inline-flex;align-items:center;padding:9px 18px;border-radius:999px;background:linear-gradient(180deg,#ff2e3a,#d90416);color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:0 10px 28px rgba(229,9,20,.35)}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -2237,6 +2245,7 @@ function appShell(active,body){
   return `<div class="app-top"><a class="brand" href="#app"><img src="assets/logo.png" alt="VREK"></a>
    <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
+   <a class="download-app-btn" href="#descargas">Descargar app</a>
    <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
@@ -2624,7 +2633,9 @@ document.addEventListener("click",async e=>{
 });
 
 async function initAuth(){
-  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;updateNav();setView();
+  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
+  if(!location.hash&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches){if(!state.user)sessionStorage.setItem("vrek-guest","1");location.hash="#app";}
+  updateNav();setView();
   if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();setView();}
   sb.auth.onAuthStateChange(async(_event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
