@@ -1512,16 +1512,22 @@ async function ensureProfiles(){
   if(error)throw error;
   data=data||[];
   // Con sesión, Invitado no existe: ni se muestra, ni cuenta para el máximo, ni puede quedar activo.
+  // Nunca crear un perfil automático con el correo/usuario: el principal es el perfil real de la cuenta.
+  const emailName=String(state.user.email||"").split("@")[0].toLowerCase();
   let real=data.filter(p=>!isGuestProfile(p));
-  if(!real.some(p=>p.is_main&&!p.is_kids)){
-    const name=(state.user.email||"VREK").split("@")[0];
-    const rows=[{user_id:state.user.id,name,avatar:"ember",color:"red",is_main:true,is_kids:false}];
-    if(!real.some(p=>p.is_kids))rows.push({user_id:state.user.id,name:"Niños",avatar:"foto:13-ninos-panda",color:"white",is_main:false,is_kids:true});
+  const adults=real.filter(p=>!p.is_kids);
+  // Si una versión anterior creó un perfil con el nombre del correo y ya hay otro adulto real, ese automático se ignora.
+  if(adults.length>1)real=real.filter(p=>p.is_kids||String(p.name||"").trim().toLowerCase()!==emailName);
+  if(!real.length){
+    const rows=[{user_id:state.user.id,name:"Principal",avatar:"ember",color:"red",is_main:true,is_kids:false},
+      {user_id:state.user.id,name:"Niños",avatar:"foto:13-ninos-panda",color:"white",is_main:false,is_kids:true}];
     const r=await sb.from("profiles").insert(rows).select();if(r.error)throw r.error;
-    real=[...real,...(r.data||[])];
+    real=r.data||[];
   }
-  state.profiles=real;
+  // Principal real: el marcado principal; si el marcado era Invitado, el adulto real más antiguo.
   const main=real.find(p=>p.is_main&&!p.is_kids)||real.find(p=>!p.is_kids)||real[0];
+  if(main&&!main.is_main)main.is_main=true;
+  state.profiles=real;
   if(state.forceMainProfile||!real.some(p=>p.id===state.profileId))state.profileId=main.id;
   state.forceMainProfile=false;
   localStorage.setItem("vrek-web-profile",state.profileId);
