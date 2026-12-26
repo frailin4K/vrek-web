@@ -2858,16 +2858,19 @@ async function initAuth(){
 }
 initAuth().catch(e=>{console.error(e);setView();});
 })();
+</script>
 
+<script>
 /* ------------------------------------------------------------------ */
-/*  Reproductor embebido tipo Netflix (web)                            */
+/*  Reproductor embebido tipo Netflix (web) — bloque propio             */
 /* ------------------------------------------------------------------ */
 (function(){
+  "use strict";
+  const $ = (s,r=document)=>r.querySelector(s);
   const modal=$("#va-player-modal");
   const frame=$("#va-player-frame");
   const loading=$("#va-player-loading");
   const titleEl=$("#va-player-title");
-  let current={type:null,id:null,season:null,episode:null,url:null};
 
   function buildEmbedSrc(tmdbId,type,season,episode){
     let path;
@@ -2884,21 +2887,17 @@ initAuth().catch(e=>{console.error(e);setView();});
   }
 
   function setLoading(show){
-    loading.style.display=show?"flex":"none";
+    if(loading)loading.style.display=show?"flex":"none";
   }
 
   window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
-    if(!modal||!frame)return;
-    current={type,id:tmdbId,season:season||null,episode:episode||null};
+    if(!modal||!frame||!titleEl)return;
     titleEl.textContent=title||"Reproduciendo";
     const src=buildEmbedSrc(tmdbId,type,season,episode);
-    current.url=src;
     setLoading(true);
     modal.classList.add("open");
     document.body.style.overflow="hidden";
-    // Montar el iframe solo cuando se abre (evita cargar de fondo).
     frame.innerHTML=`<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin" loading="lazy"></iframe>`;
-    // Guardar en historial/progreso de Supabase (como hace la app).
     vaLogPlay(tmdbId,type,season,episode,title);
   };
 
@@ -2908,31 +2907,37 @@ initAuth().catch(e=>{console.error(e);setView();});
     document.body.style.overflow="";
     frame.innerHTML="";
     setLoading(false);
-    current={type:null,id:null,season:null,episode:null,url:null};
   };
 
   async function vaLogPlay(tmdbId,type,season,episode,title){
-    if(!state.user||!profile())return;
-    const p=profile();
-    const row={
-      user_id:state.user.id,
-      profile_id:p.id,
-      tmdb_id:Number(tmdbId)||0,
-      type:type||"movie",
-      season:season??null,
-      episode:episode??null,
-      position_secs:0,
-      completed:false,
-      title:title||"",
-      poster_url:null,
-      year:null,
-      genres:[],
-      updated_at:new Date().toISOString()
-    };
     try{
-      await sb.from("watch_history").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
-      await sb.from("watch_progress").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
-      await loadAccount(false);
+      const supabaseUrl = "https://awkmefvkzsaencazhpyt.supabase.co";
+      const supabaseKey = "sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
+      const sb2 = window.supabase.createClient(supabaseUrl, supabaseKey, {
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vrek-web-auth"}
+      });
+      const {data:{session}} = await sb2.auth.getSession();
+      if(!session?.user)return;
+      const {data:profiles} = await sb2.from("profiles").select("*").eq("user_id",session.user.id).order("created_at",{ascending:true});
+      const p = profiles?.find(x=>x.is_main)||profiles?.[0]||null;
+      if(!p)return;
+      const row={
+        user_id:session.user.id,
+        profile_id:p.id,
+        tmdb_id:Number(tmdbId)||0,
+        type:type||"movie",
+        season:season??null,
+        episode:episode??null,
+        position_secs:0,
+        completed:false,
+        title:title||"",
+        poster_url:null,
+        year:null,
+        genres:[],
+        updated_at:new Date().toISOString()
+      };
+      await sb2.from("watch_history").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
+      await sb2.from("watch_progress").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
     }catch(e){/* no crítico: la reproducción sigue funcionando */console.error(e);}
   };
 
@@ -2944,7 +2949,6 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(e.target===modal||e.target.closest(".va-player-close"))vaClosePlayer();
   });
 })();
-
 </script>
 
 </body>
