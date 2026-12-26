@@ -1336,6 +1336,19 @@ img{background:rgba(255,255,255,.04)}
   .pick-card .avatar,.pick-plus{width:88px;height:88px}
 }
 </style>
+
+<style>
+/* Editar perfil simple, fotos sin huecos */
+.avatar-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-height:none;overflow:visible;padding:0}
+.avatar-picker button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden}
+.avatar-picker button.on{border-color:#ff2e3a;box-shadow:0 0 0 3px rgba(229,9,20,.25)}
+.avatar-picker img{width:100%;height:100%;object-fit:cover;display:block;background:transparent}
+.avatar-icons{margin-top:10px}
+.color-row{gap:8px}.color-row button{width:34px;height:34px}
+.pin-details{margin-top:18px;border-top:1px solid rgba(255,255,255,.10);padding-top:16px}
+.pin-details summary{cursor:pointer;font-weight:700;color:rgba(255,255,255,.85)}
+@media(max-width:560px){.avatar-picker{grid-template-columns:repeat(5,1fr);gap:7px}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -2074,15 +2087,15 @@ function closeDialog(){$("#vrek-dialog").close();}
 let editingProfile=null,editingAvatar="ember",editingColor="red";
 function profileEditor(p=null){
   editingProfile=p;editingAvatar=p?.avatar||"ember";editingColor=p?.color||"red";
-  openDialog(`<div class="section-head"><div><h2 style="font-size:30px">${p?"Editar perfil":"Nuevo perfil"}</h2><p class="muted">Nombre, foto o icono, color y PIN.</p></div><button class="link-btn" data-action="dialog-close">Cerrar ✕</button></div>
+  openDialog(`<div class="section-head"><div><h2 style="font-size:30px">${p?"Editar perfil":"Nuevo perfil"}</h2></div><button class="link-btn" data-action="dialog-close">Cerrar ✕</button></div>
   <form id="profile-form"><div class="field"><label>Nombre</label><input class="input" name="name" maxlength="30" required value="${esc(p?.name||"")}" ${p?.is_kids?"disabled":""}></div>
   ${p&&!p.is_main&&!p.is_kids?`<label style="display:flex;gap:11px;align-items:center;color:var(--mut);margin:14px 0"><input type="checkbox" name="is_kids" ${p.is_kids?"checked":""}> Perfil de niños</label>`:""}
-  <div class="field"><label>Color</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
-  <div class="field"><label>Iconos</label><div class="avatar-picker">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</button>`).join("")}</div></div>
-  <div class="field"><label>Fotos VREK</label><div class="avatar-picker">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" decoding="async" src="assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
-  ${p?`<div class="grid2"><div class="field"><label>${p.has_pin?"Cambiar PIN":"Agregar PIN"} (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
+  <div class="field"><label>Color e icono</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
+  <div class="avatar-picker avatar-icons">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</button>`).join("")}</div></div>
+  <div class="field"><label>Foto</label><div class="avatar-picker avatar-photos">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" decoding="async" src="assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
+  ${p?`<details class="pin-details"><summary>${p.has_pin?"Cambiar PIN":"Agregar PIN"}</summary><div class="grid2"><div class="field"><label>PIN (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
   <div class="field"><label>Contraseña de la cuenta para el PIN</label><input class="input" name="account_password" type="password" autocomplete="current-password"></div></div>
-  ${p.has_pin?`<label style="display:flex;gap:11px;color:var(--mut);margin:8px 0 16px"><input type="checkbox" name="remove_pin"> Quitar PIN</label>`:""}`:""}
+  ${p.has_pin?`<label style="display:flex;gap:11px;color:var(--mut);margin:8px 0 16px"><input type="checkbox" name="remove_pin"> Quitar PIN</label>`:""}</details>`:""}
   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">${p?"Guardar perfil":"Crear perfil"}</button></div></form>`);
   $("#profile-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     try{let saved=p;
