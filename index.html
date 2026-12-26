@@ -1281,6 +1281,25 @@ img{background:rgba(255,255,255,.04)}
   .app-nav a{font-size:17px}
 }
 </style>
+
+<style>
+/* PC ancho completo */
+@media (orientation:landscape) and (min-width:1024px){
+  #view-app{--pad:2.2vw}
+  .app-main{max-width:none!important;width:100%}
+  .config-page,.app-page{max-width:none!important;margin-inline:0}
+  .detail-body{max-width:none!important;margin-inline:0}
+  .portal-shell{max-width:none!important}
+  .wrap{max-width:none!important}
+  .search-grid{grid-template-columns:repeat(7,1fr)!important}
+  .app-grid{grid-template-columns:repeat(5,1fr)!important}
+  .explore-grid{grid-template-columns:repeat(3,1fr)!important}
+}
+@media (orientation:landscape) and (min-width:1600px){
+  .search-grid{grid-template-columns:repeat(8,1fr)!important}
+  .app-grid{grid-template-columns:repeat(6,1fr)!important}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
