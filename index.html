@@ -2144,6 +2144,7 @@ document.addEventListener("click",async e=>{
     else if(a==="section"){state.section=el.dataset.section;renderAccount();window.scrollTo({top:0,behavior:"smooth"});}
     else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
     else if(a==="signout"){await sb.auth.signOut();}
+    else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else location.hash="#cuenta";}
     else if(a==="guest-enter"){sessionStorage.setItem("vrek-guest","1");location.hash="#app";if(document.body.dataset.view==="app")renderApp();}
     else if(a==="profile-select"){await selectProfile(el.dataset.id);}
     else if(a==="profile-pick"){const ok=await selectProfile(el.dataset.id,true);if(ok){sessionStorage.removeItem("vrek-pick-profile");location.hash="#app";renderApp();window.scrollTo({top:0});}}
@@ -2334,7 +2335,7 @@ function appShell(active,body){
    <div class="app-right">
    <a class="download-app-btn" href="#descargas">Descargar app</a>
    <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${lic('search',21)}</a>
-   <a class="app-user" href="#app/perfiles">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
+   <a class="app-user" href="#app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
    <a href="#app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
