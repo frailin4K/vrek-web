@@ -1586,7 +1586,7 @@ const CATS=[
  ["anime","Anime","Su propio apartado","anime"],
  ["novelas","Novelas","Capítulo a capítulo","novel"],
  ["wwe","WWE","Eventos y luchas","wwe"]];
-const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30};
+const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 function normItem(x,source){
   if(!x)return null;
@@ -1812,13 +1812,16 @@ async function renderApp(){
     const hero=kidsFilter(items).find(x=>x.backdrop)||items[0];
     body=heroHTML(hero)
       +appRow("Continuar viendo",cont,"Tu progreso, tal como lo dejaste")
+      +exploreRow("Para ti",recommendedItems(items))
       +appRow("Tendencias ahora",kidsFilter(items).slice(0,24))
       +appRow("Películas",byType(items,"movie"))
       +appRow("Series",byType(items,"tv"))
       +appRow("Anime",byType(items,"anime"))
       +appRow("Novelas",byType(items,"novel"))
       +appRow("WWE",byType(items,"wwe"))
-      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean));
+      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean))
+      +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(items).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
+      +infiniteSentinel();
     if(!items.length)body+=`<div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div>`;
   }
   else if(page==="explorar"){
@@ -1828,17 +1831,19 @@ async function renderApp(){
     ${exploreRow("Tendencias",kidsFilter(items))}
     ${exploreRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
     ${exploreRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
+    <section class="explore-row"><h2>Para ti</h2><div class="search-grid">${recommendedItems(items).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>
+    ${infiniteSentinel()}
     </div>`;
   }
   else if(page==="categoria"){
     const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active="Explorar";
-    if(appState.catSlug!==cat[0]){appState.catSlug=cat[0];appState.genre="";}
+    if(appState.catSlug!==cat[0]){appState.catSlug=cat[0];appState.genre="";appState.catLimit=36;}
     let list=byType(items,cat[3]);
     const genres=[...new Set(list.flatMap(x=>x.genres||[]))].slice(0,14);
     if(appState.genre)list=list.filter(x=>(x.genres||[]).includes(appState.genre));
     body=`<div class="app-page cat-page"><h1>${cat[1]}</h1>
     ${genres.length?`<div class="genre-filters"><button class="${!appState.genre?"on":""}" data-app-action="genre" data-genre="">Todos</button>${genres.map(g=>`<button class="${appState.genre===g?"on":""}" data-app-action="genre" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
-    ${list.length?`<div class="search-grid">${list.slice(0,120).map(exploreCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}</div>`;
+    ${list.length?`<div class="search-grid">${list.slice(0,appState.catLimit).map(exploreCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}${infiniteSentinel()}</div>`;
   }
   else if(page==="buscar"){
     active="Buscar";
@@ -1925,6 +1930,47 @@ async function renderApp(){
   bindAppForms();
 }
 
+
+function recommendedItems(items){
+  const mine=[...state.library,...state.history,...state.progress];
+  const seen=new Set(mine.map(x=>x.type+":"+x.tmdb_id));
+  const byKey=new Map(items.map(x=>[x.type+":"+x.id,x]));
+  const genreScore={},typeScore={};
+  const add=(item,w)=>{if(!item)return;typeScore[item.type]=(typeScore[item.type]||0)+w;
+    for(const g of item.genres||[])genreScore[g]=(genreScore[g]||0)+w;};
+  for(const row of state.library)add(byKey.get(row.type+":"+row.tmdb_id),row.kind==="favorite"?5:4);
+  for(const row of state.history)add(byKey.get(row.type+":"+row.tmdb_id),row.completed?3:2);
+  for(const row of state.progress)add(byKey.get(row.type+":"+row.tmdb_id),3);
+  for(const [title,stars] of Object.entries(state.extras.ratings||{}))
+    add(items.find(x=>x.title===title),Number(stars)||0);
+  const hasTaste=Object.keys(genreScore).length||Object.keys(typeScore).length;
+  return kidsFilter(items).filter(x=>!seen.has(x.type+":"+x.id))
+    .map(x=>({x,score:(hasTaste?((x.genres||[]).reduce((a,g)=>a+(genreScore[g]||0),0)+(typeScore[x.type]||0)*1.5):0)+(x.rating||0)}))
+    .sort((a,b)=>b.score-a.score).map(o=>o.x);
+}
+async function loadMoreCatalog(){
+  if(appState.loadingMore||appState.noMore||!appState.catalog)return;
+  appState.loadingMore=true;
+  const el=document.querySelector("#infinite-sentinel span");if(el)el.textContent="Cargando más…";
+  try{
+    const next=appState.page+1;
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home",page:next}});
+    if(error||!data?.items?.length){appState.noMore=true;return;}
+    const have=new Set(appState.catalog.items.map(x=>x.type+":"+x.id));
+    const fresh=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&x.poster&&!have.has(x.type+":"+x.id));
+    if(!fresh.length){appState.noMore=true;return;}
+    appState.page=next;
+    appState.catalog.items.push(...fresh);
+    appState.gridLimit+=36;appState.catLimit+=36;
+    const y=window.scrollY;
+    await renderApp();
+    window.scrollTo({top:y});
+  }catch{appState.noMore=true;}
+  finally{appState.loadingMore=false;}
+}
+function infiniteSentinel(){
+  return appState.noMore?"":`<div id="infinite-sentinel" style="padding:34px 0 10px;text-align:center;color:#a8a8a2;font-size:14px"><span></span></div>`;
+}
 async function loadDetail(base){
   try{
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}});
@@ -1960,6 +2006,11 @@ async function loadCalendar(){
   }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
 }
 function bindAppForms(){
+  const sentinel=$("#infinite-sentinel");
+  if(sentinel&&"IntersectionObserver" in window){
+    const io2=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io2.disconnect();loadMoreCatalog();}},{rootMargin:"900px"});
+    io2.observe(sentinel);
+  }
   $("#config-search")?.addEventListener("input",e=>{
     const q=e.target.value.trim().toLowerCase();let visible=0;
     document.querySelectorAll("#config-list .config-row").forEach(r=>{const show=!q||r.dataset.search.includes(q);r.style.display=show?"":"none";if(show)visible++;});
