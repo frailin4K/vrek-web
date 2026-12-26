@@ -1220,6 +1220,28 @@ img{background:rgba(255,255,255,.04)}
   .app-card h3{font-size:13.5px}
 }
 </style>
+
+<style>
+/* Bienvenida móvil pública exclusiva */
+.welcome-mobile{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  body[data-view="home"] header{display:none}
+  .welcome-mobile{display:block;position:relative;margin:0 -20px;height:100dvh;min-height:640px;overflow:hidden;background:#050505}
+  .wm-art{position:absolute;inset:0}
+  .wm-art img{position:absolute;object-fit:cover;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+  .wm-a{width:62%;height:58%;left:-12%;top:-4%;transform:rotate(-7deg);opacity:.92}
+  .wm-b{width:58%;height:54%;right:-14%;top:6%;transform:rotate(7deg);opacity:.88}
+  .wm-c{width:52%;height:46%;left:24%;top:26%;transform:rotate(-2deg);opacity:.96}
+  .welcome-mobile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.18) 0%,rgba(5,5,5,.05) 34%,rgba(5,5,5,.72) 62%,#050505 88%),radial-gradient(90% 55% at 50% 30%,transparent,rgba(5,5,5,.55))}
+  .wm-copy{position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:center;padding:24px 24px 22px}
+  .wm-logo{height:30px;align-self:center;margin-bottom:auto;filter:drop-shadow(0 6px 24px rgba(0,0,0,.8))}
+  .wm-copy h1{font-family:Sora,Manrope,system-ui,sans-serif;font-size:clamp(42px,12.5vw,56px);line-height:1.04;letter-spacing:-.03em;font-weight:800}
+  .wm-copy p{color:rgba(255,255,255,.68);font-size:15.5px;line-height:1.5;margin:14px auto 24px;max-width:340px}
+  .wm-main,.wm-second{justify-content:center;padding:15px 20px;font-size:16px;border-radius:999px}
+  .wm-second{margin-top:12px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;backdrop-filter:blur(10px)}
+  .wm-guest{margin-top:14px;background:none;border:0;color:rgba(255,255,255,.62);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;padding:8px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1238,6 +1260,17 @@ img{background:rgba(255,255,255,.04)}
 
 
 <main class="wrap home-only">
+  <section class="welcome-mobile" aria-label="Bienvenida">
+    <div class="wm-art"><img class="wm-a" src="assets/inicio.jpg" alt=""><img class="wm-b" src="assets/categoria.jpg" alt=""><img class="wm-c" src="assets/app-android.jpg" alt=""></div>
+    <div class="wm-copy">
+      <img class="wm-logo" src="assets/logo.png" alt="VREK">
+      <h1>Todo lo que<br>quieres ver.</h1>
+      <p>Películas, series, anime, novelas y WWE, en tu celular y tu PC.</p>
+      <a class="btn red wm-main" href="#cuenta/registro">Comenzar</a>
+      <a class="btn wm-second" href="#cuenta">Ya tengo cuenta</a>
+      <button class="wm-guest" data-action="guest-enter">Entrar como invitado</button>
+    </div>
+  </section>
   <div class="hero">
     <div>
       <span class="eyebrow"><span class="dot"></span> Versiones en vivo · Estable y beta</span>
