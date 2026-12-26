@@ -1887,15 +1887,6 @@ const SETTING_GROUPS=[
   ["ui_scale","Tamaño de interfaz","select",[["sm","Pequeño"],["md","Normal"],["lg","Grande"]]],
   ["image_quality","Calidad de imágenes","select",[["sd","SD"],["hd","HD"],["fhd","Full HD"]]],
   ["reduce_motion","Reducir movimiento","bool"],["reduce_transparency","Reducir transparencias","bool"]]],
- ["Inicio",[
-  ["home_hero","Mostrar héroe","bool"],["hero_autoplay","Héroe automático","bool"],["hero_interval_secs","Segundos del héroe","number"],
-  ["home_recommendations","Recomendados","bool"]]],
- ["Búsqueda e historial",[
-  ["search_history_enabled","Guardar búsquedas","bool"],["continue_watching_limit","Límite Continuar viendo","number"]]],
- ["Notificaciones y atajos",[
-  ["ask_profile_on_start","Preguntar perfil al abrir","bool"],["shortcuts_enabled","Atajos de teclado","bool"],["show_toasts","Avisos en pantalla","bool"],["toast_duration_secs","Duración de avisos (seg)","number"]]],
- ["Biblioteca y datos",[
-  ["sync_enabled","Sincronización","bool"],["sync_depth","Profundidad de sincronización","number"],["sync_interval_days","Intervalo de sincronización (días)","number"]]]
 ];
 function settingsHTML(onlyGroup=""){
   const cur={...DEFAULT_SETTINGS,...state.settings};
@@ -2398,10 +2389,6 @@ function findItem(type,id){
 
 const CONFIG_CATS=[
  ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
- ["inicio","Inicio","Hero, recomendaciones y carrusel","home"],
- ["busqueda","Búsqueda e historial","Historial de búsquedas y Continuar viendo","search"],
- ["notificaciones","Notificaciones y atajos","Avisos emergentes y teclado","bell"],
- ["biblioteca","Biblioteca y datos","Caché, sincronización y borrado","database"],
  ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
