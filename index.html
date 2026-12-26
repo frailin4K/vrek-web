@@ -563,6 +563,76 @@ body[data-view="app"] #view-app{display:block}
 @media(max-width:1100px){.app-nav a{padding:8px 10px}.app-nav a span{display:none}.app-nav a.on span{display:inline}}
 @media(max-width:700px){.app-main{padding:0 18px 100px}.app-hero,.detail-hero{margin:0 -18px}.app-hero-copy{padding:110px 18px 70px}.app-nav{display:none}.app-rail{grid-auto-columns:250px}.app-grid{grid-template-columns:1fr 1fr}.app-top{padding:10px 16px}}
 </style>
+<style>
+/* App web = versión celular exacta: vertical móvil, horizontal tableta */
+#view-app{--pad:20px}
+.app-top{height:60px;padding:10px var(--pad);background:linear-gradient(180deg,rgba(8,8,8,.72),transparent)}
+.app-top .brand img{height:22px}
+.app-nav{display:none!important}
+.app-right{background:none;border:0;padding:0;backdrop-filter:none}
+.app-right .app-icon-btn{display:none}
+.app-user .name{display:none}
+.app-user .avatar{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.app-main{max-width:1240px;margin:0 auto;padding:0 var(--pad) 104px}
+.app-hero,.detail-hero{margin:0 calc(-1*var(--pad));min-height:76svh;align-items:flex-end}
+.app-hero::after,.detail-hero::after{background:linear-gradient(0deg,#080808 3%,rgba(8,8,8,.55) 42%,transparent 72%)}
+.app-hero-copy{width:100%;max-width:640px;margin:0 auto;padding:110px var(--pad) 34px;text-align:center}
+.app-hero-copy .cat{display:none}
+.app-hero-copy h1{font-size:clamp(34px,8.5vw,46px);font-weight:800;letter-spacing:-.03em;margin:0 0 10px}
+.app-meta{justify-content:center;font-size:13.5px;gap:8px}
+.app-hero-copy p{font-size:14.5px;line-height:1.55;margin:12px auto 20px;max-width:520px}
+.app-actions{justify-content:center;align-items:center;flex-wrap:nowrap;gap:14px}
+.app-btn{padding:13px 30px;font-size:15px}
+.app-btn.circle{width:48px;height:48px;flex:0 0 48px;background:rgba(20,20,22,.55);border-color:rgba(255,255,255,.28)}
+.hero-dots{right:50%;transform:translateX(50%);bottom:12px}
+.app-row{margin-top:30px}
+.app-row-head{margin-bottom:12px}
+.app-row-head h2{font-size:19px;font-weight:800}
+.app-rail{grid-auto-columns:132px;gap:12px;padding-bottom:6px;scrollbar-width:none}
+.app-rail::-webkit-scrollbar{display:none}
+.app-card .poster{aspect-ratio:2/3;border-radius:14px}
+.app-card h3{font-size:13.5px}
+.app-card p{font-size:11.5px}
+.app-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:20px 12px}
+.app-page{padding-top:84px}
+.app-page h1{font-size:30px;font-weight:800}
+.app-page .lead{font-size:14.5px;margin:8px 0 24px}
+.cat-grid{grid-template-columns:1fr 1fr;gap:12px}
+.cat-card{min-height:122px;padding:20px;border-radius:18px}
+.cat-card.wide{grid-column:span 2;min-height:108px}
+.cat-card h3{font-size:21px}
+.cat-card p{font-size:13px}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip-btn{white-space:nowrap;padding:8px 15px;font-size:13px}
+.search-box{max-width:none}
+.search-box input{padding:14px 20px}
+.detail-grid{grid-template-columns:1fr;gap:34px;margin-top:34px}
+.profile-grid{grid-template-columns:1fr 1fr;gap:12px}
+.profile-big{padding:22px 14px;border-radius:18px}
+.app-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,12,.94);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.09);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.app-bottom a{flex:1;text-align:center;color:#a9a9a3;text-decoration:none;font-size:11px;font-weight:700;padding:5px 0 3px;position:relative}
+.app-bottom a svg{display:block;margin:0 auto 3px;width:23px;height:23px}
+.app-bottom a.on{color:#ff2635}
+.app-bottom a.on::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#ff2635}
+/* Horizontal = tableta */
+@media (orientation:landscape) and (min-width:700px){
+ #view-app{--pad:34px}
+ .app-main{padding-bottom:118px}
+ .app-hero,.detail-hero{min-height:82svh}
+ .app-hero-copy{max-width:720px;padding-bottom:44px}
+ .app-hero-copy h1{font-size:clamp(40px,5vw,56px)}
+ .app-rail{grid-auto-columns:168px;gap:16px}
+ .app-grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:24px 16px}
+ .cat-card{min-height:150px;padding:26px}
+ .cat-card h3{font-size:25px}
+ .profile-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+ .detail-grid{grid-template-columns:minmax(0,1fr) 300px}
+ .app-bottom{left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:min(580px,92vw);border:1px solid rgba(255,255,255,.13);border-radius:28px;padding:9px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+ .app-bottom a{font-size:11.5px}
+}
+@media (min-width:1100px){#view-app{--pad:40px}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -1398,7 +1468,7 @@ function heroHTML(x){
    <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
    <div class="app-meta">${x.rating?`<span class="star">★ ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
-   <div class="app-actions"><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <div class="app-actions"><a class="app-btn circle" href="#app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">ⓘ</a><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
    <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${inLibrary("list",x)?"✓":"+"}</button></div>
    </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
 }
@@ -1451,7 +1521,7 @@ async function renderApp(){
   }
   else if(page==="explorar"){
     active="Explorar";
-    body=`<div class="app-page"><h1>Explorar</h1><p class="lead">Cinco apartados, cada uno con su identidad.</p>
+    body=`<div class="app-page">
     <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><h3>${name}</h3><p>${desc}</p><span class="arrow">→</span></a>`).join("")}</div>
     ${appRow("Tendencias",kidsFilter(items).slice(0,18))}
     ${appRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,18))}
@@ -1459,7 +1529,7 @@ async function renderApp(){
     </div>`;
   }
   else if(page==="categoria"){
-    const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active=cat[1];
+    const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active="Explorar";
     let list=byType(items,cat[3]);
     const genres=[...new Set(list.flatMap(x=>x.genres||[]))].slice(0,14);
     if(appState.genre)list=list.filter(x=>(x.genres||[]).includes(appState.genre));
