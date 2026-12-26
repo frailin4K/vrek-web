@@ -1315,6 +1315,27 @@ img{background:rgba(255,255,255,.04)}
 <style>
 .brand img,.wm-logo,.pick-logo,.detail-logo{background:transparent!important}
 </style>
+
+<style>
+/* Elegir perfil como captura */
+.pick-wrap{justify-content:flex-start;padding-top:64px}
+.pick-logo{height:32px;margin-bottom:56px}
+.pick-wrap h1{font-size:clamp(30px,7vw,42px);margin-bottom:44px}
+.pick-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;max-width:640px}
+.pick-card{width:104px;padding:0;background:none!important;border:0!important}
+.pick-card:hover,.pick-card:focus-visible{transform:none;background:none!important}
+.pick-card .avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;font-size:34px;border:2px solid transparent}
+.pick-card:hover .avatar,.pick-card:focus-visible .avatar{border-color:#ff2e3a}
+.pick-card b{font-size:15.5px}
+.pick-plus{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:rgba(255,255,255,.07);border:1.5px dashed rgba(255,255,255,.28);color:rgba(255,255,255,.8)}
+.pick-manage{margin-top:56px;background:none;border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:999px;padding:12px 28px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.pick-manage:hover{border-color:#ff2e3a}
+@media(max-width:700px){
+  .pick-grid{display:flex;max-width:340px;gap:24px 18px}
+  .pick-card{width:96px}
+  .pick-card .avatar,.pick-plus{width:88px;height:88px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -2147,6 +2168,7 @@ document.addEventListener("click",async e=>{
     else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else location.hash="#cuenta";}
     else if(a==="guest-enter"){sessionStorage.setItem("vrek-guest","1");location.hash="#app";if(document.body.dataset.view==="app")renderApp();}
     else if(a==="profile-select"){await selectProfile(el.dataset.id);}
+    else if(a==="profile-manage"||a==="profile-add"){sessionStorage.removeItem("vrek-pick-profile");location.hash="#app/config/perfiles";renderApp();}
     else if(a==="profile-pick"){const ok=await selectProfile(el.dataset.id,true);if(ok){sessionStorage.removeItem("vrek-pick-profile");location.hash="#app";renderApp();window.scrollTo({top:0});}}
     else if(a==="profile-new")profileEditor(null);
     else if(a==="profile-edit")profileEditor(state.profiles.find(p=>p.id===el.dataset.id));
@@ -2433,8 +2455,10 @@ async function renderApp(){
   if(state.user&&sessionStorage.getItem("vrek-pick-profile")){
     if(!state.profiles.length)await loadAccount(false);
     root.innerHTML=`<div class="pick-wrap"><img class="pick-logo" src="assets/logo.png" alt="VREK">
-      <h1>¿Quién está viendo?</h1><p>Elige tu perfil para entrar a VREK.</p>
-      <div class="pick-grid">${state.profiles.map(x=>`<button class="pick-card" data-action="profile-pick" data-id="${x.id}">${avatarHTML(x)}<b>${esc(x.name)}</b><span>${x.is_main?"Principal":x.is_kids?"Niños":"Perfil"}${x.has_pin?" · PIN":""}</span></button>`).join("")}</div></div>`;
+      <h1>Elige tu perfil</h1>
+      <div class="pick-grid">${state.profiles.map(x=>`<button class="pick-card" data-action="profile-pick" data-id="${x.id}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.has_pin?`<span>PIN</span>`:""}</button>`).join("")}
+      ${state.profiles.length<5?`<button class="pick-card pick-add" data-action="profile-add"><span class="pick-plus">${lic("plus",34)}</span><b>Añadir</b></button>`:""}</div>
+      <button class="pick-manage" data-action="profile-manage">Administrar perfiles</button></div>`;
     return;
   }
   const parts=location.hash.replace(/^#app\/?/,"").split("/").filter(Boolean);
