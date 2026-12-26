@@ -644,6 +644,43 @@ body[data-view="app"] #view-app{display:block}
  .app-bottom a svg{width:27px;height:27px}
 }
 </style>
+<style>
+/* Corrección Frailin: sin franja negra arriba; horizontal = escritorio, vertical = móvil */
+#view-app{padding:0!important}
+.app-top{top:0;background:linear-gradient(180deg,rgba(8,8,8,.55),transparent)}
+.app-page{padding-top:76px}
+@media (orientation:landscape){
+ .app-bottom{display:none!important}
+ .app-main{padding-bottom:52px}
+ .app-nav{display:flex!important;position:absolute;left:50%;transform:translateX(-50%);gap:2px;background:rgba(18,18,20,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px;backdrop-filter:blur(18px)}
+ .app-nav a{white-space:nowrap;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:#e8e8e2;text-decoration:none}
+ .app-nav a svg{width:16px;height:16px}
+ .app-nav a.on{background:rgba(255,255,255,.14);color:#fff}
+ .app-nav a.on svg{color:var(--red2)}
+ .app-right{display:flex;align-items:center;gap:4px;background:rgba(18,18,20,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 14px 5px 8px;backdrop-filter:blur(18px)}
+ .app-right .app-icon-btn{display:grid}
+ .app-user .name{display:inline}
+ .app-hero::after,.detail-hero::after{background:linear-gradient(90deg,rgba(8,8,8,.92) 0%,rgba(8,8,8,.55) 45%,transparent 75%),linear-gradient(0deg,#080808 2%,transparent 45%)}
+ .app-hero-copy{margin:0;text-align:left;max-width:680px;padding:120px var(--pad) 64px}
+ .app-meta,.app-actions{justify-content:flex-start}
+ .app-hero-copy p{margin-left:0;margin-right:0}
+ .hero-dots{right:var(--pad);transform:none;bottom:28px}
+}
+@media (orientation:landscape) and (max-width:1080px){
+ .app-nav a{padding:8px 10px}.app-nav a span{display:none}.app-nav a.on span{display:inline}
+ .app-user .name{display:none}
+}
+@media (orientation:portrait){
+ .app-nav{display:none!important}
+ .app-bottom{display:flex!important}
+ .app-hero,.detail-hero{min-height:68svh}
+}
+@media (orientation:landscape){
+ .app-hero,.detail-hero{min-height:78svh}
+ .app-hero-copy{padding-top:0;padding-bottom:56px}
+ .app-hero-copy h1{font-size:clamp(44px,4.6vw,68px)}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
