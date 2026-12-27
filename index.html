@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VREK — Descarga oficial</title>
+<title>VREK</title>
+<script>
+window.vrekRoute=()=>location.pathname.replace(/^\//,"").replace(/\/$/,"");
+window.vrekGo=r=>{const p="/"+String(r||"").replace(/^#?\/?/,"");if(location.pathname!==p)history.pushState(null,"",p);window.dispatchEvent(new PopStateEvent("popstate"));};
+(()=>{try{const red=sessionStorage.getItem("vrek-redirect");if(red){sessionStorage.removeItem("vrek-redirect");history.replaceState(null,"",red);}}catch(e){}
+const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descargas|proyecto|faq|portada)(\/|$)/.test(h))history.replaceState(null,"","/"+h);
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
+</script>
 <meta name="description" content="Descarga VREK para Android y PC. Versiones estable y beta siempre al día, directo desde los manifiestos oficiales.">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -261,7 +268,7 @@ dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}.dialog-bo
 .dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status-pill{display:inline-flex;padding:5px 11px;border-radius:999px;background:rgba(255,193,7,.14);color:var(--amber);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}.status-pill.ok{background:rgba(61,220,132,.14);color:var(--ok)}.status-pill.bad{background:rgba(229,9,20,.15);color:#ff8b93}
 .tool-row{display:flex;justify-content:space-between;gap:16px;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:12px}
 @media(max-width:980px){.portal-hero,.auth-wrap,.dev-grid{grid-template-columns:1fr}.auth-art{min-height:330px}.account-layout{grid-template-columns:1fr}.side{position:static}.side nav{display:flex;overflow-x:auto;padding-bottom:4px}.side nav button{width:auto;white-space:nowrap;gap:8px}.grid3{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.nav{gap:14px}.nav nav{gap:13px}.nav nav a[href="#proyecto"],.nav nav a[href="#faq"]{display:none!important}.nav .pill{display:none}.portal-shell{padding-top:34px}.grid2,.grid3,.settings-grid{grid-template-columns:1fr}.panel{padding:21px}.account-head{display:block}.account-head .btn{margin-top:16px}.auth-art{min-height:280px}.auth-art .copy{left:22px;right:22px;bottom:22px}.setting{align-items:flex-start}.setting .input{width:128px}}
+@media(max-width:640px){.nav{gap:14px}.nav nav{gap:13px}.nav nav a[href="/proyecto"],.nav nav a[href="/faq"]{display:none!important}.nav .pill{display:none}.portal-shell{padding-top:34px}.grid2,.grid3,.settings-grid{grid-template-columns:1fr}.panel{padding:21px}.account-head{display:block}.account-head .btn{margin-top:16px}.auth-art{min-height:280px}.auth-art .copy{left:22px;right:22px;bottom:22px}.setting{align-items:flex-start}.setting .input{width:128px}}
 </style>
 <style>
 /* Dirección sobria: producto real, una familia tipográfica, rojo solo como señal */
@@ -1072,7 +1079,7 @@ dialog{border-radius:22px;border:1px solid rgba(255,255,255,.12);background:#101
   .nav{gap:12px;height:62px}
   .nav .brand img{height:24px}
   .nav nav{gap:10px;margin-left:auto}
-  .nav nav a[href="#descargas"],.nav nav a[href="#proyecto"],.nav nav a[href="#faq"],.nav nav a[href="#desarrolladores"]{display:none!important}
+  .nav nav a[href="/descargas"],.nav nav a[href="/proyecto"],.nav nav a[href="/faq"],.nav nav a[href="/desarrolladores"]{display:none!important}
   .nav .account-link{display:inline-flex!important;padding:8px 15px;font-size:13.5px;white-space:nowrap}
   .nav .pill{display:inline-flex!important;padding:9px 16px;font-size:13.5px;white-space:nowrap}
   .home-only .hero{padding:40px 0 8px;gap:34px}
@@ -1456,12 +1463,12 @@ img{background:rgba(255,255,255,.04)}
 <header><div class="wrap nav">
   <a class="brand" href="#"><img src="assets/logo.png" alt="VREK"></a>
   <nav>
-    <a href="#descargas">Descargas</a>
-    <a href="#proyecto">El proyecto</a>
-    <a href="#faq">Preguntas</a>
-    <a href="#desarrolladores">Desarrolladores</a>
-    <a class="account-link" id="nav-account" href="#cuenta"><span>Iniciar sesión</span></a>
-    <a class="pill" href="#descargas">Descargar</a>
+    <a href="/descargas">Descargas</a>
+    <a href="/proyecto">El proyecto</a>
+    <a href="/faq">Preguntas</a>
+    <a href="/desarrolladores">Desarrolladores</a>
+    <a class="account-link" id="nav-account" href="/cuenta"><span>Iniciar sesión</span></a>
+    <a class="pill" href="/descargas">Descargar</a>
   </nav>
 </div></header>
 
@@ -1473,8 +1480,8 @@ img{background:rgba(255,255,255,.04)}
       <img class="wm-logo" src="assets/logo.png" alt="VREK">
       <h1>Todo lo que<br>quieres ver.</h1>
       <p>Películas, series, anime, novelas y WWE, en tu celular y tu PC.</p>
-      <a class="btn red wm-main" href="#cuenta/registro">Comenzar</a>
-      <a class="btn wm-second" href="#cuenta">Ya tengo cuenta</a>
+      <a class="btn red wm-main" href="/cuenta/registro">Comenzar</a>
+      <a class="btn wm-second" href="/cuenta">Ya tengo cuenta</a>
       <button class="wm-guest" data-action="guest-enter">Entrar como invitado</button>
     </div>
   </section>
@@ -1484,11 +1491,11 @@ img{background:rgba(255,255,255,.04)}
       <h1>Tu cine,<br><span class="grad">en tu bolsillo</span><br>y en tu PC.</h1>
       <p class="lead">VREK es una plataforma de streaming con perfiles para toda la familia, catálogo vivo, calendario de estrenos y sincronización entre tus dispositivos.</p>
       <div class="cta">
-        <a class="btn red" id="cta-android" href="#descargas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg> Android <span class="v" id="v-android">…</span></a>
-        <a class="btn" id="cta-pc" href="#descargas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg> PC · Windows <span class="v" id="v-pc">…</span></a>
+        <a class="btn red" id="cta-android" href="/descargas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg> Android <span class="v" id="v-android">…</span></a>
+        <a class="btn" id="cta-pc" href="/descargas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg> PC · Windows <span class="v" id="v-pc">…</span></a>
       </div>
       <p class="live" id="live">Consultando los manifiestos oficiales…</p>
-      <div class="hero-auth"><a class="btn red" href="#cuenta">Iniciar sesión</a><a class="btn" href="#cuenta/registro">Crear cuenta</a><button class="btn guest-btn" data-action="guest-enter">Entrar como invitado</button></div>
+      <div class="hero-auth"><a class="btn red" href="/cuenta">Iniciar sesión</a><a class="btn" href="/cuenta/registro">Crear cuenta</a><button class="btn guest-btn" data-action="guest-enter">Entrar como invitado</button></div>
       <div class="stats">
         <div><b>5</b><span>Perfiles</span></div>
         <div><b>5</b><span>Categorías</span></div>
@@ -1562,7 +1569,7 @@ img{background:rgba(255,255,255,.04)}
         <p class="kicker">Mi cuenta en la web</p>
         <h2>Tu cuenta, también desde el navegador.</h2>
         <p>Entra con el mismo correo de la app y maneja perfiles, Mi lista, favoritos, historial, progreso, búsquedas y ajustes. Todo se guarda en la misma cuenta.</p>
-        <div class="cta"><a class="btn red" href="#cuenta">Abrir Mi cuenta</a><a class="btn" href="#desarrolladores">Portal de desarrolladores</a></div>
+        <div class="cta"><a class="btn red" href="/cuenta">Abrir Mi cuenta</a><a class="btn" href="/desarrolladores">Portal de desarrolladores</a></div>
       </div>
       <div class="sync-list">
         <div><b>Perfiles</b><span>Crear, editar y PIN</span></div>
@@ -1589,7 +1596,7 @@ img{background:rgba(255,255,255,.04)}
   <div class="wrap">
     <img src="assets/logo.png" alt="VREK">
     <p>VREK — hecho en República Dominicana. Versiones servidas en vivo desde los manifiestos oficiales; esta página nunca se queda vieja.</p>
-    <div class="foot-links"><a href="#descargas">Descargas</a><a href="#proyecto">El proyecto</a><a href="#cuenta">Mi cuenta</a><a href="#desarrolladores">Desarrolladores</a><a href="#faq">Preguntas</a></div>
+    <div class="foot-links"><a href="/descargas">Descargas</a><a href="/proyecto">El proyecto</a><a href="/cuenta">Mi cuenta</a><a href="/desarrolladores">Desarrolladores</a><a href="/faq">Preguntas</a></div>
     <div class="giant" aria-hidden="true">VREK</div>
   </div>
 </footer>
@@ -1782,24 +1789,25 @@ const state={
 };
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
 function setView(){
-  const h=location.hash.replace("#","");
+  const h=vrekRoute();
   if(h.startsWith("app")){
-    if(!state.user&&!sessionStorage.getItem("vrek-guest")){if(state.authChecked)location.hash="#cuenta";document.body.dataset.view="home";return;}
+    if(!state.user&&!sessionStorage.getItem("vrek-guest")){if(state.authChecked)vrekGo("cuenta");document.body.dataset.view="home";return;}
     document.body.dataset.view="app";window.scrollTo({top:0});renderApp();return;
   }
-  if(!h&&state.user){location.hash="#app";return;}
+  if(!h&&state.user){vrekGo("app");return;}
   const view=(h==="cuenta"||h==="cuenta/registro")?"account":h==="desarrolladores"?"dev":"home";
   if(h==="cuenta/registro"&&!state.user){state.authMode="signup";state.authStep="main";}
   document.body.dataset.view=view;
   if(view!=="home")window.scrollTo({top:0});
+  else if(["descargas","proyecto","faq"].includes(h))document.getElementById(h)?.scrollIntoView();
   if(view==="account")renderAccount();
   if(view==="dev")renderDev();
 }
-window.addEventListener("hashchange",setView);
+window.addEventListener("popstate",setView);
 function updateNav(){
   const a=$("#nav-account");if(!a)return;
-  if(state.user){const p=profile();a.href="#app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;}
-  else{a.href="#cuenta";a.innerHTML='<span>Iniciar sesión</span>';}
+  if(state.user){const p=profile();a.href="/app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;}
+  else{a.href="/cuenta";a.innerHTML='<span>Iniciar sesión</span>';}
 }
 async function callAuthCode(body){
   const {data,error}=await sb.functions.invoke("auth-code",{body});
@@ -2023,7 +2031,7 @@ function renderAccount(){
     <nav>${SECTIONS.map(([id,label])=>`<button class="${state.section===id?"on":""}" data-action="section" data-section="${id}"><span>${label}</span>${countFor(id)!==""?`<em>${countFor(id)}</em>`:""}</button>`).join("")}
     <button data-action="signout"><span>Cerrar sesión</span></button></nav></aside>
     <div class="account-main"><div class="account-head"><div><p class="kicker">Mi cuenta</p><h1>${esc(SECTIONS.find(x=>x[0]===state.section)?.[1]||"Resumen")}</h1><p>Todo se guarda en la misma cuenta de la app.</p></div>
-    <a class="btn ghost" href="#descargas">Descargar VREK</a></div>
+    <a class="btn ghost" href="/descargas">Descargar VREK</a></div>
     <div class="profile-strip">${state.profiles.map(x=>`<button class="profile-chip ${x.id===p.id?"on":""}" data-action="profile-select" data-id="${x.id}">${avatarHTML(x)}<span><b>${esc(x.name)}</b><span>${x.is_main?"Principal":x.is_kids?"Niños":"Perfil"}${x.has_pin?" · PIN":""}</span></span></button>`).join("")}</div>
     ${accountSection()}</div></div>`;
   bindAccountForms();
@@ -2053,7 +2061,7 @@ async function renderDev(){
   const d=state.dev;
   let body="";
   if(!state.user){
-    body=`<div class="panel"><h2>Entra con tu cuenta VREK</h2><p class="muted" style="margin:10px 0 20px">La postulación y las herramientas usan la misma cuenta de la app.</p><a class="btn red" href="#cuenta">Iniciar sesión</a></div>`;
+    body=`<div class="panel"><h2>Entra con tu cuenta VREK</h2><p class="muted" style="margin:10px 0 20px">La postulación y las herramientas usan la misma cuenta de la app.</p><a class="btn red" href="/cuenta">Iniciar sesión</a></div>`;
   }else if(!d.isDev&&!d.isAdmin){
     const a=d.application;
     body=`<div class="dev-grid"><div class="panel"><div class="section-head"><div><h3>Postúlate como desarrollador</h3><p>Cuéntanos de ti. El Admin revisa cada postulación.</p></div>${a?`<span class="status-pill ${a.status==="aceptada"||a.status==="aprobada"?"ok":a.status==="rechazada"?"bad":""}">${esc(a.status||"pendiente")}</span>`:""}</div>
@@ -2120,7 +2128,7 @@ async function saveSettingsObject(next){
 }
 async function saveExtras(mutator){
   const extras=JSON.parse(JSON.stringify(state.extras));mutator(extras);extras.updated_at=Date.now();
-  await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");if(location.hash.startsWith("#app"))renderApp();else renderAccount();
+  await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");if(vrekRoute().startsWith("app"))renderApp();else renderAccount();
 }
 function bindAccountForms(){
   $("#settings-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
@@ -2134,7 +2142,7 @@ function bindAccountForms(){
       if(f.has("extras_theme"))extras.theme=String(f.get("extras_theme"));
       if(e.target.querySelector('[name="extras_marathon"]'))extras.marathon=!!f.get("extras_marathon");
       await saveSettingsObject({...next,extras});toast("Ajustes guardados y sincronizados");
-      if(location.hash.startsWith("#app"))renderApp();else renderAccount();
+      if(vrekRoute().startsWith("app"))renderApp();else renderAccount();
     }catch(err){fail(err);}finally{busy(btn,false);}});
   $("#password-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     try{const {error:verify}=await sb.auth.signInWithPassword({email:state.user.email,password:String(f.get("current"))});
@@ -2251,7 +2259,7 @@ async function selectProfile(id,forcePin=false){
   toast("Perfil: "+p.name);
   return true;
 }
-function goPickProfile(){sessionStorage.removeItem("vrek-guest");sessionStorage.setItem("vrek-pick-profile","1");location.hash="#app";if(document.body.dataset.view==="app")renderApp();}
+function goPickProfile(){sessionStorage.removeItem("vrek-guest");sessionStorage.setItem("vrek-pick-profile","1");vrekGo("app");if(document.body.dataset.view==="app")renderApp();}
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-action]");if(!el)return;
   const a=el.dataset.action;
@@ -2264,11 +2272,11 @@ document.addEventListener("click",async e=>{
     else if(a==="section"){state.section=el.dataset.section;renderAccount();window.scrollTo({top:0,behavior:"smooth"});}
     else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
     else if(a==="signout"){await sb.auth.signOut();}
-    else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else location.hash="#cuenta";}
-    else if(a==="guest-enter"){sessionStorage.setItem("vrek-guest","1");location.hash="#app";if(document.body.dataset.view==="app")renderApp();}
+    else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else vrekGo("cuenta");}
+    else if(a==="guest-enter"){sessionStorage.setItem("vrek-guest","1");vrekGo("app");if(document.body.dataset.view==="app")renderApp();}
     else if(a==="profile-select"){await selectProfile(el.dataset.id);}
-    else if(a==="profile-manage"||a==="profile-add"){sessionStorage.removeItem("vrek-pick-profile");location.hash="#app/config/perfiles";renderApp();}
-    else if(a==="profile-pick"){const ok=await selectProfile(el.dataset.id,true);if(ok){sessionStorage.removeItem("vrek-pick-profile");location.hash="#app";renderApp();window.scrollTo({top:0});}}
+    else if(a==="profile-manage"||a==="profile-add"){sessionStorage.removeItem("vrek-pick-profile");vrekGo("app/config/perfiles");renderApp();}
+    else if(a==="profile-pick"){const ok=await selectProfile(el.dataset.id,true);if(ok){sessionStorage.removeItem("vrek-pick-profile");vrekGo("app");renderApp();window.scrollTo({top:0});}}
     else if(a==="profile-new")profileEditor(null);
     else if(a==="profile-edit")profileEditor(state.profiles.find(p=>p.id===el.dataset.id));
     else if(a==="profile-avatar"){editingAvatar=el.dataset.avatar;$$("[data-action='profile-avatar']").forEach(x=>x.classList.toggle("on",x===el));}
@@ -2417,17 +2425,17 @@ async function searchRemote(q){
   appState.remoteResults=found.map(x=>x.type+":"+x.id);
   if(appState.catalog)for(const it of found)
     if(!appState.catalog.items.some(y=>String(y.id)===String(it.id)&&y.type===it.type))appState.catalog.items.push(it);
-  if(appState.query===q&&location.hash.startsWith("#app/buscar"))renderApp();
+  if(appState.query===q&&vrekRoute().startsWith("app/buscar"))renderApp();
 }
 const kidsFilter=items=>profile()?.is_kids?items.filter(x=>!/(horror|thriller|crime|adult)/i.test((x.genres||[]).join(" "))):items;
 const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
 function appCard(x){
-  return `<a class="app-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+  return `<a class="app-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<picture>${x.backdrop?`<source media="(orientation:landscape)" srcset="${esc(x.backdrop)}">`:""}<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt=""></picture>`:esc(x.title)}</div>
     <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
 }
 function searchCard(x){
-  return `<a class="search-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+  return `<a class="search-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
     <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
 }
@@ -2443,27 +2451,27 @@ function heroHTML(x){
    <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
    <div class="app-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
-   <div class="app-actions"><a class="app-btn circle" href="#app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">${lic("info",22)}</a><a class="app-btn red" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <div class="app-actions"><a class="app-btn circle" href="/app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">${lic("info",22)}</a><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
    <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
 }
-const NAVI=[["#app","Inicio","home"],["#app/categoria/peliculas","Películas","clapper"],["#app/categoria/series","Series","tv"],["#app/categoria/anime","Anime","sparkles"],["#app/categoria/novelas","Novelas","book"],["#app/categoria/wwe","WWE","trophy"],["#app/mi-lista","Mi lista","bookmark"]];
+const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
   const p=profile();
   const ico=(n)=>lic(n,23);
-  return `<div class="app-top"><a class="brand" href="#app"><img src="assets/logo.png" alt="VREK"></a>
+  return `<div class="app-top"><a class="brand" href="/app"><img src="assets/logo.png" alt="VREK"></a>
    <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   <a class="download-app-btn" href="#descargas">Descargar app</a>
-   <a class="app-icon-btn" href="#app/buscar" aria-label="Buscar">${lic('search',21)}</a>
-   <a class="app-user" href="#app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
+   <a class="download-app-btn" href="/descargas">Descargar app</a>
+   <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
+   <a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
-   <a href="#app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
-   <a href="#app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
-   <a href="#app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
-   <a href="#app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
-   <a href="#app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>
+   <a href="/app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
+   <a href="/app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
+   <a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
+   <a href="/app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
+   <a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>
   </nav>`;
 }
 function findItem(type,id){
@@ -2482,7 +2490,7 @@ function configHomeHTML(){
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
-   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="#app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">${lic("chevR",20)}</span></a>`).join("")}
+   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="/app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">${lic("chevR",20)}</span></a>`).join("")}
    <div class="config-empty" id="config-empty">Ningún ajuste coincide.</div></div>
    <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
 }
@@ -2505,7 +2513,7 @@ function configPageHTML(slug){
   else if(slug==="biblioteca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>Datos de ${esc(profile().name)}</h3><p>Todo vive en tu cuenta y se sincroniza entre dispositivos.</p></div></div>
     <div class="list-rows">
-     <div class="list-row"><div class="grow"><b>Mi lista y favoritos</b><span>${state.library.length} título(s)</span></div><div class="row-actions"><a class="chip-btn" href="#app/mi-lista" style="text-decoration:none">Abrir</a></div></div>
+     <div class="list-row"><div class="grow"><b>Mi lista y favoritos</b><span>${state.library.length} título(s)</span></div><div class="row-actions"><a class="chip-btn" href="/app/mi-lista" style="text-decoration:none">Abrir</a></div></div>
      <div class="list-row"><div class="grow"><b>Historial</b><span>${state.history.length} título(s)</span></div>${state.history.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="watch_history">Borrar</button></div>':""}</div>
      <div class="list-row"><div class="grow"><b>Continuar viendo</b><span>${state.progress.length} título(s)</span></div>${state.progress.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="watch_progress">Borrar</button></div>':""}</div>
      <div class="list-row"><div class="grow"><b>Búsquedas</b><span>${state.searches.length} guardada(s)</span></div>${state.searches.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="search_history">Borrar</button></div>':""}</div>
@@ -2520,10 +2528,10 @@ function configPageHTML(slug){
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
     <div class="list-rows" id="config-versions"><div class="list-row"><div class="grow"><b>Versiones</b><span>Consultando…</span></div></div></div>
-    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="#portada" style="text-decoration:none">Descargar VREK</a><a class="chip-btn" href="#desarrolladores" style="text-decoration:none">Desarrolladores</a></div></div>`;
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="/portada" style="text-decoration:none">Descargar VREK</a><a class="chip-btn" href="/desarrolladores" style="text-decoration:none">Desarrolladores</a></div></div>`;
     setTimeout(loadConfigVersions,0);
   }
-  return `<div class="app-page config-page"><a class="config-back" href="#app/perfiles">${lic("chevL",18)} Configuración</a>
+  return `<div class="app-page config-page"><a class="config-back" href="/app/perfiles">${lic("chevL",18)} Configuración</a>
    <p class="config-kicker">PREFERENCIAS</p><h1>${cat[1]}</h1><p class="config-sub">${cat[2]} · ${esc(profile()?.name||"")}</p>${inner}</div>`;
 }
 async function loadConfigVersions(){
@@ -2537,7 +2545,7 @@ async function loadConfigVersions(){
 
 const CAT_ICONS={peliculas:"clapper",series:"tv",anime:"sparkles",novelas:"book",wwe:"trophy"};
 function exploreCard(x){
-  return `<a class="explore-card" href="#app/detalle/${esc(x.type)}/${esc(x.id)}">
+  return `<a class="explore-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
    <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
    <h3>${esc(x.title)}</h3><p>${esc((x.genres||[])[0]||typeName(x.type))}${x.rating?` · ${starIco()} ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
 }
@@ -2547,7 +2555,7 @@ function exploreRow(title,items){
 }
 async function renderApp(){
   const root=$("#app-root");if(!root)return;
-  if(!state.user&&!sessionStorage.getItem("vrek-guest")){location.hash="#cuenta";return;}
+  if(!state.user&&!sessionStorage.getItem("vrek-guest")){vrekGo("cuenta");return;}
   if(!state.user){state.profiles=[{id:"guest",name:"Invitado",avatar:"ember",color:"red",is_main:true,is_kids:false}];state.profileId="guest";state.library=[];state.history=[];state.progress=[];}
   if(state.user&&sessionStorage.getItem("vrek-pick-profile")){
     if(!state.profiles.length)await loadAccount(false);
@@ -2558,7 +2566,7 @@ async function renderApp(){
       <button class="pick-manage" data-action="profile-manage">Administrar perfiles</button></div>`;
     return;
   }
-  const parts=location.hash.replace(/^#app\/?/,"").split("/").filter(Boolean);
+  const parts=vrekRoute().replace(/^app\/?/,"").split("/").filter(Boolean);
   const page=parts[0]||"inicio";
   if(!appState.catalog){
     root.innerHTML=appShell("Inicio",`<div class="app-loading">Cargando VREK…</div>`);
@@ -2586,7 +2594,7 @@ async function renderApp(){
   else if(page==="explorar"){
     active="Explorar";
     body=`<div class="app-page explore-page">
-    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="#app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">${lic("chevR",16)}</span></a>`).join("")}</div>
+    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="/app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">${lic("chevR",16)}</span></a>`).join("")}</div>
     ${exploreRow("Tendencias",kidsFilter(items))}
     ${exploreRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
     ${exploreRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
@@ -2621,7 +2629,7 @@ async function renderApp(){
   }
   else if(page==="detalle"){
     const base=findItem(parts[1],parts[2]);
-    if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="#app">Volver a Inicio</a></div>`;}
+    if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;}
     else{
       const key=base.type+":"+base.id;
       if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;loadDetail(base);}
@@ -2663,7 +2671,7 @@ async function renderApp(){
       setTimeout(()=>loadEpisodes(x),0);
     }
   }
-  else if(page==="mi-lista"&&!state.user){active="Mi lista";body=`<div class="app-page"><div class="guest-card"><h1>Tu lista te espera</h1><p>Estás como invitado. Crea tu cuenta gratis para guardar Mi lista, favoritos y tu progreso en todos tus dispositivos.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="#cuenta/registro">Crear cuenta</a><a class="btn" href="#cuenta">Iniciar sesión</a></div></div></div>`;}
+  else if(page==="mi-lista"&&!state.user){active="Mi lista";body=`<div class="app-page"><div class="guest-card"><h1>Tu lista te espera</h1><p>Estás como invitado. Crea tu cuenta gratis para guardar Mi lista, favoritos y tu progreso en todos tus dispositivos.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta/registro">Crear cuenta</a><a class="btn" href="/cuenta">Iniciar sesión</a></div></div></div>`;}
   else if(page==="mi-lista"){
     active="Mi lista";
     const tab=appState.tab;
@@ -2680,7 +2688,7 @@ async function renderApp(){
     body=`<div class="app-page"><h1>Calendario</h1><p class="lead">Próximos estrenos y episodios.</p><div id="app-calendar"><div class="app-loading">Cargando estrenos…</div></div></div>`;
     setTimeout(loadCalendar,0);
   }
-  else if((page==="perfiles"||page==="ajustes")&&!state.user){active="Perfiles";body=`<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>Puedes explorar todo el catálogo sin cuenta. Inicia sesión para tus perfiles, Mi lista y sincronización con la app.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="#cuenta">Iniciar sesión</a><a class="btn" href="#cuenta/registro">Crear cuenta</a></div></div></div>`;}
+  else if((page==="perfiles"||page==="ajustes")&&!state.user){active="Perfiles";body=`<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>Puedes explorar todo el catálogo sin cuenta. Inicia sesión para tus perfiles, Mi lista y sincronización con la app.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta">Iniciar sesión</a><a class="btn" href="/cuenta/registro">Crear cuenta</a></div></div></div>`;}
   else if(page==="perfiles"||page==="ajustes"){
     active="Perfiles";body=configHomeHTML();
   }
@@ -2738,7 +2746,7 @@ async function loadDetail(base){
     if(error||!data?.item)return;
     if(appState.detailKey!==base.type+":"+base.id)return;
     appState.detail=normItem({...data.item,type:base.type},"tmdb");
-    if(location.hash.startsWith("#app/detalle"))renderApp();
+    if(vrekRoute().startsWith("app/detalle"))renderApp();
   }catch{}
 }
 async function loadEpisodes(x){
@@ -2841,7 +2849,7 @@ document.addEventListener("click",async e=>{
     else if(a==="play"){
       const type=el.dataset.type;const id=el.dataset.id;const x=findItem(type,id);
       if(!x){fail("No se encontró el título en el catálogo.");return;}
-      if(!state.user){location.hash="#cuenta";return;}
+      if(!state.user){vrekGo("cuenta");return;}
       const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
       const season=el.dataset.season||null;const episode=el.dataset.episode||null;
       window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
@@ -2851,7 +2859,7 @@ document.addEventListener("click",async e=>{
 
 async function initAuth(){
   const {data}=await sb.auth.getSession();state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
-  if(!location.hash&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches){if(!state.user)sessionStorage.setItem("vrek-guest","1");location.hash="#app";}
+  if(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches){if(!state.user)sessionStorage.setItem("vrek-guest","1");vrekGo("app");}
   updateNav();setView();
   if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();setView();}
   sb.auth.onAuthStateChange(async(_event,session)=>{
@@ -2922,7 +2930,7 @@ initAuth().catch(e=>{console.error(e);setView();});
   window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
     if(!modal||!frame||!titleEl)return;
     // Guardar hash actual antes de abrir el player, para poder restaurarlo al cerrar
-    playerOpenFromHash=location.hash||"#app";
+    playerOpenFromHash=vrekRoute()||"app";
     const kind=type||"movie";
     const isSeries=(kind==="tv"||kind==="anime"||kind==="novel");
     let label=TYPE_LABEL[kind]||"Reproduciendo";
@@ -2964,7 +2972,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(!modal)return;
     // Al cerrar, restaurar el hash guardado para volver a donde se estaba antes
     if(playerOpenFromHash){
-      location.hash=playerOpenFromHash;
+      vrekGo(playerOpenFromHash);
       playerOpenFromHash="";
     }
     if(document.fullscreenElement){
