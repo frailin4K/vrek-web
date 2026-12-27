@@ -1620,6 +1620,94 @@ body:has(.wa-chat) .toast{z-index:400}
 .wa-send svg{margin-left:3px}
 @media(max-width:640px){.wa-bubble{max-width:86%;font-size:15px}.wa-head .wa-secure span{display:none}#support-chat{padding-left:14px;padding-right:14px}.wa-chips{padding-left:14px;padding-right:14px}.wa-foot{padding-left:8px;padding-right:8px}.wa-down{bottom:92px;right:14px}}
 @media(prefers-reduced-motion:reduce){.wa-chat,.wa-row,.wa-day,.wa-note,.wa-chips{animation:none}.wa-typing i{animation:none;opacity:.8}.wa-caret{animation:none}#support-chat{scroll-behavior:auto}}
+
+<style>
+/* Notificaciones: campana + panel. Nada de toasts emergentes. */
+.toast{display:none!important}
+body:has(.wa-chat) .toast{display:none!important}
+.vrek-bell-btn{position:relative;width:42px;height:42px;flex:0 0 42px;display:grid!important;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(22,22,22,.82);backdrop-filter:blur(10px);color:#fff;cursor:pointer;transition:.18s}
+.vrek-bell-btn:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28)}
+.vrek-bell-btn:active{transform:scale(.92)}
+.vrek-bell-btn svg{display:block}
+.vrek-bell-badge{position:absolute;top:-4px;right:-5px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ff2e3a,#d90416);color:#fff;font-size:11.5px;font-weight:800;line-height:1;border:2px solid #0a0a0b;box-shadow:0 4px 12px rgba(229,9,20,.5)}
+.vrek-bell-badge[hidden]{display:none!important}
+@keyframes bellPop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(8deg)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+.vrek-bell-btn.bell-pop svg{animation:bellPop .5s cubic-bezier(.2,.9,.3,1.4)}
+.app-top .app-right .vrek-bell-btn{display:grid!important}
+.ld-nav .vrek-bell-btn{width:40px;height:40px;flex-basis:40px}
+.account-head-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.pick-wrap{position:relative}
+.pick-bell{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;z-index:5}
+.notif-overlay{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);animation:notifFade .2s ease both}
+@keyframes notifFade{from{opacity:0}to{opacity:1}}
+.notif-panel{position:fixed;z-index:261;top:78px;right:18px;width:min(430px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 100px));display:flex;flex-direction:column;background:rgba(18,18,21,.96);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;animation:notifIn .28s cubic-bezier(.2,.9,.25,1) both;color:#fff}
+@keyframes notifIn{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+.notif-head{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.notif-head h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.notif-head p{color:#a8a8a2;font-size:13px;margin-top:1px}
+.notif-close{margin-left:auto;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
+.notif-close:hover{background:rgba(255,255,255,.13)}
+.notif-list{overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.notif-item{display:flex;gap:13px;width:100%;text-align:left;border:0;background:transparent;color:#fff;font:inherit;padding:13px 12px;border-radius:17px;cursor:pointer;position:relative;transition:background .15s}
+.notif-item:hover{background:rgba(255,255,255,.06)}
+.notif-item.unread{background:rgba(229,9,20,.10)}
+.notif-item.unread:hover{background:rgba(229,9,20,.16)}
+.notif-ico{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;background:rgba(229,9,20,.16);border:1px solid rgba(229,9,20,.32);color:#ff4653;overflow:hidden}
+.notif-ico img{width:27px;height:auto;display:block}
+.notif-ico.err{background:rgba(255,193,7,.13);border-color:rgba(255,193,7,.35);color:#ffc107}
+.notif-ico.ok{background:rgba(61,220,132,.12);border-color:rgba(61,220,132,.32);color:#3ddc84}
+.notif-main{flex:1;min-width:0}
+.notif-main b{display:block;font-size:15px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.notif-main span{display:block;color:#b9b9b2;font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
+.notif-main time{display:block;color:#8a8a84;font-size:12px;margin-top:5px;font-weight:600}
+.notif-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ff2e3a;margin-top:7px;box-shadow:0 0 0 4px rgba(229,9,20,.18)}
+.notif-empty{padding:38px 24px 44px;text-align:center;color:#a8a8a2}
+.notif-empty .notif-ico{margin:0 auto 14px;width:56px;height:56px;flex-basis:56px}
+.notif-empty b{display:block;color:#fff;font-size:16.5px;margin-bottom:5px}
+.notif-empty p{font-size:13.5px;line-height:1.55}
+.notif-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px}
+.notif-foot button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px;font-weight:750;padding:12px;border-radius:999px;cursor:pointer}
+.notif-foot button:hover{background:rgba(255,255,255,.10)}
+.config-badge{min-width:22px;height:22px;padding:0 7px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ff2e3a,#d90416);color:#fff;font-size:12px;font-weight:800}
+.config-badge:not([hidden]){margin-left:auto}
+.config-badge[hidden]{display:none!important}
+.config-row .config-badge+.chev{margin-left:2px}
+.side nav em.chat-unread{background:#e50914;color:#fff;font-weight:800}
+/* Chat generalizado por kind (soporte / directo con VOREK) */
+.wa-msgs{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.wa-msgs::-webkit-scrollbar{width:6px}.wa-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}
+.wa-form{display:flex;align-items:flex-end;gap:9px}
+.wa-form textarea{flex:1;min-width:0;max-height:132px;border:0;outline:0;resize:none;background:transparent;color:#e9edef;font:inherit;font-size:16px;line-height:1.4;padding:10px 4px;user-select:text}
+.wa-form textarea::placeholder{color:#8696a0}
+.wa-sender{display:block;font-size:12.5px;font-weight:800;color:#ff8b93;margin-bottom:2px}
+.wa-row.me .wa-bubble.err{background:linear-gradient(160deg,#6e1420,#57101a)}
+.wa-retry{display:inline-flex;align-items:center;gap:5px;margin-top:7px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.22);color:#fff;font:inherit;font-size:12.5px;font-weight:750;padding:5px 11px;border-radius:999px;cursor:pointer}
+.wa-waiting{align-self:center;max-width:min(560px,92%);margin:14px 0 4px;padding:10px 15px;border-radius:12px;background:#182229;color:#aebac1;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35);animation:waPop .35s ease both}
+.wa-waiting b{color:#e9edef}
+/* Imágenes en chats: adjuntar, vista previa y burbuja con signed URL */
+.wa-attach{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#aebac1;cursor:pointer;transition:.18s}
+.wa-attach:hover{background:rgba(255,255,255,.07);color:#fff}.wa-attach:active{transform:scale(.88)}
+.wa-preview{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:8px 10px;border-radius:18px;background:#1f2c34;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:waPop .25s ease both}
+.wa-preview[hidden]{display:none!important}
+.wa-preview img{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px;display:block}
+.wa-preview .wa-preview-main{flex:1;min-width:0;line-height:1.3}
+.wa-preview .wa-preview-main b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-preview .wa-preview-main span{display:block;font-size:12.5px;color:#8696a0}
+.wa-preview-remove{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#e9edef;cursor:pointer;transition:.18s}
+.wa-preview-remove:hover{background:rgba(229,9,20,.35)}.wa-preview-remove:active{transform:scale(.9)}
+.wa-bubble.has-img{padding:5px 5px 6px}
+.wa-img{position:relative;display:block;border-radius:8px;overflow:hidden;cursor:zoom-in;background:rgba(0,0,0,.25)}
+.wa-img img{display:block;width:min(320px,68vw);max-height:380px;object-fit:cover}
+.wa-img-up{position:absolute;inset:auto 0 0 0;padding:14px 10px 7px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12.5px;font-weight:700;text-align:right}
+.wa-img-ph{display:grid;place-items:center;width:min(320px,68vw);min-height:150px;border-radius:8px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.72);font-size:13.5px;font-weight:600;text-align:center;padding:16px}
+.wa-caption{display:block;padding:6px 5px 0;white-space:pre-wrap;word-break:break-word}
+.wa-bubble.has-img .wa-meta{margin:5px 5px 0 12px}
+@media(max-width:700px){
+ .notif-panel{top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;width:auto;max-height:calc(100dvh - 150px);border-radius:22px}
+ .account-head-actions{margin-top:14px}
+ .wa-msgs{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){.notif-panel,.notif-overlay,.vrek-bell-btn.bell-pop svg{animation:none}.wa-msgs{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -1705,7 +1793,8 @@ body:has(.wa-chat) .toast{z-index:400}
   </div>
 </section>
 <dialog id="vrek-dialog"><div class="dialog-body" id="dialog-body"></div></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" hidden aria-hidden="true"></div>
+<div id="notif-root"></div>
 <script src="/assets/supabase.js"></script>
 
 <script>
@@ -1842,15 +1931,228 @@ const LUCIDE={
  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
  gem:'<path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/>',
+ message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
  ghost:'<path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>'
 };
 const lic=(name,size=24,filled=false)=>`<svg class="lic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name]||""}</svg>`;
 const starIco=()=>`<span class="star-ico">${lic("star",13,true)}</span>`;
 
 const typeName = t=>({movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"})[t]||t||"Contenido";
-let toastTimer;
-function toast(msg,error=false){const el=$("#toast");el.textContent=msg;el.className="toast show"+(error?" error":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
-function fail(e,fallback="No se pudo completar. Intenta de nuevo."){console.error(e);toast(translateError(e?.message||fallback),true);}
+/* ===== Notificaciones: campana + panel (sin toasts emergentes) =====
+   DB: notifications(id,kind,title,body,route,read_at,created_at) +
+   RPC mark_notifications_read(). Los avisos locales (antes toasts) viven
+   en localStorage y se mezclan en el mismo panel con badge. */
+const notifState={db:[],local:[],owner:null,chatUnread:{support:0,direct:0},panelOpen:false,panelUnread:new Set(),loading:null,lastBadge:0};
+try{const raw=JSON.parse(localStorage.getItem("vrek-notifs-local")||"null");
+  if(raw&&Array.isArray(raw.items)){notifState.owner=raw.owner||null;
+    notifState.local=raw.items.filter(x=>x&&x.title&&Date.now()-new Date(x.created_at||0).getTime()<7*864e5).slice(0,50);}}catch{}
+function persistLocalNotifs(){try{localStorage.setItem("vrek-notifs-local",JSON.stringify({owner:notifState.owner,items:notifState.local.slice(0,50)}));}catch{}}
+function syncLocalOwner(){
+  const uid=(typeof state!=="undefined"&&state.user)?state.user.id:null;
+  if(uid){
+    if(notifState.owner&&notifState.owner!==uid)notifState.local=[]; // otro usuario en este equipo
+    notifState.owner=uid;persistLocalNotifs();
+  }
+}
+const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
+  if(["direct","direct_message","chat_direct","direct_chat","vorek","mensaje_directo","admin","admin_message"].includes(v))return "direct";
+  if(["support","support_message","soporte","chat_support"].includes(v))return "support";
+  return v||"info";};
+function badgeCount(){
+  const dbUnread=notifState.db.filter(n=>!n.read_at);
+  let total=dbUnread.length+notifState.local.filter(n=>!n.read_at).length;
+  // Mensajes de VOREK/admin sin leer que aún no tengan su notificación sin leer
+  // (si la notificación ya cuenta, no se duplica).
+  for(const kind of ["direct","support"]){
+    const covered=dbUnread.filter(n=>notifKindNorm(n.kind)===kind).length;
+    total+=Math.max(0,(notifState.chatUnread[kind]||0)-covered);
+  }
+  return total;
+}
+function updateBellBadges(pop=false){
+  const total=(typeof state!=="undefined"&&state.user)?badgeCount():0;
+  $$("[data-bell-badge]").forEach(b=>{b.textContent=total>99?"99+":String(total);b.hidden=!total;});
+  $$("[data-notif-bell]").forEach(b=>{
+    b.setAttribute("aria-label",total?`Notificaciones, ${total} sin leer`:"Notificaciones");
+    b.setAttribute("aria-expanded",notifState.panelOpen?"true":"false");
+    if(pop&&total>notifState.lastBadge){b.classList.remove("bell-pop");void b.offsetWidth;b.classList.add("bell-pop");}
+  });
+  for(const kind of ["direct","support"]){
+    const n=notifState.chatUnread[kind]||0;
+    $$(`[data-chat-unread="${kind}"]`).forEach(b=>{b.textContent=n>99?"99+":String(n);b.hidden=!n;});
+  }
+  notifState.lastBadge=total;
+}
+function bellHTML(extraCls=""){
+  if(typeof state==="undefined"||!state.user)return ""; // invitado: sin campana
+  const total=badgeCount();
+  return `<button type="button" class="vrek-bell-btn ${extraCls}" data-notif-bell aria-label="${total?`Notificaciones, ${total} sin leer`:"Notificaciones"}" aria-haspopup="dialog" aria-expanded="${notifState.panelOpen}">${lic("bell",21)}<span class="vrek-bell-badge" data-bell-badge ${total?"":"hidden"}>${total>99?"99+":total}</span></button>`;
+}
+/* toast(): ya NO muestra popup. Guarda el aviso en la lista local del panel
+   de la campana y sube el badge. Las llamadas existentes no cambian. */
+function toast(msg,error=false){
+  const text=String(msg||"").trim();if(!text)return;
+  const isErr=error===true||error==="error";
+  syncLocalOwner();
+  const now=Date.now();
+  const dup=notifState.local.find(n=>n.body===text||n.title===text);
+  if(dup&&now-new Date(dup.created_at).getTime()<1500)return;
+  const item={id:"local-"+now+"-"+Math.random().toString(36).slice(2,7),
+    kind:isErr?"error":"info",title:isErr?"Aviso":text,body:isErr?text:"",
+    route:"",read_at:notifState.panelOpen?new Date(now).toISOString():null,
+    created_at:new Date(now).toISOString(),local:true};
+  if(notifState.panelOpen)notifState.panelUnread.add(item.id);
+  notifState.local.unshift(item);
+  notifState.local=notifState.local.slice(0,50);persistLocalNotifs();
+  updateBellBadges(true);
+  if(notifState.panelOpen)renderNotifPanel();
+}
+function fail(e,fallback="No se pudo completar. Intenta de nuevo."){
+  console.error(e);
+  const msg=translateError(e?.message||fallback);
+  toast(msg,true);
+  // Error de formulario: también inline donde ya haya hueco para ello.
+  const inline=$("#dialog-error")||$("#auth-error");
+  if(inline&&inline.offsetParent!==null||inline&&$("#vrek-dialog")?.open){
+    inline.textContent=msg;inline.classList.add("show");
+  }
+}
+const notifTimeAgo=v=>{const t=new Date(v||0).getTime();if(!t)return "";
+  const d=Math.max(0,Date.now()-t),m=Math.floor(d/6e4);
+  if(m<1)return "ahora mismo";if(m<60)return `hace ${m} min`;
+  const h=Math.floor(m/60);if(h<24)return `hace ${h} h`;
+  const days=Math.floor(h/24);if(days<7)return days===1?"ayer":`hace ${days} días`;
+  return fmtDate(v);};
+function notifRouteFor(n){
+  const kind=notifKindNorm(n.kind);
+  let r=String(n.route||"").trim();
+  const sem=r.toLowerCase().replace(/^#?\/?/,"").replace(/\/$/,"");
+  if(["vorek","direct","chat_direct","direct_chat","mensaje_directo"].includes(sem))return "/app/config/vorek";
+  if(["soporte","support","chat_support"].includes(sem))return "/app/config/soporte";
+  if(r&&!/^(javascript|data|vbscript):/i.test(r)){
+    if(/^https?:\/\//i.test(r)){try{const u=new URL(r);if(u.origin===location.origin)r=u.pathname;else r="";}catch{r="";}}
+    if(r)return r.startsWith("/")?r:"/"+r.replace(/^#?\/?/,"");
+  }
+  if(kind==="direct")return "/app/config/vorek";
+  if(kind==="support")return "/app/config/soporte";
+  return "";
+}
+function notifIconHTML(n){
+  const kind=notifKindNorm(n.kind);
+  if(kind==="direct"||kind==="support")return `<span class="notif-ico"><img src="/assets/logo.png?v=2" alt=""></span>`;
+  if(kind==="error")return `<span class="notif-ico err">${lic("info",21)}</span>`;
+  if(kind==="info")return `<span class="notif-ico ok">${lic("check",21)}</span>`;
+  return `<span class="notif-ico">${lic("bell",21)}</span>`;
+}
+function allNotifs(){
+  return [...notifState.db,...notifState.local]
+    .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,60);
+}
+function renderNotifPanel(){
+  const root=$("#notif-root");if(!root)return;
+  if(!notifState.panelOpen||!state.user){root.innerHTML="";return;}
+  const items=allNotifs();
+  const unread=items.filter(n=>notifState.panelUnread.has(String(n.id))).length;
+  root.innerHTML=`<div class="notif-overlay" data-notif-close></div>
+  <section class="notif-panel" role="dialog" aria-modal="false" aria-label="Notificaciones">
+    <div class="notif-head"><div><h2>Notificaciones</h2><p>${unread?`${unread} nueva${unread===1?"":"s"}`:"Todo al día"}</p></div>
+    <button type="button" class="notif-close" data-notif-close aria-label="Cerrar notificaciones">${lic("x",19)}</button></div>
+    <div class="notif-list">${items.length?items.map(n=>{
+      const isUnread=notifState.panelUnread.has(String(n.id));
+      const route=notifRouteFor(n);
+      return `<button type="button" class="notif-item${isUnread?" unread":""}" data-notif-item="${esc(n.id)}" data-notif-route="${esc(route)}">
+        ${notifIconHTML(n)}
+        <span class="notif-main"><b>${esc(n.title||"VREK")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<time>${esc(notifTimeAgo(n.created_at))}</time></span>
+        ${isUnread?'<span class="notif-dot" aria-label="Sin leer"></span>':""}
+      </button>`;}).join("")
+    :`<div class="notif-empty"><span class="notif-ico">${lic("bell",25)}</span><b>Sin notificaciones</b><p>Aquí te llegan los avisos de VREK y las confirmaciones de la web, sin interrumpirte.</p></div>`}
+    </div>
+    <div class="notif-foot">
+      <button type="button" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK</button>
+      <button type="button" data-notif-go="/app/config/soporte">${lic("heart",17)} Soporte</button>
+    </div>
+  </section>`;
+}
+async function markNotificationsRead(){
+  const now=new Date().toISOString();
+  let changed=false;
+  for(const n of notifState.local)if(!n.read_at){n.read_at=now;changed=true;}
+  if(changed)persistLocalNotifs();
+  const dbUnread=notifState.db.some(n=>!n.read_at);
+  if(dbUnread&&state.user){
+    try{const {error}=await sb.rpc("mark_notifications_read");
+      if(error)throw error;
+      for(const n of notifState.db)if(!n.read_at)n.read_at=now;
+    }catch(e){console.warn("mark_notifications_read",e);}
+  }
+  updateBellBadges();
+}
+async function openNotifPanel(){
+  if(!state.user)return; // invitado: sin panel
+  notifState.panelOpen=true;
+  notifState.panelUnread=new Set(allNotifs().filter(n=>!n.read_at).map(n=>String(n.id)));
+  renderNotifPanel();updateBellBadges();
+  await loadNotifications();
+  // Lo que llegó mientras cargaba también se ve como nuevo en esta apertura.
+  for(const n of allNotifs())if(!n.read_at)notifState.panelUnread.add(String(n.id));
+  renderNotifPanel();
+  await markNotificationsRead(); // marca leídos al abrir; el resaltado queda hasta cerrar
+  if(notifState.panelOpen)renderNotifPanel();
+}
+function closeNotifPanel(){
+  if(!notifState.panelOpen)return;
+  notifState.panelOpen=false;notifState.panelUnread=new Set();
+  renderNotifPanel();updateBellBadges();
+}
+async function loadNotifications(){
+  if(!state.user){notifState.db=[];notifState.chatUnread={support:0,direct:0};updateBellBadges();return;}
+  syncLocalOwner();
+  if(notifState.loading)return notifState.loading;
+  const uid=state.user.id;
+  notifState.loading=(async()=>{
+    const [notifs,chat]=await Promise.all([
+      sb.from("notifications").select("id,kind,title,body,route,read_at,created_at").order("created_at",{ascending:false}).limit(50),
+      sb.from("support_messages").select("kind,sender,role,read_at").is("read_at",null).limit(500)
+    ]);
+    if(state.user?.id!==uid)return;
+    if(!notifs.error)notifState.db=notifs.data||[];
+    else console.warn("notifications",notifs.error);
+    if(!chat.error){
+      const counts={support:0,direct:0};
+      for(const m of chat.data||[]){
+        const sender=String(m.sender||"").toLowerCase();
+        if(sender!=="admin"&&sender!=="vorek")continue; // solo mensajes de VOREK/admin
+        const kind=notifKindNorm(m.kind)==="direct"?"direct":"support";
+        counts[kind]++;
+      }
+      notifState.chatUnread=counts;
+    }
+    updateBellBadges(true);
+    if(notifState.panelOpen)renderNotifPanel();
+  })().catch(e=>console.warn("loadNotifications",e)).finally(()=>{notifState.loading=null;});
+  return notifState.loading;
+}
+function clearNotificationsOnSignOut(){
+  notifState.db=[];notifState.local=[];notifState.owner=null;
+  notifState.chatUnread={support:0,direct:0};persistLocalNotifs();
+  closeNotifPanel();updateBellBadges();
+}
+document.addEventListener("click",e=>{
+  const bell=e.target.closest("[data-notif-bell]");
+  if(bell){e.preventDefault();notifState.panelOpen?closeNotifPanel():openNotifPanel();return;}
+  if(e.target.closest("[data-notif-close]")){closeNotifPanel();return;}
+  const go=e.target.closest("[data-notif-go]");
+  if(go){closeNotifPanel();vrekGo(go.dataset.notifGo.replace(/^\//,""));return;}
+  const item=e.target.closest("[data-notif-item]");
+  if(item){
+    const route=item.dataset.notifRoute;
+    closeNotifPanel();
+    if(route)vrekGo(route.replace(/^\//,""));
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNotifPanel();});
+window.addEventListener("popstate",()=>closeNotifPanel());
 function translateError(m=""){const s=String(m).toLowerCase();
   if(s.includes("invalid login credentials"))return "Correo o contraseña incorrectos.";
   if(s.includes("email not confirmed"))return "Tu correo todavía no está verificado.";
@@ -1880,6 +2182,8 @@ const state={
   devices:[],presence:[],consent:true,feedback:[],section:"resumen",loading:false,lastSync:null,
   authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",
   dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
+  chats:{support:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
+         direct:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null}},
   realtime:null,poll:null
 };
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
@@ -1905,7 +2209,9 @@ window.addEventListener("popstate",e=>{
 });
 function updateNav(){
   const a=$("#nav-account");if(!a)return;
-  if(state.user){const p=profile();a.href="/app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;}
+  document.querySelector(".ld-nav [data-notif-bell]")?.remove();
+  if(state.user){const p=profile();a.href="/app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;
+    a.insertAdjacentHTML("beforebegin",bellHTML());updateBellBadges();}
   else{a.href="/cuenta";a.innerHTML='<span>Iniciar sesión</span>';}
 }
 async function callAuthCode(body){
@@ -1996,6 +2302,7 @@ async function loadAccount(show=true){
     state.lastSync=new Date();
   }catch(e){fail(e);}
   state.loading=false;updateNav();
+  if(document.querySelector(".wa-chat"))return; // chat abierto: datos al día sin remontarlo
   if(document.body.dataset.view==="account")renderAccount();
   if(document.body.dataset.view==="dev")renderDev();
   if(document.body.dataset.view==="app")renderApp();
@@ -2003,17 +2310,43 @@ async function loadAccount(show=true){
 function setupRealtime(){
   if(state.realtime){sb.removeChannel(state.realtime);state.realtime=null;}
   clearInterval(state.poll);
-  if(!state.user)return;
+  if(!state.user){notifState.db=[];notifState.chatUnread={support:0,direct:0};closeNotifPanel();updateBellBadges();return;}
   let timer;const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>loadAccount(false),450);};
   const ch=sb.channel("vrek-web-"+state.user.id);
-  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","support_messages","dev_applications","beta_submissions","dev_messages"]){
+  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
     ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
   }
+  // Notificaciones: entran al panel con badge, sin popup.
+  ch.on("postgres_changes",{event:"*",schema:"public",table:"notifications"},payload=>{
+    const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
+    if(row?.user_id&&row.user_id!==state.user?.id)return;
+    if(payload.eventType==="DELETE"){
+      notifState.db=notifState.db.filter(n=>String(n.id)!==String(payload.old?.id));
+    }else if(row){
+      const i=notifState.db.findIndex(n=>String(n.id)===String(row.id));
+      if(i>=0)notifState.db[i]={...notifState.db[i],...row};else notifState.db.unshift(row);
+      notifState.db.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      if(payload.eventType==="INSERT"&&!row.read_at&&notifState.panelOpen){
+        notifState.panelUnread.add(String(row.id));
+        markNotificationsRead();
+      }
+    }
+    updateBellBadges(true);
+    if(notifState.panelOpen)renderNotifPanel();
+  });
+  // Mensajes de soporte/directo: al chat si está abierto, badge si no. Sin popup.
+  ch.on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},payload=>{
+    handleChatRealtime(payload);
+  });
   ch.subscribe();state.realtime=ch;
-  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app"))loadAccount(false);},20000);
+  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app")){loadAccount(false);loadNotifications();}},20000);
 }
-const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
-function countFor(id){return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";}
+const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["vorek","VOREK"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
+function countFor(id){
+  if(id==="vorek")return notifState.chatUnread.direct||"";
+  if(id==="soporte")return notifState.chatUnread.support||"";
+  return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";
+}
 function mediaCard(item,kind){
   const poster=item.poster_url?`<img src="${esc(imgSize(item.poster_url,"poster"))}" alt="" loading="lazy" decoding="async">`:esc(item.title||"VREK");
   const meta=[typeName(item.type),item.year,item.rating?`${starIco()} ${item.rating}`:""].filter(Boolean).join(" · ");
@@ -2063,7 +2396,8 @@ function accountSection(){
   }
   if(s==="ajustes")return settingsHTML();
   if(s==="cuenta")return accountDataHTML();
-  if(s==="soporte")return supportHTML();
+  if(s==="vorek")return chatHTML("direct");
+  if(s==="soporte")return chatHTML("support");
   if(s==="privacidad")return privacyHTML();
   return "";
 }
@@ -2111,41 +2445,452 @@ function accountDataHTML(){
   ${state.devices.length||state.presence.length?`<div class="list-rows">${state.devices.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.device_name||d.platform||"Dispositivo")}</b><span>${esc(d.platform||"")} · ${fmtDate(d.last_seen_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="devices" data-id="${d.id}">Quitar</button></div></div>`).join("")}
   ${state.presence.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.platform||"Dispositivo")} · VREK ${esc(d.app_version||"")}</b><span>Última vez ${fmtDate(d.last_seen)}</span></div></div>`).join("")}</div>`:empty("Sin dispositivos registrados todavía.")}</div>`;
 }
+/* ===== Chat estilo WhatsApp generalizado por kind =====
+   kind="support": soporte (IA o VOREK en persona), conversación que se
+     reinicia si pasan 2 días sin actividad (RPC support_touch).
+   kind="direct": chat directo y persistente con VOREK (RPC user_send_direct).
+   Ambos viven en support_messages(kind,sender,read_at,conversation_id) y
+   se sincronizan entre web/PC/Android por realtime. Solo con sesión. */
 const waTime=t=>{try{return new Date(t||Date.now()).toLocaleTimeString("es-DO",{hour:"numeric",minute:"2-digit"});}catch{return "";}};
-const waTicks=m=>m.role!=="user"?"":`<span class="wa-ticks ${m.status==="read"?"read":""}" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.status==="sending"?'<circle cx="9" cy="6" r="4.5"/><path d="M9 3.5V6l1.8 1.2"/>':'<path d="m1 6.5 3.2 3L10 3.5"/><path d="m7.5 9.5 1 .8L15 3.5"/>'}</svg></span>`;
-function waBubble(m,prev,partial=false){
-  const grouped=prev&&prev.role===m.role;
-  return `<div class="wa-row ${m.role==="user"?"me":"them"}${grouped?" grouped":""}"><div class="wa-bubble">${esc(m.content)}${partial?'<span class="wa-caret"></span>':""}<span class="wa-meta">${waTime(m.at)}${waTicks(m)}</span></div></div>`;
+const waTicks=m=>{
+  if(m.role!=="user")return "";
+  if(m.status==="error")return `<span class="wa-ticks" aria-label="No se envió">⚠</span>`;
+  const path=m.status==="sending"?'<circle cx="9" cy="6" r="4.5"/><path d="M9 3.5V6l1.8 1.2"/>'
+    :m.status==="sent"?'<path d="m2 6.5 3.4 3L12 3.5"/>'
+    :'<path d="m1 6.5 3.2 3L10 3.5"/><path d="m7.5 9.5 1 .8L15 3.5"/>';
+  return `<span class="wa-ticks ${m.status==="read"?"read":""}" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+};
+/* Imágenes del chat: bucket PRIVADO chat-images, carpeta {user_id}/.
+   En support_messages solo viaja image_path; la burbuja se pinta con una
+   signed URL temporal (1 h, con caché y refresco al vencer). Solo sesión. */
+const CHAT_IMG_BUCKET="chat-images",CHAT_IMG_MAX=10*1024*1024,CHAT_IMG_TTL=3600;
+const CHAT_IMG_EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif"};
+const chatImgCache=new Map(); // image_path -> {url,exp}
+const chatImgInflight=new Set();
+function cachedChatImg(path){
+  const hit=path&&chatImgCache.get(path);
+  return hit&&hit.exp>Date.now()?hit.url:null;
 }
-function waMsgsHTML(msgs,typing=false,partial=null){
-  let h=`<div class="wa-day">HOY</div><div class="wa-note">Este chat es solo para soporte de VREK. Nunca te pediremos tu contraseña, tu PIN ni códigos.</div>`;
-  if(!msgs.length&&partial===null)h+=waBubble({role:"assistant",content:"Hola, soy el soporte de VREK. Cuéntame qué pasó o qué quieres saber.",at:Date.now()},null);
+function chatImageError(file){
+  if(!file)return "No se eligió ninguna imagen.";
+  if(!CHAT_IMG_EXT[file.type])return "Solo se pueden enviar imágenes JPG, PNG, WebP, GIF o AVIF.";
+  if(file.size>CHAT_IMG_MAX)return "La imagen supera los 10 MB.";
+  if(!file.size)return "La imagen está vacía.";
+  return null;
+}
+async function uploadChatImage(file){
+  if(!state.user)throw new Error("Inicia sesión para enviar imágenes.");
+  const bad=chatImageError(file);if(bad)throw new Error(bad);
+  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,10);
+  const path=`${state.user.id}/${Date.now()}-${id}.${CHAT_IMG_EXT[file.type]}`;
+  const {error}=await sb.storage.from(CHAT_IMG_BUCKET)
+    .upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+  if(error)throw error;
+  return path;
+}
+/* Resuelve signed URLs de las imágenes del chat que aún no la tienen
+   (o venció) y repinta una vez. Sin sesión no se pide nada. */
+async function resolveChatImages(kind){
+  if(!state.user)return;
+  const c=state.chats[kind];if(!c)return;
+  const paths=[...new Set(c.msgs
+    .filter(m=>m.imagePath&&!m.imageError&&!chatImgInflight.has(m.imagePath)
+      &&(!m.imageUrl||String(m.imageUrl).startsWith("blob:")===false&&!cachedChatImg(m.imagePath)&&m.imageUrlExp&&m.imageUrlExp<=Date.now()))
+    .map(m=>m.imagePath))];
+  // Las que ya están en caché se aplican sin red.
+  let changed=false;
+  for(const m of c.msgs){
+    const url=m.imagePath&&cachedChatImg(m.imagePath);
+    if(url&&m.imageUrl!==url&&!String(m.imageUrl||"").startsWith("blob:")){
+      m.imageUrl=url;m.imageUrlExp=chatImgCache.get(m.imagePath).exp;changed=true;
+    }
+  }
+  const need=paths.filter(path=>!cachedChatImg(path));
+  if(need.length){
+    need.forEach(path=>chatImgInflight.add(path));
+    try{
+      const {data,error}=await sb.storage.from(CHAT_IMG_BUCKET).createSignedUrls(need,CHAT_IMG_TTL);
+      if(error)throw error;
+      const exp=Date.now()+(CHAT_IMG_TTL-300)*1000;
+      for(const row of data||[]){
+        if(row?.signedUrl&&row.path)chatImgCache.set(row.path,{url:row.signedUrl,exp});
+      }
+      for(const m of c.msgs){
+        const url=m.imagePath&&cachedChatImg(m.imagePath);
+        if(url&&!String(m.imageUrl||"").startsWith("blob:")){
+          if(m.imageUrl!==url)changed=true;
+          m.imageUrl=url;m.imageUrlExp=exp;m.imageError=false;
+        }else if(m.imagePath&&need.includes(m.imagePath)&&!String(m.imageUrl||"").startsWith("blob:")){
+          m.imageError=true;changed=true; // sin permiso o ya no existe
+        }
+      }
+    }catch(e){
+      console.warn("chat-images signed URL",e);
+      for(const m of c.msgs)
+        if(m.imagePath&&need.includes(m.imagePath)&&!m.imageUrl){m.imageError=true;changed=true;}
+    }finally{need.forEach(path=>chatImgInflight.delete(path));}
+  }
+  if(changed)paintChat(kind);
+}
+function chatNote(kind,text){
+  const c=state.chats[kind];
+  setChatMsgs(kind,[...c.msgs,{id:"local-sys-"+Date.now(),kind,sender:"system",role:"system",
+    content:text,at:Date.now(),status:"read"}]);
+  paintChat(kind);gotoChat(kind);
+}
+const fmtChatBytes=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
+function chatPreviewHTML(kind){
+  const p=state.chats[kind]?.pendingImage;if(!p)return "";
+  return `<img src="${esc(p.url)}" alt=""><div class="wa-preview-main"><b>${esc(p.name||"Imagen")}</b><span>${fmtChatBytes(p.size||0)} · se enviará con tu mensaje</span></div><button type="button" class="wa-preview-remove" data-wa-preview-remove aria-label="Quitar imagen">${lic("x",18)}</button>`;
+}
+function renderChatPreview(panel,kind){
+  const box=panel?.querySelector("[data-wa-preview]");if(!box)return;
+  const p=state.chats[kind]?.pendingImage;
+  box.hidden=!p;box.innerHTML=p?chatPreviewHTML(kind):"";
+  const ta=panel.querySelector("[data-wa-form] textarea");
+  if(ta)ta.placeholder=p?"Añade un comentario (opcional)":(kind==="direct"?"Escribe a VOREK":"Escribe un mensaje");
+}
+function setPendingChatImage(panel,kind,file){
+  if(!state.user){toast("Inicia sesión para enviar imágenes.",true);vrekGo("cuenta");return;}
+  const bad=chatImageError(file);
+  if(bad){chatNote(kind,bad);return;}
+  const c=state.chats[kind];
+  if(c.pendingImage?.url)URL.revokeObjectURL(c.pendingImage.url);
+  c.pendingImage={file,url:URL.createObjectURL(file),name:file.name||"Imagen",size:file.size};
+  renderChatPreview(panel,kind);
+  panel?.querySelector("[data-wa-form] textarea")?.focus({preventScroll:true});
+}
+function clearPendingChatImage(panel,kind,revoke=true){
+  const c=state.chats[kind];
+  if(revoke&&c.pendingImage?.url)URL.revokeObjectURL(c.pendingImage.url);
+  c.pendingImage=null;renderChatPreview(panel,kind);
+}
+function waBubble(m,prev,partial=false){
+  if(m.role==="system")return `<div class="wa-waiting">${esc(m.content)}</div>`;
+  const grouped=prev&&prev.role===m.role&&prev.sender===m.sender;
+  const label=(m.sender==="admin"&&m.kind==="support")?`<span class="wa-sender">VOREK</span>`:"";
+  const retry=m.status==="error"?`<br><button type="button" class="wa-retry" data-action="chat-retry" data-kind="${esc(m.kind||"support")}" data-id="${esc(m.id||"")}">Reintentar envío</button>`:"";
+  const img=m.imageUrl
+    ?`<a class="wa-img" href="${esc(m.imageUrl)}" target="_blank" rel="noopener" aria-label="Ver imagen en grande"><img src="${esc(m.imageUrl)}" data-wa-img="${esc(m.imagePath||"")}" alt="Imagen adjunta" loading="lazy" decoding="async">${m.status==="sending"?'<span class="wa-img-up">Enviando…</span>':""}</a>`
+    :m.imagePath?`<div class="wa-img-ph">${m.imageError?"Imagen no disponible":"Cargando imagen…"}</div>`:"";
+  const caption=m.content?(img?`<span class="wa-caption">${esc(m.content)}</span>`:esc(m.content)):"";
+  return `<div class="wa-row ${m.role==="user"?"me":"them"}${grouped?" grouped":""}"><div class="wa-bubble${img?" has-img":""}${m.status==="error"?" err":""}">${label}${img}${caption}${partial?'<span class="wa-caret"></span>':""}<span class="wa-meta">${waTime(m.at)}${waTicks(m)}</span>${retry}</div></div>`;
+}
+function waMsgsHTML(msgs,opts={},partialArg=null){
+  // Compat: waMsgsHTML(msgs, typingBool, partial)
+  if(typeof opts==="boolean")opts={typing:opts,partial:partialArg};
+  const kind=opts.kind||"support",typing=!!opts.typing,partial=opts.partial??null;
+  const note=kind==="direct"
+    ?"Chat directo con VOREK. La conversación se guarda y puedes seguirla en la web, la PC y Android. Nunca te pediremos tu contraseña, tu PIN ni códigos."
+    :opts.aiEnabled===false
+      ?"Estás hablando con VOREK en persona. Escribe y te responde aquí mismo en cuanto pueda. Nunca te pediremos tu contraseña, tu PIN ni códigos."
+      :"Este chat es solo para soporte de VREK. Nunca te pediremos tu contraseña, tu PIN ni códigos.";
+  let h=`<div class="wa-day">HOY</div><div class="wa-note">${note}</div>`;
+  const real=msgs.filter(m=>m.role!=="system");
+  if(!real.length&&partial===null&&kind==="support"&&opts.aiEnabled!==false)
+    h+=waBubble({role:"assistant",sender:"assistant",kind,content:"Hola, soy el soporte de VREK. Cuéntame qué pasó o qué quieres saber.",at:Date.now()},null);
   msgs.forEach((m,i)=>{h+=waBubble(m,msgs[i-1]);});
-  if(partial!==null)h+=waBubble({role:"assistant",content:partial,at:Date.now()},msgs[msgs.length-1],true);
+  if(partial!==null)h+=waBubble({role:"assistant",sender:"assistant",kind,content:partial,at:Date.now()},msgs[msgs.length-1],true);
   if(typing)h+=`<div class="wa-row them"><div class="wa-bubble wa-typing" aria-label="Soporte está escribiendo"><i></i><i></i><i></i></div></div>`;
+  if(opts.waiting&&!typing&&partial===null)
+    h+=`<div class="wa-waiting"><b>Mensaje enviado.</b> VOREK te responde en persona aquí mismo en cuanto pueda; te avisamos en la campana.</div>`;
   return h;
 }
-function supportHTML(){
-  const msgs=window.__supportChat||[];
-  return `<section class="wa-chat" id="support-panel" aria-label="Chat de soporte de VREK">
+function chatStatusText(kind){
+  const c=state.chats[kind];
+  if(kind==="direct")return "VOREK · responde aquí mismo";
+  if(c.waiting)return "esperando respuesta de VOREK";
+  if(c.aiEnabled===false)return "VOREK te responde en persona";
+  return "en línea";
+}
+function chatHTML(kind){
+  const c=state.chats[kind],msgs=c.msgs;
+  const direct=kind==="direct";
+  const title=direct?"VOREK":"Soporte VREK";
+  return `<section class="wa-chat" data-chat-kind="${kind}" aria-label="${direct?"Chat directo con VOREK":"Chat de soporte de VREK"}">
   <header class="wa-head">
-    <button type="button" class="wa-back" id="wa-back" aria-label="Volver">${lic("chevL",26)}</button>
+    <button type="button" class="wa-back" data-wa-back aria-label="Volver">${lic("chevL",26)}</button>
     <div class="wa-ava"><img src="/assets/logo.png?v=2" alt=""></div>
-    <div class="wa-who"><b>Soporte VREK</b><span class="wa-status" id="wa-status">en línea</span></div>
+    <div class="wa-who"><b>${title}</b><span class="wa-status" data-wa-status>${esc(chatStatusText(kind))}</span></div>
     <div class="wa-secure">${lic("lock",16)}<span>Chat seguro</span></div>
   </header>
   <div class="wa-body">
-    <div id="support-chat" aria-live="polite">${waMsgsHTML(msgs)}</div>
-    ${msgs.length<2?`<div class="wa-chips" id="wa-chips">${["No puedo entrar a mi cuenta","Tengo un problema con un perfil","Quiero reportar un error","¿Cómo actualizo la app?"].map(q=>`<button type="button" class="wa-chip" data-wa-chip="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
-    <button type="button" class="wa-down" id="wa-down" aria-label="Ir al final">${lic("chevD",22)}</button>
-    <div class="wa-foot"><form id="support-form" autocomplete="off">
+    <div class="wa-msgs" id="${kind}-chat" data-wa-msgs aria-live="polite">${waMsgsHTML(msgs,{kind,waiting:c.waiting,aiEnabled:c.aiEnabled})}</div>
+    ${!direct&&msgs.filter(m=>m.role!=="system").length<2&&c.aiEnabled!==false?`<div class="wa-chips" data-wa-chips>${["No puedo entrar a mi cuenta","Tengo un problema con un perfil","Quiero reportar un error","¿Cómo actualizo la app?"].map(q=>`<button type="button" class="wa-chip" data-wa-chip="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
+    <button type="button" class="wa-down" data-wa-down aria-label="Ir al final">${lic("chevD",22)}</button>
+    <div class="wa-foot">
+    ${state.user?`<div class="wa-preview" data-wa-preview ${c.pendingImage?"":"hidden"}>${chatPreviewHTML(kind)}</div>`:""}
+    <form class="wa-form" id="${kind}-form" data-wa-form autocomplete="off">
       <div class="wa-compose">
-        <button type="button" class="wa-emoji" id="wa-emoji" aria-label="Añadir emoji">😊</button>
-        <textarea name="message" rows="1" maxlength="1000" placeholder="Escribe un mensaje" aria-label="Mensaje para soporte" required></textarea>
+        <button type="button" class="wa-emoji" data-wa-emoji aria-label="Añadir emoji">😊</button>
+        <textarea name="message" rows="1" maxlength="1000" placeholder="${c.pendingImage?"Añade un comentario (opcional)":direct?"Escribe a VOREK":"Escribe un mensaje"}" aria-label="${direct?"Mensaje para VOREK":"Mensaje para soporte"}"></textarea>
+        ${state.user?`<button type="button" class="wa-attach" data-wa-attach aria-label="Adjuntar imagen" title="Adjuntar imagen">${lic("paperclip",22)}</button><input type="file" data-wa-file accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>`:""}
       </div>
       <button class="wa-send" aria-label="Enviar mensaje"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
     </form></div>
   </div></section>`;
+}
+function supportHTML(){return chatHTML("support");}
+function directHTML(){return chatHTML("direct");}
+const chatPlatform=()=>/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"web";
+function setChatMsgs(kind,msgs){
+  state.chats[kind].msgs=msgs;
+  if(kind==="support")window.__supportChat=msgs;
+  if(kind==="direct")window.__directChat=msgs;
+}
+function msgFromRow(row,kind){
+  const sender=String(row.sender||"").toLowerCase();
+  const mine=sender==="user"||row.role==="user";
+  const system=sender==="system"||row.role==="system";
+  return {id:row.id,kind:row.kind||kind,conversationId:row.conversation_id||null,
+    sender:sender||(mine?"user":"assistant"),
+    role:system?"system":mine?"user":"assistant",
+    content:row.content||"",at:row.created_at||Date.now(),
+    imagePath:row.image_path||null,imageUrl:cachedChatImg(row.image_path||null),
+    imageUrlExp:row.image_path?chatImgCache.get(row.image_path)?.exp||0:0,
+    status:mine?(row.read_at?"read":"sent"):"read"};
+}
+function reconcileChatMsgs(kind,rows){
+  const c=state.chats[kind];
+  const server=rows.map(r=>msgFromRow(r,kind));
+  const serverIds=new Set(server.map(m=>String(m.id)));
+  // Conserva locales aún no confirmados (enviando/error/notas del sistema)
+  const local=c.msgs.filter(m=>!m.id||String(m.id).startsWith("local-"));
+  const kept=local.filter(m=>{
+    if(m.role==="system")return m.status==="error"||String(m.id||"").startsWith("local-sys");
+    // si el servidor ya trae ese mensaje, el local sobra
+    return !server.some(x=>x.role===m.role&&Math.abs(new Date(x.at)-new Date(m.at))<120000
+      &&(m.imagePath?x.imagePath===m.imagePath:x.content===m.content));
+  });
+  const merged=[...server,...kept.filter(m=>!serverIds.has(String(m.id)))]
+    .sort((a,b)=>new Date(a.at)-new Date(b.at));
+  setChatMsgs(kind,merged);
+  return merged;
+}
+function paintChat(kind,typing=false,partial=null){
+  const panel=$(`.wa-chat[data-chat-kind="${kind}"]`);if(!panel)return;
+  const box=panel.querySelector("[data-wa-msgs]");if(!box)return;
+  const c=state.chats[kind];
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
+  box.innerHTML=waMsgsHTML(c.msgs,{kind,typing,partial,waiting:c.waiting,aiEnabled:c.aiEnabled});
+  const st=panel.querySelector("[data-wa-status]");
+  if(st){st.textContent=typing?"escribiendo…":chatStatusText(kind);st.classList.toggle("typing",typing);}
+  if(c.msgs.filter(m=>m.role!=="system").length>=2||c.aiEnabled===false)panel.querySelector("[data-wa-chips]")?.remove();
+  if(nearBottom||typing||partial!==null)box.scrollTo({top:box.scrollHeight,behavior:partial!==null?"auto":"smooth"});
+  const down=panel.querySelector("[data-wa-down]");
+  if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);
+  // Signed URL vencida o imagen que no cargó: se pide otra, una sola vez.
+  box.querySelectorAll("img[data-wa-img]").forEach(im=>{
+    im.addEventListener("error",()=>{
+      const path=im.dataset.waImg;if(!path||im.dataset.retried)return;
+      im.dataset.retried="1";chatImgCache.delete(path);
+      for(const m of c.msgs)if(m.imagePath===path&&!String(m.imageUrl||"").startsWith("blob:")){m.imageUrl=null;m.imageUrlExp=0;m.imageError=false;}
+      resolveChatImages(kind);
+    },{once:true});
+  });
+  resolveChatImages(kind);
+}
+function gotoChat(kind){
+  const panel=$(`.wa-chat[data-chat-kind="${kind}"]`);if(!panel)return;
+  const input=panel.querySelector("[data-wa-form] textarea");
+  if(input)setTimeout(()=>input.focus({preventScroll:true}),350);
+  const box=panel.querySelector("[data-wa-msgs]");
+  if(box)box.scrollTop=box.scrollHeight;
+}
+async function markChatRead(kind){
+  if(!state.user)return;
+  notifState.chatUnread[kind]=0;updateBellBadges();
+  try{const {error}=await sb.rpc("mark_chat_read",{p_kind:kind});
+    if(error)throw error;
+  }catch(e){console.warn("mark_chat_read",e);}
+}
+/* support_touch: devuelve la conversación vigente; si pasaron 2 días sin
+   actividad la reinicia (reset=true) y dice si la IA sigue activa. */
+async function ensureSupportTouch(force=false){
+  const c=state.chats.support;
+  if(!state.user)return null;
+  if(!force&&c.conversationId&&Date.now()-c.touchedAt<60000)
+    return {conversation_id:c.conversationId,ai_enabled:c.aiEnabled,reset:false};
+  try{
+    const {data,error}=await sb.rpc("support_touch",{p_touch:true});
+    if(error)throw error;
+    const row=Array.isArray(data)?data[0]:data;
+    if(row){
+      const prevConv=c.conversationId;
+      if(row.conversation_id)c.conversationId=row.conversation_id;
+      if(typeof row.ai_enabled==="boolean")c.aiEnabled=row.ai_enabled;
+      c.touchedAt=Date.now();
+      if(row.reset||(prevConv&&row.conversation_id&&prevConv!==row.conversation_id)){
+        setChatMsgs("support",[]);c.waiting=false;c.loaded=false;
+      }
+      return row;
+    }
+  }catch(e){console.warn("support_touch",e);}
+  return null;
+}
+async function loadChat(kind,force=false){
+  if(!state.user)return; // invitado: sin chats
+  const c=state.chats[kind];
+  if(c.loading)return c.loading;
+  if(!force&&c.loaded&&Date.now()-c.loadedAt<15000){markChatRead(kind);return;}
+  c.loading=(async()=>{
+    if(kind==="support")await ensureSupportTouch(force);
+    const chatQuery=cols=>{
+      let q=sb.from("support_messages").select(cols)
+        .eq("kind",kind).order("created_at",{ascending:true}).limit(200);
+      if(kind==="support"&&c.conversationId)q=q.eq("conversation_id",c.conversationId);
+      return q;
+    };
+    let {data,error}=await chatQuery("id,kind,sender,role,content,image_path,created_at,read_at,conversation_id");
+    if(error&&/image_path/i.test(error.message||""))
+      ({data,error}=await chatQuery("id,kind,sender,role,content,created_at,read_at,conversation_id"));
+    if(error){
+      // DB aún sin columnas nuevas: soporte cae al historial clásico; directo queda vacío.
+      console.warn("support_messages",error);
+      if(kind==="support"){
+        const legacy=await sb.from("support_messages").select("id,role,content,created_at").order("created_at",{ascending:true}).limit(80);
+        data=legacy.data||[];
+      }else data=[];
+    }
+    const rows=(data||[]).filter(r=>{
+      if(kind!=="support"||!c.conversationId||!r.conversation_id)return true;
+      return String(r.conversation_id)===String(c.conversationId);
+    });
+    reconcileChatMsgs(kind,rows);
+    const lastThem=[...c.msgs].reverse().find(m=>m.role==="assistant");
+    const lastMine=[...c.msgs].reverse().find(m=>m.role==="user");
+    if(kind==="support"&&c.aiEnabled===false)
+      c.waiting=!!lastMine&&(!lastThem||new Date(lastMine.at)>new Date(lastThem.at));
+    else if(lastThem&&(!lastMine||new Date(lastThem.at)>=new Date(lastMine.at)))c.waiting=false;
+    c.loaded=true;c.loadedAt=Date.now();
+    paintChat(kind);gotoChat(kind);
+    await markChatRead(kind); // marca leídos al abrir
+  })().catch(e=>console.warn("loadChat",e)).finally(()=>{c.loading=null;});
+  return c.loading;
+}
+/* opts: {file,url} imagen nueva por subir, o {imagePath,imageUrl} al
+   reintentar (si ya subió, se reusa el mismo image_path sin resubir). */
+async function sendChat(kind,text,display=null,opts={}){
+  if(!state.user){toast("Inicia sesión para hablar con VOREK.",true);vrekGo("cuenta");return;}
+  const c=state.chats[kind];
+  const mine={id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    kind,sender:"user",role:"user",content:display||text,at:Date.now(),status:"sending",
+    imagePath:opts.imagePath||null,imageFile:opts.file||null,
+    imageUrl:opts.imageUrl||opts.url||(opts.file?URL.createObjectURL(opts.file):null)};
+  setChatMsgs(kind,[...c.msgs,mine]);
+  $(`.wa-chat[data-chat-kind="${kind}"] [data-wa-chips]`)?.remove();
+  if(kind==="direct"){
+    paintChat(kind);gotoChat(kind);
+    try{
+      if(mine.imageFile&&!mine.imagePath){mine.imagePath=await uploadChatImage(mine.imageFile);paintChat(kind);}
+      const {data,error}=await sb.rpc("user_send_direct",
+        {p_content:text,p_platform:chatPlatform(),...(mine.imagePath?{p_image_path:mine.imagePath}:{})});
+      if(error)throw error;
+      const row=Array.isArray(data)?data[0]:data;
+      if(row?.id)mine.id=row.id;
+      if(row?.conversation_id)c.conversationId=row.conversation_id;
+      if(row?.image_path)mine.imagePath=row.image_path;
+      mine.status=row?.read_at?"read":"sent";
+      paintChat(kind);
+      loadChat("direct",true); // trae la fila real y reconcilia
+    }catch(e){
+      console.error(e);mine.status="error";
+      setChatMsgs(kind,[...c.msgs,{id:"local-sys-"+Date.now(),kind,sender:"system",role:"system",
+        content:mine.imageFile||mine.imagePath?"No se pudo enviar tu imagen. Revisa tu conexión y reinténtalo.":"No se pudo enviar tu mensaje. Revisa tu conexión y reinténtalo.",at:Date.now(),status:"read"}]);
+      paintChat(kind);toast("No se pudo enviar tu mensaje a VOREK.",true);
+    }
+    return;
+  }
+  // Soporte: la Edge guarda el mensaje y responde con IA, o devuelve
+  // {reply:null,waiting_admin:true} si VOREK quitó la IA y responde en persona.
+  paintChat(kind);gotoChat(kind);
+  await ensureSupportTouch();
+  let reply=null,waiting=false,failed=false;
+  try{
+    if(mine.imageFile&&!mine.imagePath)mine.imagePath=await uploadChatImage(mine.imageFile);
+    paintChat(kind,true);gotoChat(kind);
+    const history=c.msgs.slice(0,-1).filter(m=>m.role!=="system")
+      .map(m=>({role:m.role,content:m.content||(m.imagePath?"[Imagen adjunta]":"")}));
+    const {data,error}=await sb.functions.invoke("soporte-chat",
+      {body:{message:text,history,platform:chatPlatform(),conversation_id:c.conversationId||undefined,
+        ...(mine.imagePath?{image_path:mine.imagePath}:{})}});
+    if(error)throw error;
+    if(data?.conversation_id)c.conversationId=data.conversation_id;
+    if(typeof data?.ai_enabled==="boolean")c.aiEnabled=data.ai_enabled;
+    waiting=data?.waiting_admin===true||(data&&"reply" in data&&data.reply===null);
+    reply=typeof data?.reply==="string"&&data.reply.trim()?data.reply:null;
+    if(!reply&&!waiting)reply="Recibí tu mensaje. Cuéntame un poco más para ayudarte mejor.";
+  }catch(e){console.error(e);failed=true;}
+  if(failed){
+    mine.status="error";c.waiting=false;
+    setChatMsgs(kind,[...c.msgs,{id:"local-sys-"+Date.now(),kind,sender:"system",role:"system",
+      content:mine.imageFile||mine.imagePath?"No pude confirmar el envío de tu imagen. Revisa tu conexión y reinténtalo.":"No pude confirmar el envío. Revisa tu conexión y reinténtalo.",at:Date.now(),status:"read"}]);
+    paintChat(kind);toast("No se pudo enviar tu mensaje a soporte.",true);
+    return;
+  }
+  mine.status="sent";
+  if(waiting||!reply){
+    c.waiting=true;c.aiEnabled=false;
+    paintChat(kind);gotoChat(kind);
+    loadChat("support",true);
+    return;
+  }
+  c.waiting=false;
+  const words=String(reply).split(/(\s+)/);let shown="";
+  for(const w of words){shown+=w;paintChat(kind,false,shown);await new Promise(r=>setTimeout(r,16));}
+  setChatMsgs(kind,[...c.msgs,{kind,sender:"assistant",role:"assistant",content:reply,at:Date.now(),status:"read"}]);
+  paintChat(kind);
+  loadChat("support",true); // sincroniza ids/read_at reales sin duplicar
+}
+const askSupport=(text,display=null)=>sendChat("support",text,display);
+function handleChatRealtime(payload){
+  if(!state.user)return;
+  const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
+  if(row?.user_id&&row.user_id!==state.user.id)return;
+  if(payload.eventType==="DELETE"){
+    for(const kind of ["support","direct"]){
+      const c=state.chats[kind];
+      if(c.msgs.some(m=>String(m.id)===String(payload.old?.id))){
+        setChatMsgs(kind,c.msgs.filter(m=>String(m.id)!==String(payload.old?.id)));
+        paintChat(kind);
+      }
+    }
+    return;
+  }
+  if(!row)return;
+  const kind=notifKindNorm(row.kind)==="direct"?"direct":"support";
+  const c=state.chats[kind];
+  const msg=msgFromRow(row,kind);
+  const open=!!$(`.wa-chat[data-chat-kind="${kind}"]`);
+  // Otra conversación de soporte (reinicio): no mezclar; al abrir se recarga.
+  if(kind==="support"&&c.conversationId&&row.conversation_id&&String(row.conversation_id)!==String(c.conversationId)){
+    if(msg.role==="assistant"&&(msg.sender==="admin"||msg.sender==="vorek")&&!open){
+      notifState.chatUnread.support++;updateBellBadges(true);
+    }
+    if(open)loadChat("support",true);
+    return;
+  }
+  const byId=c.msgs.findIndex(m=>m.id&&String(m.id)===String(msg.id));
+  if(byId>=0){
+    const old=c.msgs[byId];
+    c.msgs[byId]={...old,...msg,
+      imageUrl:msg.imageUrl||old.imageUrl||null,imageFile:old.imageFile||null};
+    setChatMsgs(kind,[...c.msgs]);
+  }else{
+    const pending=c.msgs.findIndex(m=>m.role==="user"&&msg.role==="user"&&String(m.id||"").startsWith("local-")
+      &&(msg.imagePath?m.imagePath===msg.imagePath:m.content===msg.content));
+    if(pending>=0){const old=c.msgs[pending];
+      c.msgs[pending]={...old,...msg,imageUrl:msg.imageUrl||old.imageUrl||null,imageFile:old.imageFile||null};
+      setChatMsgs(kind,[...c.msgs]);}
+    else setChatMsgs(kind,[...c.msgs,msg].sort((a,b)=>new Date(a.at)-new Date(b.at)));
+  }
+  if(msg.role==="assistant"){
+    c.waiting=false;
+    if(open){paintChat(kind);markChatRead(kind);}
+    else if(msg.sender==="admin"||msg.sender==="vorek"){
+      notifState.chatUnread[kind]++;updateBellBadges(true); // badge, sin popup
+    }
+  }else if(open)paintChat(kind);
 }
 function privacyHTML(){
   return `
@@ -2179,13 +2924,19 @@ function renderAccount(){
   const root=$("#account-root");if(!root)return;
   if(!state.user){root.innerHTML=authHTML();bindAuth();paintAuthBg();return;}
   const p=profile();
-  if(state.section==="soporte"){root.innerHTML=supportHTML();bindAccountForms();return;}
+  if(state.section==="soporte"||state.section==="vorek"){root.innerHTML=chatHTML(state.section==="vorek"?"direct":"support");bindAccountForms();return;}
   root.innerHTML=`<div class="account-layout">
     <aside class="side"><div class="who">${p?avatarHTML(p):""}<div style="min-width:0"><b>${esc(p?.name||"VREK")}</b><span>${esc(state.user.email)}</span><span><span class="live-dot"></span>Sincronizado</span></div></div>
-    <nav>${SECTIONS.map(([id,label])=>`<button class="${state.section===id?"on":""}" data-action="section" data-section="${id}"><span>${label}</span>${countFor(id)!==""?`<em>${countFor(id)}</em>`:""}</button>`).join("")}
+    <nav>${SECTIONS.map(([id,label])=>{
+      const chatKind=id==="vorek"?"direct":id==="soporte"?"support":null;
+      const count=countFor(id);
+      const badge=chatKind?`<em class="chat-unread" data-chat-unread="${chatKind}" ${count===""?"hidden":""}>${count}</em>`
+        :count!==""?`<em>${count}</em>`:"";
+      return `<button class="${state.section===id?"on":""}" data-action="section" data-section="${id}"><span>${label}</span>${badge}</button>`;
+    }).join("")}
     <button data-action="signout"><span>Cerrar sesión</span></button></nav></aside>
     <div class="account-main"><div class="account-head"><div><p class="kicker">Mi cuenta</p><h1>${esc(SECTIONS.find(x=>x[0]===state.section)?.[1]||"Resumen")}</h1><p>Todo se guarda en la misma cuenta de la app.</p></div>
-    <a class="btn ghost" href="/descargas">Descargar VREK</a></div>
+    <div class="account-head-actions">${bellHTML()}<a class="btn ghost" href="/descargas">Descargar VREK</a></div></div>
     <div class="profile-strip">${state.profiles.map(x=>`<button class="profile-chip ${x.id===p.id?"on":""}" data-action="profile-select" data-id="${x.id}">${avatarHTML(x)}<span><b>${esc(x.name)}</b><span>${x.is_main?"Principal":x.is_kids?"Niños":"Perfil"}${x.has_pin?" · PIN":""}</span></span></button>`).join("")}</div>
     ${accountSection()}</div></div>`;
   bindAccountForms();
@@ -2310,62 +3061,75 @@ function bindAccountForms(){
     try{const {error}=await sb.from("telemetry_consent").upsert({user_id:state.user.id,enabled:e.target.checked,updated_at:new Date().toISOString()});
       if(error)throw error;state.consent=e.target.checked;toast(e.target.checked?"Gracias por ayudarnos a mejorar VREK":"Listo, ya no enviaremos datos de uso");
     }catch(err){e.target.checked=!e.target.checked;fail(err);}});
-  const paintSupport=(typing=false,partial=null)=>{
-    const box=$("#support-chat");if(!box)return;
-    const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
-    box.innerHTML=waMsgsHTML(window.__supportChat||[],typing,partial);
-    const st=$("#wa-status");if(st){st.textContent=typing?"escribiendo…":"en línea";st.classList.toggle("typing",typing);}
-    if(nearBottom||typing||partial!==null)box.scrollTo({top:box.scrollHeight,behavior:partial!==null?"auto":"smooth"});
-    const down=$("#wa-down");if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);};
-  const gotoSupport=()=>{const input=$("#support-form textarea");if(input)setTimeout(()=>input.focus({preventScroll:true}),350);const box=$("#support-chat");if(box)box.scrollTop=box.scrollHeight;};
-  const askSupport=async(text,display=null)=>{
-    const mine={role:"user",content:display||text,at:Date.now(),status:"sending"};
-    window.__supportChat=[...(window.__supportChat||[]),mine];
-    $("#wa-chips")?.remove();
-    paintSupport(true);gotoSupport();
-    let reply;
-    try{const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:text,history:(window.__supportChat||[]).slice(0,-1).map(m=>({role:m.role,content:m.content})),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"web"}});
-      if(error)throw error;
-      reply=data?.reply||"Recibí tu mensaje. Cuéntame un poco más para ayudarte mejor.";
-    }catch{reply="Tu mensaje quedó registrado, pero ahora mismo no pude responder en vivo. Te contestamos debajo de tu queja.";}
-    mine.status="read";
-    const words=String(reply).split(/(\s+)/);let shown="";
-    for(const w of words){shown+=w;paintSupport(false,shown);await new Promise(r=>setTimeout(r,16));}
-    window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply,at:Date.now()}];
-    paintSupport(false);};
-  // Historial real del chat al abrir
-  if($("#support-chat")&&state.user){
-    sb.from("support_messages").select("id,role,content,created_at").order("created_at",{ascending:true}).limit(80)
-      .then(({data})=>{if(data?.length){const seen=new Set((window.__supportChat||[]).map(m=>m.id).filter(Boolean));const fresh=data.filter(m=>!seen.has(m.id)).map(m=>({id:m.id,role:m.role==="user"?"user":"assistant",content:m.content,at:m.created_at,status:"read"}));if(fresh.length){window.__supportChat=[...(window.__supportChat||[]),...fresh].sort((a,b)=>new Date(a.at)-new Date(b.at));paintSupport(false);gotoSupport();}}})
-      .catch(()=>{});
-  }
-  $("#wa-back")?.addEventListener("click",()=>{
-    if(vrekRoute().startsWith("app"))vrekGo("app/perfiles");
-    else{state.section="resumen";renderAccount();}
-  });
-  $("#wa-down")?.addEventListener("click",()=>{const box=$("#support-chat");box?.scrollTo({top:box.scrollHeight,behavior:"smooth"});});
-  $("#support-chat")?.addEventListener("scroll",e=>{const box=e.target,down=$("#wa-down");if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);});
-  document.querySelectorAll("[data-wa-chip]").forEach(b=>b.addEventListener("click",()=>askSupport(b.dataset.waChip)));
-  const waInput=$("#support-form textarea");
-  if(waInput){
-    const grow=()=>{waInput.style.height="auto";waInput.style.height=Math.min(waInput.scrollHeight,132)+"px";};
-    waInput.addEventListener("input",grow);
-    waInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#support-form")?.requestSubmit();}});
-    const emojis=["😊","😄","🙏","👍","❤️","😅"];let ei=0;
-    $("#wa-emoji")?.addEventListener("click",()=>{waInput.value+=emojis[ei++%emojis.length];grow();waInput.focus();});
-    setTimeout(()=>{gotoSupport();grow();},60);
+  // Chat abierto (soporte o directo con VOREK): solo con sesión iniciada.
+  const chatPanel=$(".wa-chat[data-chat-kind]");
+  if(chatPanel&&state.user&&!chatPanel.dataset.bound){
+    chatPanel.dataset.bound="1";
+    const kind=chatPanel.dataset.chatKind;
+    loadChat(kind,true); // historial + support_touch (soporte) + marcar leídos
+    chatPanel.querySelector("[data-wa-back]")?.addEventListener("click",()=>{
+      if(vrekRoute().startsWith("app"))vrekGo("app/perfiles");
+      else{state.section="resumen";renderAccount();}
+    });
+    const box=chatPanel.querySelector("[data-wa-msgs]");
+    chatPanel.querySelector("[data-wa-down]")?.addEventListener("click",()=>box?.scrollTo({top:box.scrollHeight,behavior:"smooth"}));
+    box?.addEventListener("scroll",()=>{
+      const down=chatPanel.querySelector("[data-wa-down]");
+      if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);
+    });
+    chatPanel.querySelectorAll("[data-wa-chip]").forEach(b=>b.addEventListener("click",()=>sendChat("support",b.dataset.waChip)));
+    const waInput=chatPanel.querySelector("[data-wa-form] textarea");
+    if(waInput){
+      const grow=()=>{waInput.style.height="auto";waInput.style.height=Math.min(waInput.scrollHeight,132)+"px";};
+      waInput.addEventListener("input",grow);
+      waInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatPanel.querySelector("[data-wa-form]")?.requestSubmit();}});
+      const emojis=["😊","😄","🙏","👍","❤️","😅"];let ei=0;
+      chatPanel.querySelector("[data-wa-emoji]")?.addEventListener("click",()=>{waInput.value+=emojis[ei++%emojis.length];grow();waInput.focus();});
+      setTimeout(()=>{gotoChat(kind);grow();},60);
+    }
+    const waFile=chatPanel.querySelector("[data-wa-file]");
+    chatPanel.querySelector("[data-wa-attach]")?.addEventListener("click",()=>{
+      if(!state.user){toast("Inicia sesión para enviar imágenes.",true);vrekGo("cuenta");return;}
+      waFile?.click();
+    });
+    waFile?.addEventListener("change",()=>{
+      const file=waFile.files?.[0];waFile.value="";
+      if(file)setPendingChatImage(chatPanel,kind,file);
+    });
+    chatPanel.querySelector("[data-wa-preview]")?.addEventListener("click",e=>{
+      if(e.target.closest("[data-wa-preview-remove]"))clearPendingChatImage(chatPanel,kind);
+    });
+    waInput?.addEventListener("paste",e=>{
+      const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith("image/"));
+      if(file){e.preventDefault();setPendingChatImage(chatPanel,kind,file);}
+    });
+    renderChatPreview(chatPanel,kind);
+    chatPanel.querySelector("[data-wa-form]")?.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")||"").trim();
+      const pending=state.chats[kind].pendingImage;
+      if(text.length<1&&!pending)return;
+      if(pending&&!state.user){toast("Inicia sesión para enviar imágenes.",true);vrekGo("cuenta");return;}
+      if(btn)btn.disabled=true;e.target.reset();
+      const ta=e.target.querySelector("textarea");if(ta)ta.style.height="auto";
+      // La URL blob pasa a la burbuja: no se revoca al limpiar la vista previa.
+      if(pending)clearPendingChatImage(chatPanel,kind,false);
+      try{await sendChat(kind,text,null,pending?{file:pending.file,url:pending.url}:{});}
+      finally{if(btn)btn.disabled=false;paintChat(kind);
+        const input=chatPanel.querySelector("[data-wa-form] textarea");
+        if(input)input.focus({preventScroll:true});}
+    });
   }
   $("#feedback-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     const category=String(f.get("category")),message=String(f.get("message")).trim();if(message.length<2){busy(btn,false);return;}
+    if(!state.user){busy(btn,false);toast("Inicia sesión para hablar con soporte.",true);vrekGo("cuenta");return;}
     try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category,message,platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
       if(error)throw error;e.target.reset();toast("Queja enviada, soporte te responde ahora");
       state.section="soporte";if(vrekRoute().startsWith("app")){history.pushState(null,"","/app/config/soporte");renderApp();}else renderAccount();
-      // Directo a hablar con la IA en tiempo real, ahí mismo
+      // Directo a hablar con soporte en tiempo real, ahí mismo
       await askSupport(`Acabo de enviar una ${category==="queja"?"queja":category==="idea"?"idea":category==="error"?"reporte de error":"mensaje"} desde la web: ${message}`,message);
-      await loadAccount(false);state.section="soporte";if(!vrekRoute().startsWith("app"))renderAccount();paintSupport(false);gotoSupport();
+      await loadAccount(false);state.section="soporte";paintChat("support");gotoChat("support");
     }catch(err){fail(err);}finally{busy(btn,false);}});
-  $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;if(btn)btn.disabled=true;e.target.reset();const ta=$("#support-form textarea");if(ta)ta.style.height="auto";
-    try{await askSupport(text);}finally{if(btn)btn.disabled=false;paintSupport(false);const input=$("#support-form textarea");if(input)input.focus({preventScroll:true});}});
 }
 function bindDevForms(){
   $("#dev-apply-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
@@ -2382,7 +3146,7 @@ function bindDevForms(){
       toast(row.status==="borrador"?"Borrador guardado":"Enviado a revisión");state.dev.checked=false;await loadDev();renderDev();
     }catch(err){fail(err);}finally{busy(btn,false);}});
 }
-function openDialog(html){$("#dialog-body").innerHTML=html;const d=$("#vrek-dialog");if(!d.open)d.showModal();}
+function openDialog(html){$("#dialog-body").innerHTML=html+'<p class="form-error" id="dialog-error"></p>';const d=$("#vrek-dialog");if(!d.open)d.showModal();}
 function closeDialog(){$("#vrek-dialog").close();}
 let editingProfile=null,editingAvatar="ember",editingColor="red";
 function profileEditor(p=null){
@@ -2476,6 +3240,12 @@ document.addEventListener("click",async e=>{
       promptDialog("Recuperar contraseña","Tu correo",state.authEmail,async email=>{state.authEmail=email.toLowerCase();await callAuthCode({action:"send",email:state.authEmail,purpose:"reset"});state.authStep="code";renderAccount();toast("Código enviado a tu correo.");});}
     else if(a==="auth-resend"){await callAuthCode({action:"send",email:state.authEmail,purpose:state.authPurpose});toast("Código reenviado");}
     else if(a==="section"){state.section=el.dataset.section;renderAccount();window.scrollTo({top:0,behavior:"smooth"});}
+    else if(a==="chat-retry"){
+      const kind=el.dataset.kind==="direct"?"direct":"support",c=state.chats[kind];
+      const failed=c.msgs.find(m=>String(m.id)===String(el.dataset.id));
+      if(failed){setChatMsgs(kind,c.msgs.filter(m=>m!==failed&&m.role!=="system"));paintChat(kind);
+        await sendChat(kind,failed.content,null,{file:failed.imageFile||null,imagePath:failed.imagePath||null,imageUrl:failed.imageUrl||null});}
+    }
     else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
     else if(a==="signout"){await sb.auth.signOut();}
     else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else vrekGo("cuenta");}
@@ -2650,6 +3420,7 @@ function appShell(active,body){
    <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
    <a class="download-app-btn" href="/descargas">Descargar app</a>
+   ${state.user?bellHTML():""}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    <a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
   <main class="app-main">${body}</main>
@@ -2670,15 +3441,21 @@ const CONFIG_CATS=[
  ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
  ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
  ["seguridad","Cuenta y seguridad","Cambiar contraseña y correo","lock"],
+ ["vorek","VOREK","Habla directo con VOREK","message"],
  ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
+  const cats=state.user?CONFIG_CATS:CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug));
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
-   <div class="config-list" id="config-list">${CONFIG_CATS.map(([slug,name,desc,d])=>`<a class="config-row" href="/app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span><span class="chev">${lic("chevR",20)}</span></a>`).join("")}
+   <div class="config-list" id="config-list">${cats.map(([slug,name,desc,d])=>{
+     const unread=slug==="vorek"?notifState.chatUnread.direct:slug==="soporte"?notifState.chatUnread.support:0;
+     const badge=(slug==="vorek"||slug==="soporte")?`<span class="config-badge" data-chat-unread="${slug==="vorek"?"direct":"support"}" ${unread?"":"hidden"}>${unread>99?"99+":unread}</span>`:"";
+     return `<a class="config-row" href="/app/config/${slug}" data-search="${esc((name+" "+desc).toLowerCase())}"><span class="config-ico">${cfgIco(d)}</span><span><b>${name}</b><span>${desc}</span></span>${badge}<span class="chev">${lic("chevR",20)}</span></a>`;
+   }).join("")}
    <div class="config-empty" id="config-empty">Ningún ajuste coincide.</div></div>
    <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
 }
@@ -2688,6 +3465,9 @@ function profilesGridHTML(){
   ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">${lic("plus",30)}</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
 }
 function configPageHTML(slug){
+  if(!state.user){
+    return `<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>La configuración, las notificaciones y los chats con VOREK y soporte son de tu cuenta. Inicia sesión para seguir tu conversación en la web, la PC y Android.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta">Iniciar sesión</a><a class="btn" href="/cuenta/registro">Crear cuenta</a></div></div></div>`;
+  }
   const cat=CONFIG_CATS.find(c=>c[0]===slug)||CONFIG_CATS[0];
   let inner="";
   if(slug==="apariencia")inner=settingsHTML("Apariencia");
@@ -2712,7 +3492,8 @@ function configPageHTML(slug){
   }
   else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
-  else if(slug==="soporte")return supportHTML();
+  else if(slug==="vorek")return chatHTML("direct");
+  else if(slug==="soporte")return chatHTML("support");
   else if(slug==="ayuda")inner=privacyHTML();
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
@@ -2744,11 +3525,16 @@ function exploreRow(title,items){
 }
 async function renderApp(){
   const root=$("#app-root");if(!root)return;
+  const openChat=document.querySelector(".wa-chat[data-chat-kind]");
+  if(openChat&&state.user){
+    const want=openChat.dataset.chatKind==="direct"?"app/config/vorek":"app/config/soporte";
+    if(vrekRoute()===want)return; // mismo chat: conservar texto, scroll y estado
+  }
   if(!state.user&&!sessionStorage.getItem("vrek-guest")){vrekGo("cuenta");return;}
   if(!state.user){state.profiles=[{id:"guest",name:"Invitado",avatar:"ember",color:"red",is_main:true,is_kids:false}];state.profileId="guest";state.library=[];state.history=[];state.progress=[];}
-  if(state.user&&sessionStorage.getItem("vrek-pick-profile")){
+  if(state.user&&sessionStorage.getItem("vrek-pick-profile")&&vrekRoute()==="app"){
     if(!state.profiles.length)await loadAccount(false);
-    hideBootSplash();root.innerHTML=`<div class="pick-wrap"><img class="pick-logo" src="/assets/logo.png?v=2" alt="VREK">
+    hideBootSplash();root.innerHTML=`<div class="pick-wrap">${bellHTML("pick-bell")}<img class="pick-logo" src="/assets/logo.png?v=2" alt="VREK">
       <h1>Elige tu perfil</h1>
       <div class="pick-grid">${state.profiles.map(x=>`<button class="pick-card" data-action="profile-pick" data-id="${x.id}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.has_pin?`<span>PIN</span>`:""}</button>`).join("")}
       ${state.profiles.length<5?`<button class="pick-card pick-add" data-action="profile-add"><span class="pick-plus">${lic("plus",34)}</span><b>Añadir</b></button>`:""}</div>
@@ -2757,7 +3543,8 @@ async function renderApp(){
   }
   const parts=vrekRoute().replace(/^app\/?/,"").split("/").filter(Boolean);
   const page=parts[0]||"inicio";
-  if(!appState.catalog?.items?.length){
+  const needsCatalog=!["config","perfiles","ajustes"].includes(page);
+  if(needsCatalog&&!appState.catalog?.items?.length){
     root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`);
     await loadCatalog();
     if(vrekRoute()&&!vrekRoute().startsWith("app"))return; // navegó fuera mientras cargaba
@@ -3098,11 +3885,20 @@ async function initAuth(){
   if(!state.user&&(vrekRoute().startsWith("app")||(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)))sessionStorage.setItem("vrek-guest","1");
   if(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)vrekGo("app");
   updateNav();setView();
-  if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();setView();}
+  if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();loadNotifications();setView();}
   sb.auth.onAuthStateChange(async(_event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
+    if(changed){
+      for(const kind of ["support","direct"]){
+        state.chats[kind]={msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null};
+      }
+      window.__supportChat=[];window.__directChat=[];chatImgCache.clear();
+      notifState.db=[];notifState.chatUnread={support:0,direct:0};
+      if(!next)clearNotificationsOnSignOut();
+    }
     updateNav();setupRealtime();
     if(next&&changed){state.forceMainProfile=true;await loadAccount(false);await loadDev().catch(()=>{});}
+    if(next)loadNotifications();
     if(!next){state.profiles=[];state.library=[];state.history=[];state.progress=[];}
     setView();
   });
