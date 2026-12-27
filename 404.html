@@ -3542,6 +3542,9 @@ async function searchRemote(q){
 }
 const kidsFilter=items=>profile()?.is_kids?items.filter(x=>!/(horror|thriller|crime|adult)/i.test((x.genres||[]).join(" "))):items;
 const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
+// Fuera de la pantalla de Inicio por pedido de Frailin (sigue en Buscar/categorías/detalle).
+const HOME_HIDDEN=new Set(["movie:1559982"]); // Dulce Destino
+const homeVisible=x=>!!x&&!HOME_HIDDEN.has(x.type+":"+x.id)&&normSearch(x.title)!=="dulce destino";
 function appCard(x){
   return `<a class="app-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<picture>${x.backdrop?`<source media="(orientation:landscape)" srcset="${esc(x.backdrop)}">`:""}<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt=""></picture>`:esc(x.title)}</div>
@@ -3710,22 +3713,23 @@ async function renderApp(){
   const cont=state.progress.filter(x=>!x.completed).map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
   let body="",active="Inicio";
   if(page==="inicio"){
-    const famous=kidsFilter(items).filter(x=>x.type==="movie"&&x.backdrop&&x.overview&&(x.votes||0)>=5000&&(x.rating||0)>=6.8).sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0))).slice(0,8);
-    const hero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(items).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||items[0]);
+    const homeItems=items.filter(homeVisible);
+    const famous=kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop&&x.overview&&(x.votes||0)>=5000&&(x.rating||0)>=6.8).sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0))).slice(0,8);
+    const hero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||homeItems[0]);
     ensureHeroLogo(hero);
     body=heroHTML(hero)
-      +appRow("Continuar viendo",cont,"Tu progreso, tal como lo dejaste")
-      +exploreRow("Para ti",recommendedItems(items))
-      +appRow("Tendencias ahora",kidsFilter(items).slice(0,24))
-      +appRow("Películas",byType(items,"movie"))
-      +appRow("Series",byType(items,"tv"))
-      +appRow("Anime",byType(items,"anime"))
-      +appRow("Novelas",byType(items,"novel"))
-      +appRow("WWE",byType(items,"wwe"))
-      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean))
-      +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(items).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
+      +appRow("Continuar viendo",cont.filter(homeVisible),"Tu progreso, tal como lo dejaste")
+      +exploreRow("Para ti",recommendedItems(homeItems))
+      +appRow("Tendencias ahora",kidsFilter(homeItems).slice(0,24))
+      +appRow("Películas",byType(homeItems,"movie"))
+      +appRow("Series",byType(homeItems,"tv"))
+      +appRow("Anime",byType(homeItems,"anime"))
+      +appRow("Novelas",byType(homeItems,"novel"))
+      +appRow("WWE",byType(homeItems,"wwe"))
+      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(homeVisible))
+      +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
       +infiniteSentinel();
-    if(!items.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div></div>`;
+    if(!homeItems.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div></div>`;
   }
   else if(page==="explorar"){
     active="Explorar";
