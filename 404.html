@@ -1466,6 +1466,8 @@ img{background:rgba(255,255,255,.04)}
 /* Héroe PC: rojo a la izquierda, círculos perfectos, favoritos */
 .app-hero .app-btn.circle{aspect-ratio:1/1;padding:0!important;display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%}
 .app-hero .app-btn.circle svg{display:block}
+.hero-logo{display:block;max-width:min(82%,470px);max-height:150px;width:auto;height:auto;object-fit:contain;object-position:left bottom;margin:14px 0 16px;filter:drop-shadow(0 10px 28px rgba(0,0,0,.65))}
+@media (orientation:portrait){.hero-logo{margin-left:auto;margin-right:auto;object-position:center bottom;max-width:min(86%,420px);max-height:128px}}
 @media (orientation:landscape) and (min-width:1024px){
   .app-hero .app-actions{justify-content:flex-start}
   .app-hero .app-btn.red{order:1}
@@ -2309,7 +2311,7 @@ const CATS=[
 const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 const imgSize=(u,kind)=>{if(!u)return u;u=String(u);
-  if(u.includes("image.tmdb.org/t/p/"))return u.replace(/\/t\/p\/[^/]+\//,"/t/p/"+(kind==="hero"?"w1280":kind==="logo"?"w300":"w342")+"/");
+  if(u.includes("image.tmdb.org/t/p/"))return u.replace(/\/t\/p\/[^/]+\//,"/t/p/"+(kind==="hero"?"w1280":kind==="logo"?"w500":"w342")+"/");
   if(kind!=="hero")u=u.replace("/original_untouched/","/medium_portrait/");
   return u;};
 function normItem(x,source){
@@ -2433,7 +2435,7 @@ function inLibrary(kind,x){return state.library.some(y=>y.kind===kind&&String(y.
 function heroHTML(x){
   if(!x)return "";
   return `<div class="app-hero">${x.backdrop?`<img class="bgimg" fetchpriority="high" decoding="async" src="${esc(x.backdrop)}" alt="">`:""}
-   <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
+   <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span>${x.logo?`<img class="hero-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1 class="hero-title" data-hero-key="${esc(x.type)}:${esc(x.id)}">${esc(x.title)}</h1>`}
    <div class="app-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
    <div class="app-actions"><button class="app-btn circle hero-fav ${inLibrary("favorite",x)?"on":""}" aria-label="Favoritos" title="Favoritos" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic("heart",22,inLibrary("favorite",x))}</button><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
@@ -2563,6 +2565,7 @@ async function renderApp(){
   if(page==="inicio"){
     const famous=kidsFilter(items).filter(x=>x.type==="movie"&&x.backdrop&&x.overview&&(x.votes||0)>=5000&&(x.rating||0)>=6.8).sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0))).slice(0,8);
     const hero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(items).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||items[0]);
+    ensureHeroLogo(hero);
     body=heroHTML(hero)
       +appRow("Continuar viendo",cont,"Tu progreso, tal como lo dejaste")
       +exploreRow("Para ti",recommendedItems(items))
@@ -2725,6 +2728,20 @@ async function loadMoreCatalog(){
 }
 function infiniteSentinel(){
   return appState.noMore?"":`<div id="infinite-sentinel" style="padding:34px 0 10px;text-align:center;color:#a8a8a2;font-size:14px"><span></span></div>`;
+}
+async function ensureHeroLogo(x){
+  if(!x||x.logo||x.source!=="tmdb")return;
+  const key=x.type+":"+x.id;
+  if(appState.heroLogoKey===key)return;
+  appState.heroLogoKey=key;
+  try{
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:x.type,id:x.id}});
+    const logo=data?.item?.logo?imgSize(data.item.logo,"logo"):null;
+    if(error||!logo)return;
+    x.logo=logo;
+    const el=document.querySelector(`.hero-title[data-hero-key="${CSS.escape(key)}"]`);
+    if(el){const img=document.createElement("img");img.className="hero-logo";img.src=logo;img.alt=x.title;el.replaceWith(img);}
+  }catch{}
 }
 async function loadDetail(base){
   try{
