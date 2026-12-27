@@ -2490,11 +2490,31 @@ async function ensureProfiles(){
   data=data||[];
   // Con sesión, Invitado no existe: ni se muestra, ni cuenta para el máximo, ni puede quedar activo.
   // Nunca crear un perfil automático con el correo/usuario: el principal es el perfil real de la cuenta.
-  const emailName=String(state.user.email||"").split("@")[0].toLowerCase();
+  const emailName=String(state.user.email||"").split("@")[0].trim().toLowerCase();
+  const norm=v=>String(v||"").trim().toLowerCase();
+  const isAuto=p=>isGuestProfile(p)||(!p.is_kids&&emailName&&norm(p.name)===emailName);
   let real=data.filter(p=>!isGuestProfile(p));
-  const adults=real.filter(p=>!p.is_kids);
-  // Si una versión anterior creó un perfil con el nombre del correo y ya hay otro adulto real, ese automático se ignora.
-  if(adults.length>1)real=real.filter(p=>p.is_kids||String(p.name||"").trim().toLowerCase()!==emailName);
+  const realAdults=real.filter(p=>!p.is_kids&&!isAuto(p));
+  // Si una versión anterior creó un perfil automático con el nombre del
+  // correo (o un Invitado en la nube) y ya hay un adulto real, ese extra
+  // se elimina de la nube: solo queda el perfil principal real.
+  if(realAdults.length){
+    const extras=data.filter(p=>isAuto(p)&&p.id!==realAdults[0].id);
+    for(const extra of extras){
+      for(const [table,keys] of [["library_items",["tmdb_id","type","kind"]],["watch_history",["tmdb_id","type","season","episode"]],["watch_progress",["tmdb_id","type","season","episode"]],["search_history",["query"]]]){
+        const r=await sb.from(table).select("*").eq("profile_id",extra.id);
+        for(const row of r.data||[]){const {id,created_at,...rest}=row;
+          await sb.from(table).upsert({...rest,user_id:state.user.id,profile_id:realAdults[0].id},{onConflict:`user_id,profile_id,${keys.join(",")}`,ignoreDuplicates:true}).then(()=>{},()=>{});}
+      }
+      await sb.from("profiles").delete().eq("id",extra.id).then(()=>{},()=>{});
+    }
+    if(extras.length)data=data.filter(p=>!extras.some(e=>e.id===p.id));
+    real=data.filter(p=>!isAuto(p));
+  }else{
+    // Único adulto con nombre de correo: es el principal, renombrado.
+    const only=real.find(p=>!p.is_kids&&norm(p.name)===emailName);
+    if(only){only.name="Principal";await sb.from("profiles").update({name:"Principal"}).eq("id",only.id).then(()=>{},()=>{});}
+  }
   if(!real.length){
     const rows=[{user_id:state.user.id,name:"Principal",avatar:"ember",color:"red",is_main:true,is_kids:false},
       {user_id:state.user.id,name:"Niños",avatar:"foto:13-ninos-panda",color:"white",is_main:false,is_kids:true}];
@@ -2502,8 +2522,13 @@ async function ensureProfiles(){
     real=r.data||[];
   }
   // Principal real: el marcado principal; si el marcado era Invitado, el adulto real más antiguo.
-  const main=real.find(p=>p.is_main&&!p.is_kids)||real.find(p=>!p.is_kids)||real[0];
-  if(main&&!main.is_main)main.is_main=true;
+  const main=real.find(p=>!p.is_kids)||real[0];
+  // Un solo principal en la base: el adulto real más antiguo.
+  if(main)for(const p of real){
+    const should=p.id===main.id;
+    if(Boolean(p.is_main)!==should){p.is_main=should;
+      sb.from("profiles").update({is_main:should}).eq("id",p.id).then(()=>{},()=>{});}
+  }
   state.profiles=real;
   if(state.forceMainProfile||!real.some(p=>p.id===state.profileId))state.profileId=main.id;
   state.forceMainProfile=false;
