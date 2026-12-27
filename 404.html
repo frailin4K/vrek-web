@@ -1546,6 +1546,66 @@ body[data-view="account"] .portal-shell:has(.auth-wrap){max-width:560px!importan
 @media(max-width:700px) and (orientation:portrait){.ld-head,.ld-hero{display:none!important}}
 @media(max-width:560px){.ld-actions .ld-btn{flex:1 1 100%}.ld-visual{min-height:250px}.ld-hero h1{font-size:46px}}
 </style>
+
+<style>
+/* Soporte: chat pantalla completa estilo mensajería */
+body:has(.wa-chat){overflow:hidden}
+body:has(.wa-chat) .toast{z-index:400}
+.wa-chat{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#0b141a;color:#e9edef;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:waIn .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes waIn{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:none}}
+.wa-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:#1f2c34;box-shadow:0 1px 0 rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.25);z-index:3}
+.wa-back{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#aebac1;cursor:pointer;transition:.18s}
+.wa-back:hover{background:rgba(255,255,255,.08);color:#fff}.wa-back:active{transform:scale(.92)}
+.wa-ava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ff4653,#a50712 68%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden}
+.wa-ava img{width:30px;height:auto;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+.wa-who{min-width:0;line-height:1.25}.wa-who b{display:block;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-status{display:block;font-size:13px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+.wa-status.typing{color:#25d366}
+.wa-head .wa-secure{margin-left:auto;display:flex;align-items:center;gap:7px;color:#8696a0;font-size:12.5px;font-weight:600;white-space:nowrap}
+.wa-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background-color:#0b141a;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.4px);background-size:34px 34px,58px 58px;background-position:0 0,17px 29px}
+.wa-body::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(720px 420px at 85% -5%,rgba(229,9,20,.13),transparent 65%),radial-gradient(620px 420px at 0% 110%,rgba(37,211,102,.06),transparent 65%)}
+#support-chat{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#support-chat::-webkit-scrollbar{width:6px}#support-chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}
+.wa-day{align-self:center;margin:2px 0 12px;padding:6px 13px;border-radius:8px;background:#182229;color:#8696a0;font-size:12.5px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.35);animation:waPop .3s ease both}
+.wa-note{align-self:center;max-width:min(560px,92%);margin:0 0 16px;padding:9px 14px;border-radius:10px;background:#182229;color:#ffd279;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35);animation:waPop .35s .05s ease both}
+.wa-row{display:flex;width:100%;animation:waMsg .28s cubic-bezier(.2,.9,.3,1.15) both}
+.wa-row.me{justify-content:flex-end}.wa-row.them{justify-content:flex-start}
+.wa-row.grouped{margin-top:-1px}.wa-row:not(.grouped){margin-top:9px}
+@keyframes waMsg{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes waPop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.wa-bubble{position:relative;max-width:min(620px,78%);padding:8px 10px 7px 12px;border-radius:10px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.35);user-select:text}
+.wa-row.them .wa-bubble{background:#1f2c34;border-top-left-radius:0}
+.wa-row.me .wa-bubble{background:linear-gradient(160deg,#9c1b2a,#7d1220);border-top-right-radius:0}
+.wa-row.them:not(.grouped) .wa-bubble::before{content:"";position:absolute;top:0;left:-8px;border:4px solid transparent;border-top-color:#1f2c34;border-right-color:#1f2c34}
+.wa-row.me:not(.grouped) .wa-bubble::before{content:"";position:absolute;top:0;right:-8px;border:4px solid transparent;border-top-color:#9c1b2a;border-left-color:#9c1b2a}
+.wa-meta{float:right;display:inline-flex;align-items:center;gap:4px;margin:10px 0 0 12px;font-size:11.5px;line-height:1;color:rgba(255,255,255,.62);user-select:none}
+.wa-ticks{display:inline-flex;color:rgba(255,255,255,.62)}.wa-ticks.read{color:#53bdeb}
+.wa-caret{display:inline-block;width:7px;height:15px;margin-left:3px;vertical-align:-2px;background:#25d366;border-radius:2px;animation:waBlink .8s steps(1) infinite}
+@keyframes waBlink{50%{opacity:0}}
+.wa-typing{display:inline-flex;align-items:center;gap:5px;padding:13px 15px!important}
+.wa-typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:waDot 1.2s ease-in-out infinite}
+.wa-typing i:nth-child(2){animation-delay:.15s}.wa-typing i:nth-child(3){animation-delay:.3s}
+@keyframes waDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.wa-chips{position:relative;display:flex;gap:8px;flex-wrap:wrap;padding:4px max(16px,calc((100vw - 980px)/2)) 10px;animation:waPop .35s ease both}
+.wa-chip{border:1px solid rgba(37,211,102,.45);background:rgba(31,44,52,.92);color:#d9fdd3;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:.18s}
+.wa-chip:hover{background:#24353f;transform:translateY(-1px)}.wa-chip:active{transform:scale(.96)}
+.wa-down{position:absolute;right:20px;bottom:96px;z-index:4;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#1f2c34;color:#aebac1;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px) scale(.9);transition:.22s}
+.wa-down.show{opacity:1;pointer-events:auto;transform:none}.wa-down:active{transform:scale(.92)}
+.wa-foot{position:relative;flex:0 0 auto;padding:8px max(12px,calc((100vw - 980px)/2)) calc(10px + env(safe-area-inset-bottom));background:transparent}
+#support-form{display:flex;align-items:flex-end;gap:9px}
+.wa-compose{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;background:#1f2c34;border-radius:26px;padding:5px 6px 5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:box-shadow .2s}
+.wa-compose:focus-within{box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 1.5px rgba(37,211,102,.55)}
+.wa-emoji{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;font-size:23px;cursor:pointer;transition:.18s}
+.wa-emoji:hover{background:rgba(255,255,255,.07)}.wa-emoji:active{transform:scale(.88) rotate(-8deg)}
+#support-form textarea{flex:1;min-width:0;max-height:132px;border:0;outline:0;resize:none;background:transparent;color:#e9edef;font:inherit;font-size:16px;line-height:1.4;padding:10px 4px;user-select:text}
+#support-form textarea::placeholder{color:#8696a0}
+.wa-send{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:0;border-radius:50%;background:#e50914;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(229,9,20,.4);transition:.2s cubic-bezier(.2,.9,.3,1.3)}
+.wa-send:hover{background:#ff2e3a;transform:scale(1.05)}.wa-send:active{transform:scale(.9)}
+.wa-send:disabled{opacity:.55;cursor:default;transform:none}
+.wa-send svg{margin-left:3px}
+@media(max-width:640px){.wa-bubble{max-width:86%;font-size:15px}.wa-head .wa-secure span{display:none}#support-chat{padding-left:14px;padding-right:14px}.wa-chips{padding-left:14px;padding-right:14px}.wa-foot{padding-left:8px;padding-right:8px}.wa-down{bottom:92px;right:14px}}
+@media(prefers-reduced-motion:reduce){.wa-chat,.wa-row,.wa-day,.wa-note,.wa-chips{animation:none}.wa-typing i{animation:none;opacity:.8}.wa-caret{animation:none}#support-chat{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -1745,6 +1805,8 @@ const LUCIDE={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
  chevR:'<path d="m9 18 6-6-6-6"/>',
  chevL:'<path d="m15 18-6-6 6-6"/>',
+ chevD:'<path d="m6 9 6 6 6-6"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  arrowR:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
  arrowUR:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
  play:'<path d="m6 3 14 9-14 9V3z"/>',
@@ -2030,10 +2092,41 @@ function accountDataHTML(){
   ${state.devices.length||state.presence.length?`<div class="list-rows">${state.devices.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.device_name||d.platform||"Dispositivo")}</b><span>${esc(d.platform||"")} · ${fmtDate(d.last_seen_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="devices" data-id="${d.id}">Quitar</button></div></div>`).join("")}
   ${state.presence.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.platform||"Dispositivo")} · VREK ${esc(d.app_version||"")}</b><span>Última vez ${fmtDate(d.last_seen)}</span></div></div>`).join("")}</div>`:empty("Sin dispositivos registrados todavía.")}</div>`;
 }
+const waTime=t=>{try{return new Date(t||Date.now()).toLocaleTimeString("es-DO",{hour:"numeric",minute:"2-digit"});}catch{return "";}};
+const waTicks=m=>m.role!=="user"?"":`<span class="wa-ticks ${m.status==="read"?"read":""}" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.status==="sending"?'<circle cx="9" cy="6" r="4.5"/><path d="M9 3.5V6l1.8 1.2"/>':'<path d="m1 6.5 3.2 3L10 3.5"/><path d="m7.5 9.5 1 .8L15 3.5"/>'}</svg></span>`;
+function waBubble(m,prev,partial=false){
+  const grouped=prev&&prev.role===m.role;
+  return `<div class="wa-row ${m.role==="user"?"me":"them"}${grouped?" grouped":""}"><div class="wa-bubble">${esc(m.content)}${partial?'<span class="wa-caret"></span>':""}<span class="wa-meta">${waTime(m.at)}${waTicks(m)}</span></div></div>`;
+}
+function waMsgsHTML(msgs,typing=false,partial=null){
+  let h=`<div class="wa-day">HOY</div><div class="wa-note">Este chat es solo para soporte de VREK. Nunca te pediremos tu contraseña, tu PIN ni códigos.</div>`;
+  if(!msgs.length&&partial===null)h+=waBubble({role:"assistant",content:"Hola, soy el soporte de VREK. Cuéntame qué pasó o qué quieres saber.",at:Date.now()},null);
+  msgs.forEach((m,i)=>{h+=waBubble(m,msgs[i-1]);});
+  if(partial!==null)h+=waBubble({role:"assistant",content:partial,at:Date.now()},msgs[msgs.length-1],true);
+  if(typing)h+=`<div class="wa-row them"><div class="wa-bubble wa-typing" aria-label="Soporte está escribiendo"><i></i><i></i><i></i></div></div>`;
+  return h;
+}
 function supportHTML(){
-  return `<div class="panel section-card" id="support-panel"><h3>Habla con soporte en tiempo real</h3><p class="small" style="margin-top:8px">Preguntas y quejas sobre VREK. Nunca te pediremos tu contraseña ni tu PIN.</p>
-  <div id="support-chat" aria-live="polite" style="margin-top:16px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto">${(window.__supportChat||[]).length?(window.__supportChat||[]).map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`}</div>
-  <form id="support-form" style="display:flex;gap:8px;margin-top:14px"><input class="input" name="message" maxlength="1000" placeholder="Escribe tu pregunta o queja…" aria-label="Mensaje para soporte" style="flex:1;min-width:0" required><button class="btn red">Enviar</button></form></div>`;
+  const msgs=window.__supportChat||[];
+  return `<section class="wa-chat" id="support-panel" aria-label="Chat de soporte de VREK">
+  <header class="wa-head">
+    <button type="button" class="wa-back" id="wa-back" aria-label="Volver">${lic("chevL",26)}</button>
+    <div class="wa-ava"><img src="/assets/logo.png?v=2" alt=""></div>
+    <div class="wa-who"><b>Soporte VREK</b><span class="wa-status" id="wa-status">en línea</span></div>
+    <div class="wa-secure">${lic("lock",16)}<span>Chat seguro</span></div>
+  </header>
+  <div class="wa-body">
+    <div id="support-chat" aria-live="polite">${waMsgsHTML(msgs)}</div>
+    ${msgs.length<2?`<div class="wa-chips" id="wa-chips">${["No puedo entrar a mi cuenta","Tengo un problema con un perfil","Quiero reportar un error","¿Cómo actualizo la app?"].map(q=>`<button type="button" class="wa-chip" data-wa-chip="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
+    <button type="button" class="wa-down" id="wa-down" aria-label="Ir al final">${lic("chevD",22)}</button>
+    <div class="wa-foot"><form id="support-form" autocomplete="off">
+      <div class="wa-compose">
+        <button type="button" class="wa-emoji" id="wa-emoji" aria-label="Añadir emoji">😊</button>
+        <textarea name="message" rows="1" maxlength="1000" placeholder="Escribe un mensaje" aria-label="Mensaje para soporte" required></textarea>
+      </div>
+      <button class="wa-send" aria-label="Enviar mensaje"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
+    </form></div>
+  </div></section>`;
 }
 function privacyHTML(){
   return `
@@ -2067,6 +2160,7 @@ function renderAccount(){
   const root=$("#account-root");if(!root)return;
   if(!state.user){root.innerHTML=authHTML();bindAuth();paintAuthBg();return;}
   const p=profile();
+  if(state.section==="soporte"){root.innerHTML=supportHTML();bindAccountForms();return;}
   root.innerHTML=`<div class="account-layout">
     <aside class="side"><div class="who">${p?avatarHTML(p):""}<div style="min-width:0"><b>${esc(p?.name||"VREK")}</b><span>${esc(state.user.email)}</span><span><span class="live-dot"></span>Sincronizado</span></div></div>
     <nav>${SECTIONS.map(([id,label])=>`<button class="${state.section===id?"on":""}" data-action="section" data-section="${id}"><span>${label}</span>${countFor(id)!==""?`<em>${countFor(id)}</em>`:""}</button>`).join("")}
@@ -2199,24 +2293,50 @@ function bindAccountForms(){
     }catch(err){e.target.checked=!e.target.checked;fail(err);}});
   const paintSupport=(typing=false,partial=null)=>{
     const box=$("#support-chat");if(!box)return;
-    const msgs=[...(window.__supportChat||[])];
-    if(partial!==null)msgs.push({role:"assistant",content:partial});
-    box.innerHTML=(msgs.length?msgs.map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0;white-space:pre-wrap">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`)+(typing?`<p class="small" aria-live="polite">Soporte está escribiendo…</p>`:"");
-    box.scrollTop=box.scrollHeight;};
-  const gotoSupport=()=>{const panel=$("#support-panel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});const input=$("#support-form input");if(input)setTimeout(()=>input.focus({preventScroll:true}),450);};
+    const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
+    box.innerHTML=waMsgsHTML(window.__supportChat||[],typing,partial);
+    const st=$("#wa-status");if(st){st.textContent=typing?"escribiendo…":"en línea";st.classList.toggle("typing",typing);}
+    if(nearBottom||typing||partial!==null)box.scrollTo({top:box.scrollHeight,behavior:partial!==null?"auto":"smooth"});
+    const down=$("#wa-down");if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);};
+  const gotoSupport=()=>{const input=$("#support-form textarea");if(input)setTimeout(()=>input.focus({preventScroll:true}),350);const box=$("#support-chat");if(box)box.scrollTop=box.scrollHeight;};
   const askSupport=async(text,display=null)=>{
-    window.__supportChat=[...(window.__supportChat||[]),{role:"user",content:display||text}];
+    const mine={role:"user",content:display||text,at:Date.now(),status:"sending"};
+    window.__supportChat=[...(window.__supportChat||[]),mine];
+    $("#wa-chips")?.remove();
     paintSupport(true);gotoSupport();
     let reply;
-    try{const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:text,history:(window.__supportChat||[]).slice(0,-1),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"web"}});
+    try{const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:text,history:(window.__supportChat||[]).slice(0,-1).map(m=>({role:m.role,content:m.content})),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"web"}});
       if(error)throw error;
       reply=data?.reply||"Recibí tu mensaje. Cuéntame un poco más para ayudarte mejor.";
-    }catch{reply="Tu queja quedó registrada, pero ahora mismo no pude responder en vivo. Te contestamos debajo de tu mensaje.";}
-    // Respuesta en tiempo real: se va escribiendo en pantalla
+    }catch{reply="Tu mensaje quedó registrado, pero ahora mismo no pude responder en vivo. Te contestamos debajo de tu queja.";}
+    mine.status="read";
     const words=String(reply).split(/(\s+)/);let shown="";
-    for(const w of words){shown+=w;paintSupport(false,shown);await new Promise(r=>setTimeout(r,18));}
-    window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply}];
+    for(const w of words){shown+=w;paintSupport(false,shown);await new Promise(r=>setTimeout(r,16));}
+    window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply,at:Date.now()}];
     paintSupport(false);};
+  // Historial real del chat al abrir
+  if($("#support-chat")&&!window.__supportLoaded&&state.user){
+    window.__supportLoaded=true;
+    sb.from("support_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(80)
+      .then(({data})=>{if(data?.length&&!(window.__supportChat||[]).length){window.__supportChat=data.map(m=>({role:m.role==="user"?"user":"assistant",content:m.content,at:m.created_at,status:"read"}));paintSupport(false);gotoSupport();}})
+      .catch(()=>{});
+  }
+  $("#wa-back")?.addEventListener("click",()=>{
+    if(vrekRoute().startsWith("app"))vrekGo("app/perfiles");
+    else{state.section="resumen";renderAccount();}
+  });
+  $("#wa-down")?.addEventListener("click",()=>{const box=$("#support-chat");box?.scrollTo({top:box.scrollHeight,behavior:"smooth"});});
+  $("#support-chat")?.addEventListener("scroll",e=>{const box=e.target,down=$("#wa-down");if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);});
+  document.querySelectorAll("[data-wa-chip]").forEach(b=>b.addEventListener("click",()=>askSupport(b.dataset.waChip)));
+  const waInput=$("#support-form textarea");
+  if(waInput){
+    const grow=()=>{waInput.style.height="auto";waInput.style.height=Math.min(waInput.scrollHeight,132)+"px";};
+    waInput.addEventListener("input",grow);
+    waInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#support-form")?.requestSubmit();}});
+    const emojis=["😊","😄","🙏","👍","❤️","😅"];let ei=0;
+    $("#wa-emoji")?.addEventListener("click",()=>{waInput.value+=emojis[ei++%emojis.length];grow();waInput.focus();});
+    setTimeout(()=>{gotoSupport();grow();},60);
+  }
   $("#feedback-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     const category=String(f.get("category")),message=String(f.get("message")).trim();if(message.length<2){busy(btn,false);return;}
     try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category,message,platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
@@ -2226,8 +2346,8 @@ function bindAccountForms(){
       await askSupport(`Acabo de enviar una ${category==="queja"?"queja":category==="idea"?"idea":category==="error"?"reporte de error":"mensaje"} desde la web: ${message}`,message);
       await loadAccount(false);state.section="soporte";if(!vrekRoute().startsWith("app"))renderAccount();paintSupport(false);gotoSupport();
     }catch(err){fail(err);}finally{busy(btn,false);}});
-  $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;busy(btn);e.target.reset();
-    try{await askSupport(text);}finally{busy(btn,false);paintSupport(false);const input=$("#support-form input");if(input)input.focus({preventScroll:true});}});
+  $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;if(btn)btn.disabled=true;e.target.reset();const ta=$("#support-form textarea");if(ta)ta.style.height="auto";
+    try{await askSupport(text);}finally{if(btn)btn.disabled=false;paintSupport(false);const input=$("#support-form textarea");if(input)input.focus({preventScroll:true});}});
 }
 function bindDevForms(){
   $("#dev-apply-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
@@ -2574,7 +2694,7 @@ function configPageHTML(slug){
   }
   else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
-  else if(slug==="soporte")inner=supportHTML();
+  else if(slug==="soporte")return supportHTML();
   else if(slug==="ayuda")inner=privacyHTML();
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
