@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="vrek-press-css">html{-webkit-tap-highlight-color:transparent}button,a,[role=button],[data-action],[data-app-action],input[type=submit],input[type=button],label,summary{touch-action:manipulation}.vrek-press{transform:scale(.94)!important;filter:brightness(1.35)!important;transition:transform .03s ease-out,filter .03s ease-out!important}.vrek-press-soft{transform:scale(.985)!important;filter:brightness(1.18)!important;transition:transform .03s ease-out,filter .03s ease-out!important}@media(prefers-reduced-motion:reduce){.vrek-press,.vrek-press-soft{transform:none!important}}</style>
+<script id="vrek-press-js">(()=>{const SEL='button,a,[role="button"],[data-action],[data-app-action],input[type="submit"],input[type="button"],label,summary';let cur=null,t0=0;
+function release(now){if(!cur)return;const el=cur;cur=null;const wait=now?0:Math.max(0,120-(performance.now()-t0));setTimeout(()=>el.classList.remove("vrek-press","vrek-press-soft"),wait);}
+function press(el){if(!el||el.disabled)return;release(true);cur=el;t0=performance.now();el.classList.add(el.offsetWidth>200?"vrek-press-soft":"vrek-press");}
+document.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.target;if(!t.closest)return;if(t.closest('input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),textarea,select'))return;press(t.closest(SEL));},{capture:true,passive:true});
+["pointerup","pointercancel"].forEach(ev=>window.addEventListener(ev,()=>release(false),{capture:true,passive:true}));
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target.closest){const el=e.target.closest(SEL);if(el){press(el);setTimeout(()=>release(false),140);}}},true);})();</script>
 <base href="/">
 <title>VREK</title>
 <script>
@@ -4085,6 +4092,7 @@ document.addEventListener("click",async e=>{
     }
     else if(a==="rate"){
       const stars=Number(el.dataset.stars),title=el.dataset.title;
+      const box=el.parentElement;if(box){const kids=[...box.children];const was=kids.filter(b=>b.classList.contains("on")).length===stars;kids.forEach(b=>b.classList.toggle("on",!was&&Number(b.dataset.stars)<=stars));}
       await saveExtras(x=>{if(x.ratings[title]===stars)delete x.ratings[title];else x.ratings[title]=stars;});
       renderApp();
     }
@@ -4098,6 +4106,8 @@ document.addEventListener("click",async e=>{
     else if(a==="toggle-list"){
       const x=findItem(el.dataset.type,el.dataset.id);if(!x||!profile())return;
       const kind=el.dataset.kind;
+      el.classList.toggle("on"); /* respuesta visual inmediata, sin esperar al servidor */
+      try{
       if(inLibrary(kind,x)){
         const row=state.library.find(y=>y.kind===kind&&String(y.tmdb_id)===String(x.id)&&y.type===x.type);
         const {error}=await sb.from("library_items").delete().eq("id",row.id);if(error)throw error;
@@ -4107,6 +4117,7 @@ document.addEventListener("click",async e=>{
         if(error)throw error;toast(kind==="list"?"Guardado en Mi lista":"Guardado en Favoritos");
       }
       await loadAccount(false);renderApp();
+      }catch(e){el.classList.toggle("on");throw e;}
     }
     else if(a==="play"){
       const type=el.dataset.type;const id=el.dataset.id;const x=findItem(type,id);
