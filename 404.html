@@ -3645,7 +3645,7 @@ function appRow(title,items,sub=""){
   <div class="app-rail">${items.slice(0,24).map(appCard).join("")}</div></section>`;
 }
 function inLibrary(kind,x){return state.library.some(y=>y.kind===kind&&String(y.tmdb_id)===String(x.id)&&y.type===x.type);}
-function heroHTML(x){
+function heroHTML(x,idx=0,total=1){
   if(!x)return "";
   return `<div class="app-hero">${x.backdrop?`<img class="bgimg" fetchpriority="high" decoding="async" src="${esc(x.backdrop)}" alt="">`:""}
    <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span>${x.logo?`<img class="hero-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1 class="hero-title" data-hero-key="${esc(x.type)}:${esc(x.id)}">${esc(x.title)}</h1>`}
@@ -3653,7 +3653,7 @@ function heroHTML(x){
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
    <div class="app-actions"><button class="app-btn circle hero-fav ${inLibrary("favorite",x)?"on":""}" aria-label="Favoritos" title="Favoritos" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic("heart",22,inLibrary("favorite",x))}</button><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
    <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
-   </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
+   </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
@@ -3803,9 +3803,13 @@ async function renderApp(){
     // La portada fijada en Admin manda, salvo en perfil Ninos si no es apta.
     const pinned=await loadPinnedHero();
     const pinnedOk=pinned&&pinned.backdrop&&kidsFilter([pinned]).length===1;
-    const hero=pinnedOk?pinned:autoHero;
+    // Portada automatica: rota entre las famosas; la fijada en Admin queda fija.
+    const heroList=pinnedOk?[pinned]:(famous.length?famous.slice(0,5):[autoHero].filter(Boolean));
+    appState.heroIdx=((appState.heroIdx||0)%Math.max(1,heroList.length)+heroList.length)%Math.max(1,heroList.length);
+    const hero=heroList[appState.heroIdx];
+    window.__vrekHeroList=heroList;
     ensureHeroLogo(hero);
-    body=heroHTML(hero)
+    body=heroHTML(hero,appState.heroIdx,heroList.length)
       +appRow("Continuar viendo",cont.filter(homeVisible),"Tu progreso, tal como lo dejaste")
       +exploreRow("Para ti",recommendedItems(homeItems))
       +appRow("Tendencias ahora",kidsFilter(homeItems).slice(0,24))
@@ -4459,6 +4463,118 @@ initAuth().catch(e=>{console.error(e);setView();});
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&modal&&modal.classList.contains("open"))vaClosePlayer();
   });
+})();
+</script>
+
+
+<style>
+/* Botones de desplazar filas: degradado negro desde el borde */
+.rail-wrap{position:relative}
+.rail-btn{position:absolute;top:0;bottom:10px;z-index:5;width:76px;border:0;padding:0;cursor:pointer;display:flex;align-items:center;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease;background:transparent}
+.rail-btn svg{width:38px;height:38px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.9));transition:transform .2s ease}
+.rail-btn.prev{left:0;justify-content:flex-start;padding-left:6px;background:linear-gradient(to right,rgba(0,0,0,.92) 0%,rgba(0,0,0,.65) 45%,rgba(0,0,0,0) 100%)}
+.rail-btn.next{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(to left,rgba(0,0,0,.92) 0%,rgba(0,0,0,.65) 45%,rgba(0,0,0,0) 100%)}
+.rail-wrap:hover .rail-btn.can,.rail-btn.can:focus-visible{opacity:1;pointer-events:auto}
+.rail-btn:hover svg{transform:scale(1.18)}
+.rail-btn:active svg{transform:scale(1.02)}
+@media(hover:none){.rail-btn{display:none}}
+/* Indicadores de portada: barra que se llena con el tiempo restante */
+.hero-dots{align-items:center}
+.hero-dot{position:relative;width:22px;height:14px;padding:0;border:0;background:transparent;cursor:pointer}
+.hero-dot::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:rgba(255,255,255,.35)}
+.hero-dot.on{width:44px}
+.hero-dot-fill{position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;width:0;border-radius:2px;background:var(--red2,#e50914)}
+.hero-dot.on .hero-dot-fill{animation:heroDotFill var(--hero-ms,8000ms) linear forwards}
+.hero-dots.paused .hero-dot.on .hero-dot-fill{animation-play-state:paused}
+@keyframes heroDotFill{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){.hero-dot.on .hero-dot-fill{animation:none;width:100%}}
+</style>
+<script>
+(function(){
+  var HERO_MS=8000;
+  var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* --- Botones de desplazar en cada fila --- */
+  function chev(dir){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?"M14.5 5 8 12l6.5 7":"M9.5 5 16 12l-6.5 7")+'"/></svg>';}
+  function syncBtns(rail,prev,next){
+    var max=rail.scrollWidth-rail.clientWidth;
+    prev.classList.toggle("can",rail.scrollLeft>8);
+    next.classList.toggle("can",rail.scrollLeft<max-8);
+  }
+  function enhanceRail(rail){
+    if(rail.dataset.railBtns||!rail.parentNode)return;
+    rail.dataset.railBtns="1";
+    var wrap=document.createElement("div");wrap.className="rail-wrap";
+    rail.parentNode.insertBefore(wrap,rail);wrap.appendChild(rail);
+    var prev=document.createElement("button"),next=document.createElement("button");
+    prev.type=next.type="button";prev.className="rail-btn prev";next.className="rail-btn next";
+    prev.setAttribute("aria-label","Desplazar a la izquierda");next.setAttribute("aria-label","Desplazar a la derecha");
+    prev.innerHTML=chev(-1);next.innerHTML=chev(1);
+    wrap.appendChild(prev);wrap.appendChild(next);
+    function go(dir){rail.scrollBy({left:dir*Math.max(320,rail.clientWidth*0.82),behavior:reduced?"auto":"smooth"});}
+    prev.addEventListener("click",function(){go(-1);});
+    next.addEventListener("click",function(){go(1);});
+    rail.addEventListener("scroll",function(){syncBtns(rail,prev,next);},{passive:true});
+    if(window.ResizeObserver)new ResizeObserver(function(){syncBtns(rail,prev,next);}).observe(rail);
+    syncBtns(rail,prev,next);setTimeout(function(){syncBtns(rail,prev,next);},350);
+  }
+  function scanRails(){document.querySelectorAll(".app-rail,.explore-rail,.cast-rail").forEach(enhanceRail);}
+  /* --- Portada: rotacion con indicador de tiempo restante --- */
+  var heroTimer=null,heroDeadline=0,heroRemaining=HERO_MS,heroPaused=false,currentHeroEl=null;
+  function heroList(){return window.__vrekHeroList||[];}
+  function stopHero(){if(heroTimer){clearTimeout(heroTimer);heroTimer=null;}}
+  function armHero(ms){
+    stopHero();heroRemaining=ms;heroDeadline=Date.now()+ms;
+    if(heroPaused||reduced||heroList().length<2)return;
+    heroTimer=setTimeout(function(){goHero(((typeof appState!=="undefined"?appState.heroIdx||0:0)+1)%heroList().length);},ms);
+  }
+  function goHero(idx){
+    var list=heroList();if(!list.length)return;
+    idx=((idx%list.length)+list.length)%list.length;
+    if(typeof appState!=="undefined")appState.heroIdx=idx;
+    var old=document.querySelector(".app-hero");if(!old)return;
+    try{ensureHeroLogo(list[idx]);}catch(e){}
+    var tmp=document.createElement("div");tmp.innerHTML=heroHTML(list[idx],idx,list.length);
+    var fresh=tmp.firstElementChild;if(!fresh)return;
+    old.replaceWith(fresh);currentHeroEl=fresh;
+    bindHero(fresh);armHero(HERO_MS);
+  }
+  function setPaused(p,heroEl){
+    if(heroPaused===p)return;heroPaused=p;
+    var dots=heroEl&&heroEl.querySelector(".hero-dots");
+    if(dots)dots.classList.toggle("paused",p);
+    if(p){heroRemaining=Math.max(400,heroDeadline-Date.now());stopHero();}
+    else armHero(heroRemaining);
+  }
+  function bindHero(heroEl){
+    if(!heroEl||heroEl.dataset.heroBound)return;heroEl.dataset.heroBound="1";
+    heroEl.style.setProperty("--hero-ms",HERO_MS+"ms");
+    var dots=heroEl.querySelector(".hero-dots");
+    if(dots)dots.style.setProperty("--hero-ms",HERO_MS+"ms");
+    heroEl.querySelectorAll("[data-hero-dot]").forEach(function(b){
+      b.addEventListener("click",function(){heroPaused=false;goHero(Number(b.dataset.heroDot));});
+    });
+    if(heroList().length>1&&!reduced){
+      heroEl.addEventListener("mouseenter",function(){setPaused(true,heroEl);});
+      heroEl.addEventListener("mouseleave",function(){setPaused(false,heroEl);});
+      heroEl.addEventListener("focusin",function(){setPaused(true,heroEl);});
+      heroEl.addEventListener("focusout",function(){setPaused(false,heroEl);});
+      heroEl.addEventListener("touchstart",function(){setPaused(true,heroEl);},{passive:true});
+    }
+  }
+  function scanHero(){
+    var heroEl=document.querySelector(".app-hero");
+    if(heroEl&&heroEl!==currentHeroEl){
+      currentHeroEl=heroEl;heroPaused=false;bindHero(heroEl);
+      if(heroList().length>1)armHero(HERO_MS);else stopHero();
+    }else if(!heroEl){currentHeroEl=null;stopHero();}
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(currentHeroEl)setPaused(document.hidden,currentHeroEl);
+  });
+  var scanQueued=false;
+  function scan(){if(scanQueued)return;scanQueued=true;requestAnimationFrame(function(){scanQueued=false;scanRails();scanHero();});}
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+  scan();
 })();
 </script>
 
