@@ -1377,80 +1377,11 @@ img{background:rgba(255,255,255,.04)}
   .detail-rate{max-width:920px;margin-inline:auto}
 }
 
-/* Reproductor embebido estilo Netflix — pantalla completa con barra flotante */
-.va-player-modal{
-  position:fixed;inset:0;z-index:9999;background:#000;overflow:hidden;
-  opacity:0;visibility:hidden;transition:opacity .2s ease;
-  font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-.va-player-modal.open{opacity:1;visibility:visible}
-.va-player-frame{position:absolute;inset:0;background:#000}
-.va-player-frame iframe{
-  position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;
-}
-.va-player-loading{
-  position:absolute;inset:0;z-index:4;display:none;place-items:center;background:#000;
-}
-.va-player-loading.show{display:grid}
-.va-player-loading .spin{
-  width:44px;height:44px;border:3px solid rgba(255,255,255,.18);border-top-color:#e50914;
-  border-radius:50%;animation:vaSpin .8s linear infinite;
-}
-@keyframes vaSpin{to{transform:rotate(360deg)}}
-.va-player-bar{
-  position:absolute;top:0;left:0;right:0;z-index:6;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:calc(14px + env(safe-area-inset-top)) 20px 28px;
-  background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 60%,transparent 100%);
-  color:#fff;pointer-events:none;transition:opacity .35s ease;
-}
-.va-player-bar>*{pointer-events:auto}
-.va-player-modal.idle .va-player-bar{opacity:0}
-.va-player-modal.idle .va-player-bar>*{pointer-events:none}
-.va-player-meta{min-width:0}
-.va-player-title{
-  font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.2;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.va-player-sub{
-  display:inline-flex;align-items:center;gap:6px;margin-top:3px;
-  font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:#e50914;
-}
-.va-player-actions{display:flex;align-items:center;gap:8px}
-.va-player-btn{
-  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
-  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
-  color:#fff;cursor:pointer;font-size:19px;line-height:1;padding:0;
-  transition:background .15s ease,transform .15s ease;
-}
-.va-player-btn:hover{background:rgba(255,255,255,.24);transform:scale(1.06)}
-.va-player-btn svg{width:21px;height:21px;fill:#fff}
-.va-player-close{font-size:22px}
-@media (max-width:640px){
-  .va-player-bar{padding:calc(10px + env(safe-area-inset-top)) 12px 24px}
-  .va-player-title{font-size:15px}
-  .va-player-btn{width:38px;height:38px}
-}
 </style>
 </head>
 <body>
 <div class="bg"></div>
 
-<!-- Reproductor embebido estilo Netflix (oculto hasta que se da Reproducir) -->
-<div id="va-player-modal" class="va-player-modal" role="dialog" aria-modal="true" aria-label="Reproductor VREK">
-  <div class="va-player-frame" id="va-player-frame"></div>
-  <div class="va-player-loading" id="va-player-loading"><div class="spin"></div></div>
-  <div class="va-player-bar" id="va-player-bar">
-    <div class="va-player-meta">
-      <div class="va-player-title" id="va-player-title">Reproduciendo</div>
-      <div class="va-player-sub" id="va-player-sub">VREK</div>
-    </div>
-    <div class="va-player-actions">
-      <button class="va-player-btn va-player-close" aria-label="Cerrar reproductor" title="Cerrar (ESC)" onclick="vaClosePlayer()">✕</button>
-    </div>
-  </div>
-</div>
 
 
 <header><div class="wrap nav">
@@ -2326,57 +2257,28 @@ function normItem(x,source){
     backdrop:imgSize(x.backdrop||x.backdrop_url||x.image?.original||x.poster||x.poster_url||null,"hero"),
     year:x.year||(x.premiered?Number(String(x.premiered).slice(0,4)):null),
     rating:x.rating?.average??x.rating??null,overview:stripHtml(x.overview||x.summary||""),
-    genres:x.genres||[],source:source||x.source||"tvmaze",status:x.status||null,
+    genres:x.genres||[],source:source||x.source||"cuenta",status:x.status||null,
     runtime:x.runtime||x.averageRuntime||null,language:x.language||null,premiered:x.premiered||x.release_date||null,
-    votes:x.votes??null,logo:imgSize(x.logo||null,"logo"),tagline:x.tagline||"",directors:x.directors||[],cast:x.cast||[],facts:x.facts||[],seasons:x.seasons||[]};
+    votes:x.votes??null,logo:imgSize(x.logo||null,"logo"),tagline:x.tagline||"",directors:x.directors||[],cast:x.cast||[],facts:x.facts||[],seasons:x.seasons||[],availability:x.availability||null};
 }
-function classifyShow(s){
-  const g=(s.genres||[]).join(" ").toLowerCase(),name=(s.name||"").toLowerCase();
-  if(name.includes("wwe")||name.includes("wrestling")||name.includes("raw")&&name.includes("wwe"))return "wwe";
-  if(g.includes("anime")||s.type==="Animation"&&s.language==="Japanese")return "anime";
-  if(s.language==="Spanish")return "novel";
-  return "tv";
-}
-async function fetchJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+// Disponibilidad web propia: TMDB solo aporta metadatos. Un título entra al
+// catálogo únicamente si el servidor verificó un proveedor oficial en DO.
+const hasVerifiedAvailability=x=>x?.availability?.status==="verified"&&Array.isArray(x.availability.providers)&&x.availability.providers.length>0;
 async function loadCatalog(force=false){
   if(appState.catalog&&!force)return appState.catalog;
   if(appState.loading)return appState.catalog;
   appState.loading=true;
-  let items=[],source="tvmaze";
+  let items=[];
   try{
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
-    if(error||!data?.items?.length)throw new Error("sin catalogo tmdb");
-    items=data.items.map(x=>normItem(x,"tmdb")).filter(Boolean);source="tmdb";
-  }catch{
-    try{
-      const pages=await Promise.all([0,1,2,3].map(p=>fetchJSON(`https://api.tvmaze.com/shows?page=${p}`).catch(()=>[])));
-      const shows=pages.flat();
-      items=shows.map(s=>normItem({...s,type:classifyShow(s)},"tvmaze")).filter(x=>x.poster);
-      const wwe=await fetchJSON("https://api.tvmaze.com/search/shows?q=WWE").catch(()=>[]);
-      for(const r of wwe){const it=normItem({...r.show,type:"wwe"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
-      const novelas=await fetchJSON("https://api.tvmaze.com/search/shows?q=novela").catch(()=>[]);
-      for(const r of novelas){const it=normItem({...r.show,type:"novel"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
-      // Anime y novelas casi no salen en las primeras páginas: se completan con búsquedas reales
-      const extra=[["anime",["Naruto","One Piece","Dragon Ball","Attack on Titan","Demon Slayer","Jujutsu Kaisen","Death Note","Bleach","Hunter x Hunter","My Hero Academia"]],
-                   ["novel",["Betty la fea","La usurpadora","María la del barrio","Rubí","Teresa","El clon","Pasión de gavilanes","Sin senos no hay paraíso","La reina del sur","Fuego en la sangre"]]];
-      for(const [type,terms] of extra){
-        const found=await Promise.all(terms.map(t=>fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(t)).catch(()=>[])));
-        for(const list of found)for(const r of list.slice(0,2)){
-          const it=normItem({...r.show,type},"tvmaze");
-          if(it.poster&&!items.some(y=>String(y.id)===String(it.id)))items.push(it);
-        }
-      }
-    }catch{items=[];}
-  }
-  // Lo sincronizado del perfil siempre entra (películas incluidas)
-  const mine=[...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta"));
-  for(const m of mine)if(m&&m.title&&!items.some(y=>String(y.id)===String(m.id)&&y.type===m.type))items.push(m);
+    if(error||!data?.items?.length)throw new Error("sin catalogo verificado");
+    items=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&hasVerifiedAvailability(x));
+  }catch{items=[];}
   items.sort((a,b)=>(b.rating||0)-(a.rating||0));
-  appState.catalog={items,source};
+  appState.catalog={items,source:"tmdb-verified"};
   appState.loading=false;
   return appState.catalog;
 }
-
 const normSearch=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();
 function fuzzyWord(q,w){if(!q||!w)return 0;if(w===q)return 100;if(w.startsWith(q))return 82;if(w.includes(q))return 68;
   let i=0;for(const c of w)if(c===q[i])i++;if(i===q.length)return 46;
@@ -2402,14 +2304,9 @@ async function searchRemote(q){
   let found=[];
   try{
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"search",query:q}});
-    if(error||!data?.items?.length)throw new Error("sin tmdb");
-    found=data.items.map(x=>normItem(x,"tmdb")).filter(Boolean);
-  }catch{
-    try{
-      const r=await fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q));
-      found=r.map(x=>normItem({...x.show,type:classifyShow(x.show)},"tvmaze")).filter(x=>x.poster);
-    }catch{found=[];}
-  }
+    if(!error&&data?.items?.length)
+      found=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&hasVerifiedAvailability(x));
+  }catch{found=[];}
   if(!found.length&&q.trim().includes(" ")){
     const alt=normSearch(q).split(" ").filter(w=>w.length>2).join(" ");
     if(alt&&alt!==q.toLowerCase()){appState.remoteQuery="";return searchRemote(alt);}
@@ -2624,7 +2521,7 @@ async function renderApp(){
     if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="#app">Volver a Inicio</a></div>`;}
     else{
       const key=base.type+":"+base.id;
-      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;loadDetail(base);}
+      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;appState.detailUnavailable=false;loadDetail(base);}
       const x={...base,...(appState.detail||{})};
       const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g)));
       const myRating=(state.extras.ratings||{})[x.title]||0;
@@ -2639,7 +2536,12 @@ async function renderApp(){
         ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
         </div></div>
       <div class="detail-body">
-        <a class="detail-watch" href="#" data-app-action="play" data-type="${esc(x.type)}" data-id="${esc(x.id)}">${lic("play",20,true)} Reproducir</a>
+        ${hasVerifiedAvailability(x)
+          ?`<a class="detail-watch" href="${esc(x.availability.link||"#")}" target="_blank" rel="noopener noreferrer">${lic("play",20,true)} Dónde ver · ${esc(x.availability.providers[0].name)}</a>
+            <p class="body" style="text-align:center;margin-top:12px">Disponible en República Dominicana: ${esc(x.availability.providers.map(p=>p.name).join(" · "))}</p>`
+          :appState.detailUnavailable
+            ?`<p class="body" style="text-align:center">Este título no tiene disponibilidad oficial verificada en la web.</p>`
+            :`<p class="body" style="text-align:center">Verificando disponibilidad oficial…</p>`}
         <div class="detail-actions">
           <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic(inLibrary("list",x)?"check":"plus",24)}</span>Mi lista</button>
           <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic("heart",24,inLibrary("favorite",x))}</span>Favoritos</button>
@@ -2657,10 +2559,9 @@ async function renderApp(){
         </div></section>
         ${(x.cast||[]).length?`<section class="detail-sec"><h2>Reparto</h2><div class="cast-rail">${x.cast.map(c=>`<div class="cast-person">${c.photo?`<img loading="lazy" decoding="async" src="${esc(c.photo)}" alt="">`:`<span class="ph">${esc((c.name||"?").slice(0,1))}</span>`}<b>${esc(c.name)}</b>${c.character?`<span>${esc(c.character)}</span>`:""}</div>`).join("")}</div></section>`:""}
         ${(x.facts||[]).length?`<section class="detail-sec"><h2>Curiosidades</h2><div class="fact-list">${x.facts.map(f=>`<div>${esc(f)}</div>`).join("")}</div></section>`:""}
-        <div id="app-episodes"></div>
+        ${(x.seasons||[]).length?`<section class="detail-sec"><h2>Temporadas</h2><div class="fact-list">${x.seasons.map(season=>`<div>${esc(season.name||("Temporada "+season.number))} · ${Number(season.episodes)||0} episodio(s)</div>`).join("")}</div></section>`:""}
         ${exploreRow("Similares",similar)}
       </div></div>`;
-      setTimeout(()=>loadEpisodes(x),0);
     }
   }
   else if(page==="mi-lista"&&!state.user){active="Mi lista";body=`<div class="app-page"><div class="guest-card"><h1>Tu lista te espera</h1><p>Estás como invitado. Crea tu cuenta gratis para guardar Mi lista, favoritos y tu progreso en todos tus dispositivos.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="#cuenta/registro">Crear cuenta</a><a class="btn" href="#cuenta">Iniciar sesión</a></div></div></div>`;}
@@ -2677,8 +2578,8 @@ async function renderApp(){
   }
   else if(page==="calendario"){
     active="Calendario";
-    body=`<div class="app-page"><h1>Calendario</h1><p class="lead">Próximos estrenos y episodios.</p><div id="app-calendar"><div class="app-loading">Cargando estrenos…</div></div></div>`;
-    setTimeout(loadCalendar,0);
+    const recent=kidsFilter(items).filter(hasVerifiedAvailability).slice().sort((a,b)=>String(b.premiered||"").localeCompare(String(a.premiered||""))).slice(0,36);
+    body=`<div class="app-page"><h1>Calendario</h1><p class="lead">Disponibles recientemente con proveedor oficial verificado.</p>${recent.length?`<div class="search-grid">${recent.map(searchCard).join("")}</div>`:empty("Todavía no hay disponibilidad verificada para este perfil.")}</div>`;
   }
   else if((page==="perfiles"||page==="ajustes")&&!state.user){active="Perfiles";body=`<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>Puedes explorar todo el catálogo sin cuenta. Inicia sesión para tus perfiles, Mi lista y sincronización con la app.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="#cuenta">Iniciar sesión</a><a class="btn" href="#cuenta/registro">Crear cuenta</a></div></div></div>`;}
   else if(page==="perfiles"||page==="ajustes"){
@@ -2718,7 +2619,7 @@ async function loadMoreCatalog(){
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home",page:next}});
     if(error||!data?.items?.length){appState.noMore=true;return;}
     const have=new Set(appState.catalog.items.map(x=>x.type+":"+x.id));
-    const fresh=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&x.poster&&!have.has(x.type+":"+x.id));
+    const fresh=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&x.poster&&hasVerifiedAvailability(x)&&!have.has(x.type+":"+x.id));
     if(!fresh.length){appState.noMore=true;return;}
     appState.page=next;
     appState.catalog.items.push(...fresh);
@@ -2735,36 +2636,17 @@ function infiniteSentinel(){
 async function loadDetail(base){
   try{
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}});
-    if(error||!data?.item)return;
     if(appState.detailKey!==base.type+":"+base.id)return;
-    appState.detail=normItem({...data.item,type:base.type},"tmdb");
+    if(error||!data?.item){appState.detailUnavailable=true;}
+    else{
+      const detail=normItem({...data.item,type:base.type},"tmdb");
+      if(hasVerifiedAvailability(detail))appState.detail=detail;
+      else appState.detailUnavailable=true;
+    }
     if(location.hash.startsWith("#app/detalle"))renderApp();
-  }catch{}
-}
-async function loadEpisodes(x){
-  const el=$("#app-episodes");if(!el||x.source!=="tvmaze"||x.type==="movie")return;
-  try{
-    const eps=await fetchJSON(`https://api.tvmaze.com/shows/${x.id}/episodes`);
-    if(!eps.length)return;
-    const bySeason={};for(const e of eps)(bySeason[e.season]=bySeason[e.season]||[]).push(e);
-    el.innerHTML=`<h2 style="margin-top:44px">Episodios</h2>`+Object.entries(bySeason).slice(0,4).map(([s,list])=>
-      `<h3 style="margin:26px 0 6px">Temporada ${s}</h3>`+list.slice(0,30).map(e=>
-      `<div class="ep-row"><div class="n">${e.number||"–"}</div><div><b>${esc(e.name||"Episodio")}</b><span>${esc(e.airdate||"")}${e.runtime?` · ${e.runtime} min`:""}</span></div></div>`).join("")).join("");
-  }catch{}
-}
-async function loadCalendar(){
-  const el=$("#app-calendar");if(!el)return;
-  try{
-    const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(Date.now()+i*864e5);return d.toISOString().slice(0,10);});
-    const all=await Promise.all(days.map(d=>fetchJSON(`https://api.tvmaze.com/schedule?date=${d}`).catch(()=>[])));
-    el.innerHTML=days.map((d,i)=>{
-      const seen=new Set(),list=[];
-      for(const e of all[i]){const s=e._embedded?.show||e.show;if(!s||seen.has(s.id))continue;seen.add(s.id);
-        const it=normItem({...s,type:classifyShow(s)},"tvmaze");if(it.poster)list.push(it);}
-      const label=new Date(d+"T12:00:00").toLocaleDateString("es-DO",{weekday:"long",day:"numeric",month:"long"});
-      return list.length?`<div class="cal-day"><h2>${i===0?"Hoy · ":""}${esc(label)}</h2><div class="app-rail">${kidsFilter(list).slice(0,20).map(appCard).join("")}</div></div>`:"";
-    }).join("")||empty("Sin estrenos esta semana.");
-  }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
+  }catch{
+    if(appState.detailKey===base.type+":"+base.id){appState.detailUnavailable=true;if(location.hash.startsWith("#app/detalle"))renderApp();}
+  }
 }
 function bindAppForms(){
   const sentinel=$("#infinite-sentinel");
@@ -2838,14 +2720,6 @@ document.addEventListener("click",async e=>{
       }
       await loadAccount(false);renderApp();
     }
-    else if(a==="play"){
-      const type=el.dataset.type;const id=el.dataset.id;const x=findItem(type,id);
-      if(!x){fail("No se encontró el título en el catálogo.");return;}
-      if(!state.user){location.hash="#cuenta";return;}
-      const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
-      const season=el.dataset.season||null;const episode=el.dataset.episode||null;
-      window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
-    }
   }catch(err){fail(err);}
 });
 
@@ -2863,182 +2737,6 @@ async function initAuth(){
   });
 }
 initAuth().catch(e=>{console.error(e);setView();});
-})();
-</script>
-
-<script>
-/* ------------------------------------------------------------------ */
-/*  Reproductor embebido tipo Netflix (web) — bloque propio             */
-/* ------------------------------------------------------------------ */
-(function(){
-  "use strict";
-  const $ = (s,r=document)=>r.querySelector(s);
-  const modal=$("#va-player-modal");
-  const frame=$("#va-player-frame");
-  const loading=$("#va-player-loading");
-  const titleEl=$("#va-player-title");
-  const subEl=$("#va-player-sub");
-  const fsBtn=$("#va-player-fs");
-  let idleTimer=null;
-  let loadFallback=null;
-  let playerOpenFromHash="";
-
-  const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela"};
-
-  function buildEmbedSrc(tmdbId,type,season,episode){
-    let path;
-    const isSeries=(type==="tv"||type==="anime"||type==="novel");
-    if(isSeries){
-      const s=Math.max(1,Number(season)||1);
-      const e=Math.max(1,Number(episode)||1);
-      path=`/e/${type==="anime"?"anime":"tv"}/${encodeURIComponent(tmdbId)}/${s}/${e}`;
-    }else{
-      path=`/e/movie/${encodeURIComponent(tmdbId)}`;
-    }
-    const p=new URLSearchParams();
-    p.set("autoplay","1");
-    p.set("hide_title","1");
-    p.set("skin","netflix");
-    p.set("primary_color","e50914");
-    return "https://videoapi.la"+path+"?"+p.toString();
-  }
-
-  function setLoading(show){
-    if(!loading)return;
-    loading.classList.toggle("show",!!show);
-    clearTimeout(loadFallback);
-    if(show)loadFallback=setTimeout(()=>loading.classList.remove("show"),12000);
-  }
-
-  function pokeBar(){
-    if(!modal)return;
-    modal.classList.remove("idle");
-    clearTimeout(idleTimer);
-    idleTimer=setTimeout(()=>{
-      if(modal.classList.contains("open"))modal.classList.add("idle");
-    },3500);
-  }
-
-  window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
-    if(!modal||!frame||!titleEl)return;
-    // Guardar hash actual antes de abrir el player, para poder restaurarlo al cerrar
-    playerOpenFromHash=location.hash||"#app";
-    const kind=type||"movie";
-    const isSeries=(kind==="tv"||kind==="anime"||kind==="novel");
-    let label=TYPE_LABEL[kind]||"Reproduciendo";
-    if(isSeries){
-      const s=Math.max(1,Number(season)||1);
-      const e=Math.max(1,Number(episode)||1);
-      label+=` · T${s} E${e}`;
-    }
-    titleEl.textContent=title||"Reproduciendo";
-    if(subEl)subEl.textContent=`VREK · ${label}`;
-    const src=buildEmbedSrc(tmdbId,kind,isSeries?(season||1):null,isSeries?(episode||1):null);
-    setLoading(true);
-    modal.classList.add("open");
-    modal.classList.remove("idle");
-    document.body.style.overflow="hidden";
-    pokeBar();
-
-    // El iframe se crea al abrir. referrerpolicy="origin" es OBLIGATORIO
-    // para que el Player de videoapi.la acepte la reproducción.
-    frame.innerHTML="";
-    const ifr=document.createElement("iframe");
-    ifr.setAttribute("src",src);
-    ifr.setAttribute("allow","autoplay; fullscreen; encrypted-media; picture-in-picture");
-    ifr.setAttribute("allowfullscreen","");
-    ifr.setAttribute("referrerpolicy","origin");
-    ifr.setAttribute("title",title||"Reproductor VREK");
-    ifr.addEventListener("load",()=>{
-      // El propio embed de videoapi.la muestra su spinner interno;
-      // retiramos el nuestro para no tapar nunca el vídeo.
-      setLoading(false);
-      pokeBar();
-    });
-    frame.appendChild(ifr);
-
-    vaLogPlay(tmdbId,kind,isSeries?(Number(season)||1):null,isSeries?(Number(episode)||1):null,title);
-  };
-
-  window.vaClosePlayer=function(){
-    if(!modal)return;
-    // Al cerrar, restaurar el hash guardado para volver a donde se estaba antes
-    if(playerOpenFromHash){
-      location.hash=playerOpenFromHash;
-      playerOpenFromHash="";
-    }
-    if(document.fullscreenElement){
-      try{document.exitFullscreen();}catch(e){}
-    }
-    modal.classList.remove("open","idle");
-    document.body.style.overflow="";
-    frame.innerHTML="";
-    setLoading(false);
-    clearTimeout(idleTimer);
-  };
-
-  async function getSupabase(){
-    if(!window.supabase)return null;
-    // Reutiliza el cliente del sitio si lo expone; si no, crea uno.
-    if(window.__vrekSb)return window.__vrekSb;
-    const supabaseUrl="https://awkmefvkzsaencazhpyt.supabase.co";
-    const supabaseKey="sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
-    window.__vrekSb=window.supabase.createClient(supabaseUrl,supabaseKey,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vrek-web-auth"}
-    });
-    return window.__vrekSb;
-  }
-
-  async function vaLogPlay(tmdbId,type,season,episode,title){
-    try{
-      const sb2=await getSupabase();
-      if(!sb2)return;
-      const {data:{session}}=await sb2.auth.getSession();
-      if(!session||!session.user)return;
-      const {data:profiles}=await sb2.from("profiles").select("*").eq("user_id",session.user.id).order("created_at",{ascending:true});
-      if(!profiles||!profiles.length)return;
-      const preferred=localStorage.getItem("vrek-web-profile")||"";
-      const p=profiles.find(x=>x.id===preferred)||profiles.find(x=>x.is_main)||profiles[0];
-      const row={
-        user_id:session.user.id,
-        profile_id:p.id,
-        tmdb_id:Number(tmdbId)||0,
-        type:type||"movie",
-        season:season??null,
-        episode:episode??null,
-        position_secs:0,
-        completed:false,
-        title:title||"",
-        poster_url:null,
-        year:null,
-        genres:[],
-        updated_at:new Date().toISOString()
-      };
-      await sb2.from("watch_history").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
-      await sb2.from("watch_progress").upsert(row,{onConflict:"user_id,profile_id,tmdb_id,type,season,episode"});
-    }catch(e){/* no crítico: la reproducción sigue funcionando */console.error(e);}
-  }
-
-  // Pantalla completa sobre el modal (no sobre el iframe).
-  fsBtn?.addEventListener("click",()=>{
-    if(document.fullscreenElement){
-      try{document.exitFullscreen();}catch(e){}
-    }else if(modal?.requestFullscreen){
-      modal.requestFullscreen().catch(()=>{});
-    }
-  });
-
-  // Barra que se oculta sola (estilo Netflix) al mover el ratón.
-  modal?.addEventListener("mousemove",pokeBar,{passive:true});
-  modal?.addEventListener("touchstart",pokeBar,{passive:true});
-  modal?.addEventListener("click",e=>{
-    if(e.target===modal||e.target.closest(".va-player-close"))vaClosePlayer();
-  });
-
-  // Cerrar con Escape.
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&modal&&modal.classList.contains("open"))vaClosePlayer();
-  });
 })();
 </script>
 
