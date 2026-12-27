@@ -1413,7 +1413,7 @@ img{background:rgba(255,255,255,.04)}
 @keyframes vaSpin{to{transform:rotate(360deg)}}
 .va-player-bar{
   position:absolute;top:0;left:0;right:0;z-index:6;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  display:flex;align-items:center;justify-content:flex-start;gap:16px;
   padding:calc(14px + env(safe-area-inset-top)) 20px 28px;
   background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 60%,transparent 100%);
   color:#fff;pointer-events:none;transition:opacity .35s ease!important;
@@ -1421,16 +1421,6 @@ img{background:rgba(255,255,255,.04)}
 .va-player-bar>*{pointer-events:auto}
 .va-player-modal.idle .va-player-bar{opacity:0}
 .va-player-modal.idle .va-player-bar>*{pointer-events:none}
-.va-player-meta{min-width:0}
-.va-player-title{
-  font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.2;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.va-player-sub{
-  display:inline-flex;align-items:center;gap:6px;margin-top:3px;
-  font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:#e50914;
-}
 .va-player-actions{display:flex;align-items:center;gap:8px}
 .va-player-btn{
   display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
@@ -1445,8 +1435,8 @@ img{background:rgba(255,255,255,.04)}
 /* Capa invisible sobre todo el reproductor mientras la barra está oculta.
    El iframe de vimeos es de otro origen y se traga los eventos, así que esta
    capa capta el primer movimiento del ratón o toque en CUALQUIER parte de la
-   pantalla y vuelve a mostrar el título y el botón de salir. Cuando la barra
-   está visible no intercepta nada (el reproductor recibe clics/toques). */
+   pantalla y vuelve a mostrar el botón de salir. Cuando la barra está visible
+   no intercepta nada (el reproductor recibe clics/toques). */
 .va-player-reveal{
   position:absolute;inset:0;z-index:3;
   padding:0;border:0;background:transparent;opacity:0;cursor:default;
@@ -1455,7 +1445,6 @@ img{background:rgba(255,255,255,.04)}
 .va-player-modal.idle .va-player-reveal{pointer-events:auto}
 @media (max-width:640px){
   .va-player-bar{padding:calc(10px + env(safe-area-inset-top)) 12px 24px}
-  .va-player-title{font-size:15px}
   .va-player-btn{width:38px;height:38px}
 }
 /* Móvil: al reproducir siempre en horizontal. Si el navegador permite bloquear
@@ -1645,10 +1634,6 @@ body:has(.wa-chat) .toast{z-index:400}
     <button type="button" id="va-player-reveal" class="va-player-reveal" aria-label="Mostrar controles del reproductor" tabindex="-1"></button>
     <div class="va-player-loading" id="va-player-loading"><div class="spin"></div></div>
     <div class="va-player-bar" id="va-player-bar">
-      <div class="va-player-meta">
-        <div class="va-player-title" id="va-player-title">Reproduciendo</div>
-        <div class="va-player-sub" id="va-player-sub">VREK</div>
-      </div>
       <div class="va-player-actions">
         <button type="button" class="va-player-btn va-player-close" aria-label="Salir del reproductor" title="Salir del reproductor (ESC)" onclick="vaClosePlayer()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
@@ -1914,7 +1899,10 @@ function setView(){
   if(view==="account")renderAccount();
   if(view==="dev")renderDev();
 }
-window.addEventListener("popstate",setView);
+window.addEventListener("popstate",e=>{
+  if(window.__vrekPlayerPopState&&window.__vrekPlayerPopState(e))return;
+  setView();
+});
 function updateNav(){
   const a=$("#nav-account");if(!a)return;
   if(state.user){const p=profile();a.href="/app";a.innerHTML=`${p?avatarHTML(p,"mini-av"):'<span class="mini-av">V</span>'}<span>Abrir VREK</span>`;}
@@ -3133,16 +3121,14 @@ initAuth().catch(e=>{console.error(e);setView();});
   const modal=$("#va-player-modal");
   const frame=$("#va-player-frame");
   const loading=$("#va-player-loading");
-  const titleEl=$("#va-player-title");
-  const subEl=$("#va-player-sub");
   const fsBtn=$("#va-player-fs");
   const reveal=$("#va-player-reveal");
   let idleTimer=null;
   let loadFallback=null;
-  let playerOpenFromHash="";
+  let savedScrollY=0;
+  let suppressPlayerPop=false;
+  let suppressPopTimer=null;
   let openToken=0;
-
-  const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela"};
   const EMBED_FN="https://awkmefvkzsaencazhpyt.supabase.co/functions/v1/embed";
   const EMBED_DIRECT_BASE="https://videoapi.la";
   // allow-same-origin es necesario para que el iframe interno de vimeos.net
@@ -3236,20 +3222,22 @@ initAuth().catch(e=>{console.error(e);setView();});
   }
 
   window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
-    if(!modal||!frame||!titleEl)return;
+    if(!modal||!frame)return;
     const openId=++openToken;
-    // Guardar hash actual antes de abrir el player, para poder restaurarlo al cerrar
-    playerOpenFromHash=vrekRoute()||"app";
+    const wasOpen=modal.classList.contains("open");
+    if(!wasOpen){
+      // Guardar posición exacta antes de abrir y meter una entrada en el
+      // historial con la MISMA URL. Así el botón Atrás del navegador cierra
+      // el reproductor sin salir de la página ni perder el scroll.
+      savedScrollY=window.scrollY||window.pageYOffset||0;
+      try{
+        if(!(history.state&&history.state.__vrekPlayer)){
+          history.pushState({__vrekPlayer:true},"",location.href);
+        }
+      }catch(e){}
+    }
     const kind=type||"movie";
     const isSeries=(kind==="tv"||kind==="anime"||kind==="novel");
-    let label=TYPE_LABEL[kind]||"Reproduciendo";
-    if(isSeries){
-      const s=Math.max(1,Number(season)||1);
-      const e=Math.max(1,Number(episode)||1);
-      label+=` · T${s} E${e}`;
-    }
-    titleEl.textContent=title||"Reproduciendo";
-    if(subEl)subEl.textContent=`VREK · ${label}`;
     const embedPath=buildEmbedPath(tmdbId,kind,isSeries?(season||1):null,isSeries?(episode||1):null);
     setLoading(true);
     modal.classList.add("open");
@@ -3295,14 +3283,21 @@ initAuth().catch(e=>{console.error(e);setView();});
     vaLogPlay(tmdbId,kind,isSeries?(Number(season)||1):null,isSeries?(Number(episode)||1):null,title);
   };
 
-  window.vaClosePlayer=function(){
+  function restorePlayerScroll(){
+    const y=savedScrollY;
+    const go=()=>{
+      try{window.scrollTo({top:y,left:0,behavior:"instant"});}
+      catch(e){try{window.scrollTo(0,y);}catch(_){}}
+    };
+    go();
+    if(window.requestAnimationFrame)requestAnimationFrame(go);
+  }
+
+  function closePlayer(fromHistory){
     if(!modal)return;
+    const wasOpen=modal.classList.contains("open");
+    const hadHistoryEntry=!!(history.state&&history.state.__vrekPlayer);
     openToken++;
-    // Al cerrar, restaurar el hash guardado para volver a donde se estaba antes
-    if(playerOpenFromHash){
-      vrekGo(playerOpenFromHash);
-      playerOpenFromHash="";
-    }
     releaseMobileLandscape();
     if(document.fullscreenElement){
       try{document.exitFullscreen();}catch(e){}
@@ -3312,6 +3307,38 @@ initAuth().catch(e=>{console.error(e);setView();});
     frame.innerHTML="";
     setLoading(false);
     clearTimeout(idleTimer);
+    if(!wasOpen)return;
+    // Si se cerró con el botón/Escape, quitar también la entrada extra del
+    // historial para que Atrás siga yendo a la página anterior de verdad.
+    if(!fromHistory&&hadHistoryEntry){
+      suppressPlayerPop=true;
+      clearTimeout(suppressPopTimer);
+      suppressPopTimer=setTimeout(()=>{suppressPlayerPop=false;},1200);
+      try{history.back();}catch(e){suppressPlayerPop=false;}
+    }
+    restorePlayerScroll();
+  }
+
+  window.vaClosePlayer=()=>closePlayer(false);
+
+  // Intercepta el Atrás/Adelante del navegador mientras el reproductor está
+  // abierto: cierra el reproductor y deja la página justo como estaba.
+  window.__vrekPlayerPopState=function(e){
+    if(e&&e.isTrusted===false)return false;
+    if(suppressPlayerPop){
+      suppressPlayerPop=false;
+      clearTimeout(suppressPopTimer);
+      if(modal&&modal.classList.contains("open"))closePlayer(true);
+      else restorePlayerScroll();
+      return true;
+    }
+    if(modal&&modal.classList.contains("open")){
+      closePlayer(true);
+      return true;
+    }
+    // Entrada sobrante del reproductor (p. ej. Adelante): no recargar la vista.
+    if(history.state&&history.state.__vrekPlayer)return true;
+    return false;
   };
 
   async function getSupabase(){
