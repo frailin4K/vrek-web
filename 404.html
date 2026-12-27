@@ -2030,16 +2030,17 @@ function accountDataHTML(){
   ${state.presence.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.platform||"Dispositivo")} · VREK ${esc(d.app_version||"")}</b><span>Última vez ${fmtDate(d.last_seen)}</span></div></div>`).join("")}</div>`:empty("Sin dispositivos registrados todavía.")}</div>`;
 }
 function privacyHTML(){
-  return `<div class="grid2"><div class="panel"><h3>Privacidad</h3>
+  return `<div class="panel section-card" id="support-panel"><h3>Habla con soporte en tiempo real</h3><p class="small" style="margin-top:8px">Preguntas y quejas sobre VREK. Nunca te pediremos tu contraseña ni tu PIN.</p>
+  <div id="support-chat" aria-live="polite" style="margin-top:16px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto">${(window.__supportChat||[]).length?(window.__supportChat||[]).map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`}</div>
+  <form id="support-form" style="display:flex;gap:8px;margin-top:14px"><input class="input" name="message" maxlength="1000" placeholder="Escribe tu pregunta o queja…" aria-label="Mensaje para soporte" style="flex:1;min-width:0" required><button class="btn red">Enviar</button></form></div>
+  <div class="grid2"><div class="panel"><h3>Privacidad</h3>
     <div class="setting" style="margin-top:18px"><div><b>Ayudar a mejorar VREK</b><p>Datos de uso y presencia. Si lo apagas, la base bloquea la telemetría.</p></div>
     <label class="switch"><input type="checkbox" id="consent-toggle" ${state.consent?"checked":""}><i></i></label></div>
     <p class="small" style="margin-top:16px">Tus perfiles y datos solo se leen con tu sesión: RLS limita cada tabla a tu usuario.</p></div>
   <div class="panel"><h3>Cuéntanos</h3><form id="feedback-form"><div class="field"><label>Tipo</label><select class="input" name="category"><option value="queja">Queja</option><option value="idea">Idea</option><option value="error">Algo no funciona</option><option value="otro">Otro</option></select></div>
-    <div class="field"><label>Mensaje</label><textarea class="input" name="message" maxlength="2000" required></textarea></div><button class="btn red">Enviar</button></form></div></div>
+    <div class="field"><label>Mensaje</label><textarea class="input" name="message" maxlength="2000" required placeholder="Cuéntanos qué pasó…"></textarea></div><button class="btn red">Enviar y hablar con soporte</button><p class="small" style="margin-top:10px">Al enviarla, soporte te responde en tiempo real aquí mismo y puedes seguir hablando.</p></form></div></div>
   <div class="panel section-card"><h3>Respuestas a tus mensajes</h3><p class="small" style="margin-top:8px">Aquí te respondemos debajo de cada queja, idea o error.</p><div style="margin-top:16px">${state.feedback.length?`<div class="list-rows">${state.feedback.map(f=>`<div class="list-row"><div class="grow"><b>${esc(f.category)} · ${esc(f.status==="resuelta"?"Resuelta":f.status==="leyendo"?"En revisión":"Recibida")}</b><span>${esc(f.message)}<br>${fmtDate(f.created_at)}</span>${f.reply?`<span style="display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(229,9,20,.14)"><b>VREK:</b> ${esc(f.reply)}</span>`:`<span style="display:block;margin-top:8px;opacity:.65">Aún sin respuesta. Lo revisamos y te contestamos aquí.</span>`}</div></div>`).join("")}</div>`:empty("Todavía no has enviado mensajes.")}</div></div>
-  <div class="panel section-card"><h3>Habla con soporte</h3><p class="small" style="margin-top:8px">Preguntas y quejas sobre VREK. Nunca te pediremos tu contraseña ni tu PIN.</p>
-  <div id="support-chat" aria-live="polite" style="margin-top:16px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto">${(window.__supportChat||[]).length?(window.__supportChat||[]).map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`}</div>
-  <form id="support-form" style="display:flex;gap:8px;margin-top:14px"><input class="input" name="message" maxlength="1000" placeholder="Escribe tu pregunta o queja…" aria-label="Mensaje para soporte" style="flex:1;min-width:0" required><button class="btn red">Enviar</button></form></div>`;
+  `;
 }
 async function paintAuthBg(tries=0){
   const el=document.querySelector(".auth-bg");if(!el)return;
@@ -2192,18 +2193,36 @@ function bindAccountForms(){
     try{const {error}=await sb.from("telemetry_consent").upsert({user_id:state.user.id,enabled:e.target.checked,updated_at:new Date().toISOString()});
       if(error)throw error;state.consent=e.target.checked;toast(e.target.checked?"Gracias por ayudarnos a mejorar VREK":"Listo, ya no enviaremos datos de uso");
     }catch(err){e.target.checked=!e.target.checked;fail(err);}});
-  $("#feedback-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
-    try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category:String(f.get("category")),message:String(f.get("message")).trim(),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
-      if(error)throw error;toast("Recibido, gracias por contarnos");await loadAccount(false);
-    }catch(err){fail(err);}finally{busy(btn,false);}});
-  $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;busy(btn);
-    window.__supportChat=[...(window.__supportChat||[]),{role:"user",content:text}];
-    const box=$("#support-chat");if(box){box.innerHTML=window.__supportChat.map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0">${esc(m.content)}</p>`).join("")+`<p class="small">Escribiendo…</p>`;box.scrollTop=box.scrollHeight;}
+  const paintSupport=(typing=false,partial=null)=>{
+    const box=$("#support-chat");if(!box)return;
+    const msgs=[...(window.__supportChat||[])];
+    if(partial!==null)msgs.push({role:"assistant",content:partial});
+    box.innerHTML=(msgs.length?msgs.map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0;white-space:pre-wrap">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`)+(typing?`<p class="small" aria-live="polite">Soporte está escribiendo…</p>`:"");
+    box.scrollTop=box.scrollHeight;};
+  const gotoSupport=()=>{const panel=$("#support-panel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});const input=$("#support-form input");if(input)setTimeout(()=>input.focus({preventScroll:true}),450);};
+  const askSupport=async(text,display=null)=>{
+    window.__supportChat=[...(window.__supportChat||[]),{role:"user",content:display||text}];
+    paintSupport(true);gotoSupport();
+    let reply;
     try{const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:text,history:(window.__supportChat||[]).slice(0,-1),platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"web"}});
-      const reply=data?.reply||"Ahora mismo no puedo responder. Envía tu queja arriba y te respondemos ahí debajo.";
-      window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply}];
-    }catch{window.__supportChat=[...window.__supportChat,{role:"assistant",content:"Inicia sesión para hablar con soporte, o envía tu queja arriba."}];}
-    finally{busy(btn,false);if(vrekRoute().startsWith("app"))renderApp();else renderAccount();}});
+      if(error)throw error;
+      reply=data?.reply||"Recibí tu mensaje. Cuéntame un poco más para ayudarte mejor.";
+    }catch{reply="Tu queja quedó registrada, pero ahora mismo no pude responder en vivo. Te contestamos debajo de tu mensaje.";}
+    // Respuesta en tiempo real: se va escribiendo en pantalla
+    const words=String(reply).split(/(\s+)/);let shown="";
+    for(const w of words){shown+=w;paintSupport(false,shown);await new Promise(r=>setTimeout(r,18));}
+    window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply}];
+    paintSupport(false);};
+  $("#feedback-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
+    const category=String(f.get("category")),message=String(f.get("message")).trim();if(message.length<2){busy(btn,false);return;}
+    try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category,message,platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
+      if(error)throw error;e.target.reset();toast("Queja enviada, soporte te responde ahora");
+      // Directo a hablar con la IA en tiempo real, ahí mismo
+      await askSupport(`Acabo de enviar una ${category==="queja"?"queja":category==="idea"?"idea":category==="error"?"reporte de error":"mensaje"} desde la web: ${message}`,message);
+      await loadAccount(false);paintSupport(false);gotoSupport();
+    }catch(err){fail(err);}finally{busy(btn,false);}});
+  $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;busy(btn);e.target.reset();
+    try{await askSupport(text);}finally{busy(btn,false);paintSupport(false);const input=$("#support-form input");if(input)input.focus({preventScroll:true});}});
 }
 function bindDevForms(){
   $("#dev-apply-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
