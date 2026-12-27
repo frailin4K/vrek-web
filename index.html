@@ -1667,7 +1667,7 @@ body:has(.wa-chat) .toast{display:none!important}
 .notif-main span{display:block;color:#b9b9b2;font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
 .notif-main time{display:block;color:#8a8a84;font-size:12px;margin-top:5px;font-weight:600}
 .notif-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ff2e3a;margin-top:7px;box-shadow:0 0 0 4px rgba(229,9,20,.18)}
-.notif-empty{padding:38px 24px 44px;text-align:center;color:#a8a8a2}
+.notif-empty{padding:26px 24px 30px;text-align:center;color:#a8a8a2}
 .notif-empty .notif-ico{margin:0 auto 14px;width:56px;height:56px;flex-basis:56px}
 .notif-empty b{display:block;color:#fff;font-size:16.5px;margin-bottom:5px}
 .notif-empty p{font-size:13.5px;line-height:1.55}
@@ -1679,13 +1679,6 @@ body:has(.wa-chat) .toast{display:none!important}
 .notif-foot .config-badge{background:#fff;color:#d90416}
 .wa-head .vrek-bell-btn{width:38px;height:38px;flex-basis:38px}
 .sync-card{position:relative;padding-right:78px!important}.sync-card .vrek-bell-btn{position:absolute;top:16px;right:16px}
-.config-talk{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(229,9,20,.92),rgba(140,7,18,.92));border:1px solid rgba(255,120,130,.45);box-shadow:0 16px 38px rgba(229,9,20,.32);color:#fff;text-decoration:none}
-.config-talk:active{transform:scale(.99)}
-.config-talk .config-ico{background:rgba(255,255,255,.16);color:#fff}
-.config-talk b{display:block;font-size:17.5px;font-weight:800;line-height:1.25}
-.config-talk small{display:block;color:rgba(255,255,255,.82);font-size:13px;margin-top:2px}
-.config-talk .config-badge{background:#fff;color:#d90416;margin-left:auto}
-.config-talk .chev{color:rgba(255,255,255,.85)}
 .config-badge{min-width:22px;height:22px;padding:0 7px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ff2e3a,#d90416);color:#fff;font-size:12px;font-weight:800}
 .config-badge:not([hidden]){margin-left:auto}
 .config-badge[hidden]{display:none!important}
@@ -1961,7 +1954,7 @@ const typeName = t=>({movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",
    DB: notifications(id,kind,title,body,route,read_at,created_at) +
    RPC mark_notifications_read(). Los avisos locales (antes toasts) viven
    en localStorage y se mezclan en el mismo panel con badge. */
-const notifState={db:[],local:[],owner:null,chatUnread:{support:0,direct:0},chatAck:{support:0,direct:0},seenChatNotifs:new Set(),panelOpen:false,panelUnread:new Set(),panelGen:0,loading:null,dirty:false,lastBadge:0};
+const notifState={db:[],local:[],owner:null,directStarted:false,chatUnread:{support:0,direct:0},chatAck:{support:0,direct:0},seenChatNotifs:new Set(),panelOpen:false,panelUnread:new Set(),panelGen:0,loading:null,dirty:false,lastBadge:0};
 try{const raw=JSON.parse(localStorage.getItem("vrek-notifs-local")||"null");
   if(raw&&Array.isArray(raw.items)){notifState.owner=raw.owner||null;
     notifState.local=raw.items.filter(x=>x&&x.title&&Date.now()-new Date(x.created_at||0).getTime()<7*864e5).slice(0,50);
@@ -2091,7 +2084,7 @@ function renderNotifPanel(){
     :`<div class="notif-empty"><span class="notif-ico">${lic("bell",25)}</span><b>Sin notificaciones</b><p>Aquí te llegan los avisos de VREK y las confirmaciones de la web, sin interrumpirte.</p></div>`}
     </div>
     <div class="notif-foot">
-      <button type="button" class="notif-talk" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK<span class="config-badge" data-chat-unread="direct" ${notifState.chatUnread.direct?"":"hidden"}>${notifState.chatUnread.direct>99?"99+":notifState.chatUnread.direct}</span></button>
+      ${notifState.directStarted?`<button type="button" class="notif-talk" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK<span class="config-badge" data-chat-unread="direct" ${notifState.chatUnread.direct?"":"hidden"}>${notifState.chatUnread.direct>99?"99+":notifState.chatUnread.direct}</span></button>`:""}
       <button type="button" data-notif-go="/app/config/soporte">${lic("heart",17)} Soporte</button>
     </div>
   </section>`;
@@ -2133,18 +2126,22 @@ function closeNotifPanel(){
   renderNotifPanel();updateBellBadges();
 }
 async function loadNotifications(){
-  if(!state.user){notifState.db=[];notifState.chatUnread={support:0,direct:0};updateBellBadges();return;}
+  if(!state.user){notifState.db=[];notifState.directStarted=false;notifState.chatUnread={support:0,direct:0};updateBellBadges();return;}
   syncLocalOwner();
   if(notifState.loading)return notifState.loading;
   const uid=state.user.id;
   notifState.loading=(async()=>{
-    const [notifs,chat]=await Promise.all([
+    const [notifs,chat,directFirst]=await Promise.all([
       sb.from("notifications").select("id,kind,title,body,route,read_at,created_at").order("created_at",{ascending:false}).limit(50),
-      sb.from("support_messages").select("kind,sender,role,read_at").is("read_at",null).limit(500)
+      sb.from("support_messages").select("kind,sender,role,read_at").is("read_at",null).limit(500),
+      // «Hablar con VOREK» solo aparece si VOREK escribió primero.
+      sb.from("support_messages").select("id").eq("kind","direct").in("sender",["admin","vorek"]).limit(1)
     ]);
     if(state.user?.id!==uid)return;
     if(!notifs.error)notifState.db=notifs.data||[];
     else console.warn("notifications",notifs.error);
+    if(!directFirst.error)notifState.directStarted=(directFirst.data||[]).length>0;
+    if(notifState.db.some(n=>notifKindNorm(n.kind)==="direct"))notifState.directStarted=true;
     if(!chat.error){
       const counts={support:0,direct:0};
       for(const m of chat.data||[]){
@@ -2171,7 +2168,7 @@ async function loadNotifications(){
   return notifState.loading;
 }
 function clearNotificationsOnSignOut(){
-  notifState.db=[];notifState.local=[];notifState.owner=null;
+  notifState.db=[];notifState.local=[];notifState.owner=null;notifState.directStarted=false;
   notifState.chatUnread={support:0,direct:0};notifState.chatAck={support:0,direct:0};
   notifState.seenChatNotifs=new Set();persistLocalNotifs();
   closeNotifPanel();updateBellBadges();
@@ -3565,10 +3562,8 @@ const CONFIG_CATS=[
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
   const cats=state.user?CONFIG_CATS:CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug));
-  const talkUnread=notifState.chatUnread.direct||0;
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
-   ${state.user?`<a class="config-talk" href="/app/config/vorek"><span class="config-ico">${cfgIco("message")}</span><span><b>Hablar con VOREK</b><small>Chat directo, en tiempo real</small></span><span class="config-badge" data-chat-unread="direct" ${talkUnread?"":"hidden"}>${talkUnread>99?"99+":talkUnread}</span><span class="chev">${lic("chevR",20)}</span></a>`:""}
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
    <div class="config-list" id="config-list">${cats.map(([slug,name,desc,d])=>{
      const unread=slug==="vorek"?notifState.chatUnread.direct:slug==="soporte"?notifState.chatUnread.support:0;
