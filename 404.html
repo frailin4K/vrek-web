@@ -1528,6 +1528,12 @@ body[data-view="account"] .portal-shell:has(.auth-wrap){max-width:560px!importan
 .ld-nav{display:flex;align-items:center;gap:28px;font-size:14.5px;font-weight:650}
 .ld-nav a{color:rgba(255,255,255,.72);text-decoration:none}.ld-nav a:hover{color:#fff}
 .ld-login{color:#fff!important;border:1px solid rgba(255,255,255,.22);padding:9px 18px;border-radius:999px}
+/* Avatar de cabecera: tamano fijo circular (antes solo existia bajo .nav .account-link, markup ya retirado; sin esto el img salia a 320px) */
+.ld-login{display:inline-flex;align-items:center;gap:9px}
+.ld-login:has(.mini-av){padding:6px 16px 6px 7px}
+.mini-av{width:28px;height:28px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,var(--red2),#800812);color:#fff;font-size:12px;font-weight:900;line-height:1}
+.mini-av img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-av .lic{width:16px;height:16px}
 .landing{padding-bottom:20px}
 .ld-hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:72px 0 64px}
 .ld-kicker{color:#ff5964;font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
@@ -1638,16 +1644,16 @@ body:has(.wa-chat) .toast{display:none!important}
 .account-head-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .pick-wrap{position:relative}
 .pick-bell{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;z-index:5}
-.notif-overlay{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);animation:notifFade .2s ease both}
+.notif-overlay{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);animation:notifFade .2s ease both}
 @keyframes notifFade{from{opacity:0}to{opacity:1}}
-.notif-panel{position:fixed;z-index:261;top:78px;right:18px;width:min(430px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 100px));display:flex;flex-direction:column;background:rgba(18,18,21,.96);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;animation:notifIn .28s cubic-bezier(.2,.9,.25,1) both;color:#fff}
+.notif-panel{position:fixed;z-index:321;top:78px;right:18px;width:min(430px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 100px));display:flex;flex-direction:column;background:rgba(18,18,21,.96);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;animation:notifIn .28s cubic-bezier(.2,.9,.25,1) both;color:#fff}
 @keyframes notifIn{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
-.notif-head{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.notif-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
 .notif-head h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .notif-head p{color:#a8a8a2;font-size:13px;margin-top:1px}
 .notif-close{margin-left:auto;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
 .notif-close:hover{background:rgba(255,255,255,.13)}
-.notif-list{overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.notif-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 .notif-item{display:flex;gap:13px;width:100%;text-align:left;border:0;background:transparent;color:#fff;font:inherit;padding:13px 12px;border-radius:17px;cursor:pointer;position:relative;transition:background .15s}
 .notif-item:hover{background:rgba(255,255,255,.06)}
 .notif-item.unread{background:rgba(229,9,20,.10)}
@@ -1665,9 +1671,21 @@ body:has(.wa-chat) .toast{display:none!important}
 .notif-empty .notif-ico{margin:0 auto 14px;width:56px;height:56px;flex-basis:56px}
 .notif-empty b{display:block;color:#fff;font-size:16.5px;margin-bottom:5px}
 .notif-empty p{font-size:13.5px;line-height:1.55}
-.notif-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px}
+.notif-foot{flex:0 0 auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px}
 .notif-foot button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px;font-weight:750;padding:12px;border-radius:999px;cursor:pointer}
 .notif-foot button:hover{background:rgba(255,255,255,.10)}
+.notif-foot button.notif-talk{flex:1.45 1 0;min-width:0;white-space:nowrap;background:linear-gradient(180deg,#ff2e3a,#d90416);border-color:transparent;box-shadow:0 10px 26px rgba(229,9,20,.35)}
+.notif-foot button.notif-talk:hover{background:linear-gradient(180deg,#ff4653,#e50914)}
+.notif-foot .config-badge{background:#fff;color:#d90416}
+.wa-head .vrek-bell-btn{width:38px;height:38px;flex-basis:38px}
+.sync-card{position:relative;padding-right:78px!important}.sync-card .vrek-bell-btn{position:absolute;top:16px;right:16px}
+.config-talk{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(229,9,20,.92),rgba(140,7,18,.92));border:1px solid rgba(255,120,130,.45);box-shadow:0 16px 38px rgba(229,9,20,.32);color:#fff;text-decoration:none}
+.config-talk:active{transform:scale(.99)}
+.config-talk .config-ico{background:rgba(255,255,255,.16);color:#fff}
+.config-talk b{display:block;font-size:17.5px;font-weight:800;line-height:1.25}
+.config-talk small{display:block;color:rgba(255,255,255,.82);font-size:13px;margin-top:2px}
+.config-talk .config-badge{background:#fff;color:#d90416;margin-left:auto}
+.config-talk .chev{color:rgba(255,255,255,.85)}
 .config-badge{min-width:22px;height:22px;padding:0 7px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ff2e3a,#d90416);color:#fff;font-size:12px;font-weight:800}
 .config-badge:not([hidden]){margin-left:auto}
 .config-badge[hidden]{display:none!important}
@@ -1943,15 +1961,16 @@ const typeName = t=>({movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",
    DB: notifications(id,kind,title,body,route,read_at,created_at) +
    RPC mark_notifications_read(). Los avisos locales (antes toasts) viven
    en localStorage y se mezclan en el mismo panel con badge. */
-const notifState={db:[],local:[],owner:null,chatUnread:{support:0,direct:0},panelOpen:false,panelUnread:new Set(),loading:null,lastBadge:0};
+const notifState={db:[],local:[],owner:null,chatUnread:{support:0,direct:0},chatAck:{support:0,direct:0},seenChatNotifs:new Set(),panelOpen:false,panelUnread:new Set(),panelGen:0,loading:null,dirty:false,lastBadge:0};
 try{const raw=JSON.parse(localStorage.getItem("vrek-notifs-local")||"null");
   if(raw&&Array.isArray(raw.items)){notifState.owner=raw.owner||null;
-    notifState.local=raw.items.filter(x=>x&&x.title&&Date.now()-new Date(x.created_at||0).getTime()<7*864e5).slice(0,50);}}catch{}
-function persistLocalNotifs(){try{localStorage.setItem("vrek-notifs-local",JSON.stringify({owner:notifState.owner,items:notifState.local.slice(0,50)}));}catch{}}
+    notifState.local=raw.items.filter(x=>x&&x.title&&Date.now()-new Date(x.created_at||0).getTime()<7*864e5).slice(0,50);
+    if(raw.ack)notifState.chatAck={support:Math.max(0,raw.ack.support|0),direct:Math.max(0,raw.ack.direct|0)};}}catch{}
+function persistLocalNotifs(){try{localStorage.setItem("vrek-notifs-local",JSON.stringify({owner:notifState.owner,items:notifState.local.slice(0,50),ack:notifState.chatAck}));}catch{}}
 function syncLocalOwner(){
   const uid=(typeof state!=="undefined"&&state.user)?state.user.id:null;
   if(uid){
-    if(notifState.owner&&notifState.owner!==uid)notifState.local=[]; // otro usuario en este equipo
+    if(notifState.owner&&notifState.owner!==uid){notifState.local=[];notifState.chatAck={support:0,direct:0};notifState.seenChatNotifs=new Set();} // otro usuario en este equipo
     notifState.owner=uid;persistLocalNotifs();
   }
 }
@@ -1960,16 +1979,18 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
   if(["support","support_message","soporte","chat_support"].includes(v))return "support";
   return v||"info";};
 function badgeCount(){
-  const dbUnread=notifState.db.filter(n=>!n.read_at);
+  const dbUnread=notifState.db.filter(n=>!n.read_at&&!notifState.seenChatNotifs.has(String(n.id)));
   let total=dbUnread.length+notifState.local.filter(n=>!n.read_at).length;
   // Mensajes de VOREK/admin sin leer que aún no tengan su notificación sin leer
-  // (si la notificación ya cuenta, no se duplica).
+  // (si la notificación ya cuenta, no se duplica; si ya viste el aviso en el
+  // panel —chatAck— o en el propio chat, el badge no resucita).
   for(const kind of ["direct","support"]){
     const covered=dbUnread.filter(n=>notifKindNorm(n.kind)===kind).length;
-    total+=Math.max(0,(notifState.chatUnread[kind]||0)-covered);
+    total+=Math.max(0,(notifState.chatUnread[kind]||0)-covered-(notifState.chatAck[kind]||0));
   }
   return total;
 }
+const openChatKind=()=>document.querySelector(".wa-chat[data-chat-kind]")?.dataset.chatKind||null;
 function updateBellBadges(pop=false){
   const total=(typeof state!=="undefined"&&state.user)?badgeCount():0;
   $$("[data-bell-badge]").forEach(b=>{b.textContent=total>99?"99+":String(total);b.hidden=!total;});
@@ -2052,6 +2073,7 @@ function allNotifs(){
 function renderNotifPanel(){
   const root=$("#notif-root");if(!root)return;
   if(!notifState.panelOpen||!state.user){root.innerHTML="";return;}
+  const prevScroll=root.querySelector(".notif-list")?.scrollTop||0;
   const items=allNotifs();
   const unread=items.filter(n=>notifState.panelUnread.has(String(n.id))).length;
   root.innerHTML=`<div class="notif-overlay" data-notif-close></div>
@@ -2069,12 +2091,14 @@ function renderNotifPanel(){
     :`<div class="notif-empty"><span class="notif-ico">${lic("bell",25)}</span><b>Sin notificaciones</b><p>Aquí te llegan los avisos de VREK y las confirmaciones de la web, sin interrumpirte.</p></div>`}
     </div>
     <div class="notif-foot">
-      <button type="button" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK</button>
+      <button type="button" class="notif-talk" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK<span class="config-badge" data-chat-unread="direct" ${notifState.chatUnread.direct?"":"hidden"}>${notifState.chatUnread.direct>99?"99+":notifState.chatUnread.direct}</span></button>
       <button type="button" data-notif-go="/app/config/soporte">${lic("heart",17)} Soporte</button>
     </div>
   </section>`;
+  const list=root.querySelector(".notif-list");if(list&&prevScroll)list.scrollTop=prevScroll;
 }
 async function markNotificationsRead(){
+  notifState.chatAck={...notifState.chatUnread};persistLocalNotifs();
   const now=new Date().toISOString();
   let changed=false;
   for(const n of notifState.local)if(!n.read_at){n.read_at=now;changed=true;}
@@ -2090,17 +2114,20 @@ async function markNotificationsRead(){
 }
 async function openNotifPanel(){
   if(!state.user)return; // invitado: sin panel
+  const gen=++notifState.panelGen;
   notifState.panelOpen=true;
   notifState.panelUnread=new Set(allNotifs().filter(n=>!n.read_at).map(n=>String(n.id)));
   renderNotifPanel();updateBellBadges();
   await loadNotifications();
+  if(gen!==notifState.panelGen||!notifState.panelOpen)return; // se cerró/reabrió mientras cargaba
   // Lo que llegó mientras cargaba también se ve como nuevo en esta apertura.
   for(const n of allNotifs())if(!n.read_at)notifState.panelUnread.add(String(n.id));
   renderNotifPanel();
   await markNotificationsRead(); // marca leídos al abrir; el resaltado queda hasta cerrar
-  if(notifState.panelOpen)renderNotifPanel();
+  if(gen===notifState.panelGen&&notifState.panelOpen)renderNotifPanel();
 }
 function closeNotifPanel(){
+  notifState.panelGen++;
   if(!notifState.panelOpen)return;
   notifState.panelOpen=false;notifState.panelUnread=new Set();
   renderNotifPanel();updateBellBadges();
@@ -2127,15 +2154,26 @@ async function loadNotifications(){
         counts[kind]++;
       }
       notifState.chatUnread=counts;
+      for(const kind of ["support","direct"]){
+        if(notifState.chatAck[kind]>counts[kind])notifState.chatAck[kind]=counts[kind];
+        if(openChatKind()===kind)notifState.chatAck[kind]=counts[kind]; // lo estás leyendo
+      }
+      persistLocalNotifs();
     }
+    // Notificaciones del chat que tienes abierto: ya las viste en el chat.
+    const openKind=openChatKind();
+    if(openKind)for(const n of notifState.db)
+      if(!n.read_at&&notifKindNorm(n.kind)===openKind)notifState.seenChatNotifs.add(String(n.id));
     updateBellBadges(true);
     if(notifState.panelOpen)renderNotifPanel();
-  })().catch(e=>console.warn("loadNotifications",e)).finally(()=>{notifState.loading=null;});
+  })().catch(e=>console.warn("loadNotifications",e)).finally(()=>{notifState.loading=null;
+    if(notifState.dirty){notifState.dirty=false;if(state.user)setTimeout(()=>loadNotifications(),60);}});
   return notifState.loading;
 }
 function clearNotificationsOnSignOut(){
   notifState.db=[];notifState.local=[];notifState.owner=null;
-  notifState.chatUnread={support:0,direct:0};persistLocalNotifs();
+  notifState.chatUnread={support:0,direct:0};notifState.chatAck={support:0,direct:0};
+  notifState.seenChatNotifs=new Set();persistLocalNotifs();
   closeNotifPanel();updateBellBadges();
 }
 document.addEventListener("click",e=>{
@@ -2151,6 +2189,9 @@ document.addEventListener("click",e=>{
     if(route)vrekGo(route.replace(/^\//,""));
   }
 });
+let notifReloadTimer=null;
+function scheduleNotifReload(){clearTimeout(notifReloadTimer);
+  notifReloadTimer=setTimeout(()=>{if(state.user)loadNotifications();},400);}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNotifPanel();});
 window.addEventListener("popstate",()=>closeNotifPanel());
 function translateError(m=""){const s=String(m).toLowerCase();
@@ -2184,12 +2225,16 @@ const state={
   dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
   chats:{support:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
          direct:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null}},
-  realtime:null,poll:null
+  realtime:null,poll:null,realtimeUser:null,realtimeStatus:"",realtimeRetry:null,realtimeFails:0
 };
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
 function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),400);}
 function setView(){
   const h=vrekRoute();
+  // El chat es fixed: si quedó montado en otra vista, se desmonta al navegar
+  // (si no, tapa la vista nueva y paintChat pinta en el chat fantasma).
+  const keepRoot=h.startsWith("app")?"#app-root":h==="desarrolladores"?"#dev-root":"#account-root";
+  document.querySelectorAll(".wa-chat").forEach(c=>{if(!c.closest(keepRoot))c.remove();});
   if(h.startsWith("app")){
     if(!state.user&&!sessionStorage.getItem("vrek-guest"))sessionStorage.setItem("vrek-guest","1");
     document.body.dataset.view="app";window.scrollTo({top:0});renderApp();return;
@@ -2307,28 +2352,65 @@ async function loadAccount(show=true){
   if(document.body.dataset.view==="dev")renderDev();
   if(document.body.dataset.view==="app")renderApp();
 }
-function setupRealtime(){
+function resyncRealtime(){
+  if(!state.user)return;
+  loadNotifications();
+  const kind=openChatKind();
+  if(kind)loadChat(kind,true); // lo que se perdió sin conexión, sin recargar
+}
+let lastResyncAt=0;
+function resyncOnReturn(){
+  if(!state.user||document.hidden)return;
+  const now=Date.now();if(now-lastResyncAt<4000)return;lastResyncAt=now;
+  if(["CHANNEL_ERROR","TIMED_OUT","CLOSED",""].includes(state.realtimeStatus))setupRealtime(true);
+  resyncRealtime();
+}
+document.addEventListener("visibilitychange",resyncOnReturn);
+window.addEventListener("online",resyncOnReturn);
+window.addEventListener("focus",resyncOnReturn);
+function setupRealtime(force=false){
+  if(!state.user){
+    if(state.realtime){sb.removeChannel(state.realtime);state.realtime=null;}
+    clearInterval(state.poll);state.poll=null;clearTimeout(state.realtimeRetry);
+    state.realtimeUser=null;state.realtimeStatus="";state.realtimeFails=0;
+    notifState.db=[];notifState.chatUnread={support:0,direct:0};closeNotifPanel();updateBellBadges();return;
+  }
+  const uid=state.user.id;
+  // INITIAL_SESSION / refresco de token con el mismo usuario NO recrea el canal:
+  // recrearlo con el mismo tema devolvía el canal ya suscrito y .on() explotaba,
+  // dejando chats y campana medio muertos hasta recargar.
+  if(!force&&state.realtime&&state.realtimeUser===uid)return;
   if(state.realtime){sb.removeChannel(state.realtime);state.realtime=null;}
-  clearInterval(state.poll);
-  if(!state.user){notifState.db=[];notifState.chatUnread={support:0,direct:0};closeNotifPanel();updateBellBadges();return;}
-  let timer;const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>loadAccount(false),450);};
-  const ch=sb.channel("vrek-web-"+state.user.id);
+  clearTimeout(state.realtimeRetry);
+  state.realtimeUser=uid;state.realtimeStatus="CONNECTING";
+  let timer;const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+    loadAccount(false);
+    if(document.body.dataset.view==="dev")loadDev().then(()=>{if(document.body.dataset.view==="dev")renderDev();}).catch(()=>{});
+  },450);};
+  const ch=sb.channel("vrek-web-"+uid+"-"+Date.now().toString(36));
   for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
     ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
   }
   // Notificaciones: entran al panel con badge, sin popup.
   ch.on("postgres_changes",{event:"*",schema:"public",table:"notifications"},payload=>{
+    if(notifState.loading)notifState.dirty=true; // la lectura en curso puede pisar esto
     const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
     if(row?.user_id&&row.user_id!==state.user?.id)return;
     if(payload.eventType==="DELETE"){
       notifState.db=notifState.db.filter(n=>String(n.id)!==String(payload.old?.id));
+      notifState.seenChatNotifs.delete(String(payload.old?.id));
     }else if(row){
       const i=notifState.db.findIndex(n=>String(n.id)===String(row.id));
       if(i>=0)notifState.db[i]={...notifState.db[i],...row};else notifState.db.unshift(row);
       notifState.db.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-      if(payload.eventType==="INSERT"&&!row.read_at&&notifState.panelOpen){
-        notifState.panelUnread.add(String(row.id));
-        markNotificationsRead();
+      const kind=notifKindNorm(row.kind);
+      if(payload.eventType==="INSERT"&&!row.read_at){
+        if((kind==="direct"||kind==="support")&&openChatKind()===kind)
+          notifState.seenChatNotifs.add(String(row.id)); // ya lo ves en el chat
+        else if(notifState.panelOpen){
+          notifState.panelUnread.add(String(row.id));
+          markNotificationsRead();
+        }
       }
     }
     updateBellBadges(true);
@@ -2338,10 +2420,32 @@ function setupRealtime(){
   ch.on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},payload=>{
     handleChatRealtime(payload);
   });
-  ch.subscribe();state.realtime=ch;
-  state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app")){loadAccount(false);loadNotifications();}},20000);
+  state.realtime=ch;
+  ch.subscribe((status,err)=>{
+    if(state.realtime!==ch)return; // canal viejo ya reemplazado
+    state.realtimeStatus=status;
+    if(status==="SUBSCRIBED"){state.realtimeFails=0;resyncRealtime();}
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+      if(err)console.warn("realtime",status,err);
+      const wait=Math.min(30000,1500*Math.pow(2,state.realtimeFails++));
+      clearTimeout(state.realtimeRetry);
+      state.realtimeRetry=setTimeout(()=>{if(state.user?.id===uid)setupRealtime(true);},wait);
+    }
+  });
+  clearInterval(state.poll);
+  state.poll=setInterval(()=>{
+    if(document.hidden||!state.user)return;
+    loadNotifications();
+    const kind=openChatKind();
+    if(kind){
+      // Chat abierto: si el socket cayó, se trae por lectura; si vive, no se toca.
+      if(state.realtimeStatus!=="SUBSCRIBED")loadChat(kind,true);
+    }else if(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app"){
+      loadAccount(false);
+    }
+  },20000);
 }
-const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["vorek","VOREK"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
+const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["vorek","Hablar con VOREK"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
 function countFor(id){
   if(id==="vorek")return notifState.chatUnread.direct||"";
   if(id==="soporte")return notifState.chatUnread.support||"";
@@ -2612,7 +2716,7 @@ function chatHTML(kind){
     <button type="button" class="wa-back" data-wa-back aria-label="Volver">${lic("chevL",26)}</button>
     <div class="wa-ava"><img src="/assets/logo.png?v=2" alt=""></div>
     <div class="wa-who"><b>${title}</b><span class="wa-status" data-wa-status>${esc(chatStatusText(kind))}</span></div>
-    <div class="wa-secure">${lic("lock",16)}<span>Chat seguro</span></div>
+    <div class="wa-secure">${bellHTML()}${lic("lock",16)}<span>Chat seguro</span></div>
   </header>
   <div class="wa-body">
     <div class="wa-msgs" id="${kind}-chat" data-wa-msgs aria-live="polite">${waMsgsHTML(msgs,{kind,waiting:c.waiting,aiEnabled:c.aiEnabled})}</div>
@@ -2650,19 +2754,24 @@ function msgFromRow(row,kind){
     imageUrlExp:row.image_path?chatImgCache.get(row.image_path)?.exp||0:0,
     status:mine?(row.read_at?"read":"sent"):"read"};
 }
-function reconcileChatMsgs(kind,rows){
+function reconcileChatMsgs(kind,rows,since=0){
   const c=state.chats[kind];
   const server=rows.map(r=>msgFromRow(r,kind));
   const serverIds=new Set(server.map(m=>String(m.id)));
-  // Conserva locales aún no confirmados (enviando/error/notas del sistema)
-  const local=c.msgs.filter(m=>!m.id||String(m.id).startsWith("local-"));
+  // Conserva locales aún no confirmados (enviando/error/notas del sistema) y
+  // lo que entró por realtime mientras esta lectura estaba en curso.
+  const local=c.msgs.filter(m=>!m.id||String(m.id).startsWith("local-")
+    ||(m._rt&&m._rt>=since&&!serverIds.has(String(m.id))));
   const kept=local.filter(m=>{
     if(m.role==="system")return m.status==="error"||String(m.id||"").startsWith("local-sys");
+    if(m._rt&&m.id&&!String(m.id).startsWith("local-"))return true;
     // si el servidor ya trae ese mensaje, el local sobra
     return !server.some(x=>x.role===m.role&&Math.abs(new Date(x.at)-new Date(m.at))<120000
       &&(m.imagePath?x.imagePath===m.imagePath:x.content===m.content));
   });
+  const seenIds=new Set();
   const merged=[...server,...kept.filter(m=>!serverIds.has(String(m.id)))]
+    .filter(m=>{const k=String(m.id||"");if(!k)return true;if(seenIds.has(k))return false;seenIds.add(k);return true;})
     .sort((a,b)=>new Date(a.at)-new Date(b.at));
   setChatMsgs(kind,merged);
   return merged;
@@ -2699,7 +2808,7 @@ function gotoChat(kind){
 }
 async function markChatRead(kind){
   if(!state.user)return;
-  notifState.chatUnread[kind]=0;updateBellBadges();
+  notifState.chatUnread[kind]=0;notifState.chatAck[kind]=0;persistLocalNotifs();updateBellBadges();
   try{const {error}=await sb.rpc("mark_chat_read",{p_kind:kind});
     if(error)throw error;
   }catch(e){console.warn("mark_chat_read",e);}
@@ -2733,6 +2842,7 @@ async function loadChat(kind,force=false){
   const c=state.chats[kind];
   if(c.loading)return c.loading;
   if(!force&&c.loaded&&Date.now()-c.loadedAt<15000){markChatRead(kind);return;}
+  const loadSince=Date.now();c.dirty=false;
   c.loading=(async()=>{
     if(kind==="support")await ensureSupportTouch(force);
     const chatQuery=cols=>{
@@ -2756,7 +2866,7 @@ async function loadChat(kind,force=false){
       if(kind!=="support"||!c.conversationId||!r.conversation_id)return true;
       return String(r.conversation_id)===String(c.conversationId);
     });
-    reconcileChatMsgs(kind,rows);
+    reconcileChatMsgs(kind,rows,loadSince);
     const lastThem=[...c.msgs].reverse().find(m=>m.role==="assistant");
     const lastMine=[...c.msgs].reverse().find(m=>m.role==="user");
     if(kind==="support"&&c.aiEnabled===false)
@@ -2765,7 +2875,8 @@ async function loadChat(kind,force=false){
     c.loaded=true;c.loadedAt=Date.now();
     paintChat(kind);gotoChat(kind);
     await markChatRead(kind); // marca leídos al abrir
-  })().catch(e=>console.warn("loadChat",e)).finally(()=>{c.loading=null;});
+  })().catch(e=>console.warn("loadChat",e)).finally(()=>{c.loading=null;
+    if(c.dirty){c.dirty=false;if(state.user&&openChatKind()===kind)loadChat(kind,true);}});
   return c.loading;
 }
 /* opts: {file,url} imagen nueva por subir, o {imagePath,imageUrl} al
@@ -2845,6 +2956,7 @@ async function sendChat(kind,text,display=null,opts={}){
 const askSupport=(text,display=null)=>sendChat("support",text,display);
 function handleChatRealtime(payload){
   if(!state.user)return;
+  if(notifState.loading)notifState.dirty=true;
   const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
   if(row?.user_id&&row.user_id!==state.user.id)return;
   if(payload.eventType==="DELETE"){
@@ -2855,22 +2967,22 @@ function handleChatRealtime(payload){
         paintChat(kind);
       }
     }
+    scheduleNotifReload(); // badge exacto tras borrar
     return;
   }
   if(!row)return;
   const kind=notifKindNorm(row.kind)==="direct"?"direct":"support";
   const c=state.chats[kind];
-  const msg=msgFromRow(row,kind);
-  const open=!!$(`.wa-chat[data-chat-kind="${kind}"]`);
+  if(c.loading)c.dirty=true; // la lectura en curso no debe pisar este mensaje
+  const msg=msgFromRow(row,kind);msg._rt=Date.now();
+  const open=openChatKind()===kind;
   // Otra conversación de soporte (reinicio): no mezclar; al abrir se recarga.
   if(kind==="support"&&c.conversationId&&row.conversation_id&&String(row.conversation_id)!==String(c.conversationId)){
-    if(msg.role==="assistant"&&(msg.sender==="admin"||msg.sender==="vorek")&&!open){
-      notifState.chatUnread.support++;updateBellBadges(true);
-    }
-    if(open)loadChat("support",true);
+    if(open)loadChat("support",true);else scheduleNotifReload();
     return;
   }
   const byId=c.msgs.findIndex(m=>m.id&&String(m.id)===String(msg.id));
+  let isNew=false;
   if(byId>=0){
     const old=c.msgs[byId];
     c.msgs[byId]={...old,...msg,
@@ -2882,13 +2994,18 @@ function handleChatRealtime(payload){
     if(pending>=0){const old=c.msgs[pending];
       c.msgs[pending]={...old,...msg,imageUrl:msg.imageUrl||old.imageUrl||null,imageFile:old.imageFile||null};
       setChatMsgs(kind,[...c.msgs]);}
-    else setChatMsgs(kind,[...c.msgs,msg].sort((a,b)=>new Date(a.at)-new Date(b.at)));
+    else{isNew=true;setChatMsgs(kind,[...c.msgs,msg].sort((a,b)=>new Date(a.at)-new Date(b.at)));}
   }
   if(msg.role==="assistant"){
     c.waiting=false;
-    if(open){paintChat(kind);markChatRead(kind);}
-    else if(msg.sender==="admin"||msg.sender==="vorek"){
-      notifState.chatUnread[kind]++;updateBellBadges(true); // badge, sin popup
+    if(open){
+      paintChat(kind);
+      // Solo marca leído lo nuevo/sin leer: un UPDATE de read_at no re-dispara el RPC.
+      if(payload.eventType==="INSERT"||!row.read_at)markChatRead(kind);
+    }else if(msg.sender==="admin"||msg.sender==="vorek"){
+      if(payload.eventType==="INSERT"&&isNew&&!row.read_at){
+        notifState.chatUnread[kind]++;updateBellBadges(true); // badge, sin popup
+      }else scheduleNotifReload(); // leído en otro dispositivo, etc.: recuento exacto
     }
   }else if(open)paintChat(kind);
 }
@@ -3000,7 +3117,7 @@ async function renderDev(){
       ${s.status==="borrador"?`<div class="row-actions"><button data-action="beta-edit" data-id="${s.id}">Editar</button><button data-action="beta-send" data-id="${s.id}">Enviar</button></div>`:""}</div>`).join("")}</div>`:empty("Sin borradores ni envíos.")}</div></div>`;
   }
   root.innerHTML=`<div class="portal-hero"><div><p class="kicker">Portal de desarrolladores</p><h1>Desarrolladores</h1><p>Postulaciones, mensajes del equipo, borradores y envíos beta a revisión.</p></div>
-  <div class="sync-card"><b>Beta primero</b><p>Los envíos pasan por revisión antes de llegar a estable.</p></div></div>
+  <div class="sync-card">${bellHTML()}<b>Beta primero</b><p>Los envíos pasan por revisión antes de llegar a estable.</p></div></div>
   ${body}<div class="panel section-card"><div class="section-head"><div><h3>Versiones actuales</h3><p>Desde la tabla oficial de releases.</p></div></div>${releaseCards()}</div>`;
   bindDevForms();
 }
@@ -3441,15 +3558,17 @@ const CONFIG_CATS=[
  ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
  ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
  ["seguridad","Cuenta y seguridad","Cambiar contraseña y correo","lock"],
- ["vorek","VOREK","Habla directo con VOREK","message"],
+ ["vorek","Hablar con VOREK","Chat directo con VOREK, en tiempo real","message"],
  ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
   const cats=state.user?CONFIG_CATS:CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug));
+  const talkUnread=notifState.chatUnread.direct||0;
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
+   ${state.user?`<a class="config-talk" href="/app/config/vorek"><span class="config-ico">${cfgIco("message")}</span><span><b>Hablar con VOREK</b><small>Chat directo, en tiempo real</small></span><span class="config-badge" data-chat-unread="direct" ${talkUnread?"":"hidden"}>${talkUnread>99?"99+":talkUnread}</span><span class="chev">${lic("chevR",20)}</span></a>`:""}
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
    <div class="config-list" id="config-list">${cats.map(([slug,name,desc,d])=>{
      const unread=slug==="vorek"?notifState.chatUnread.direct:slug==="soporte"?notifState.chatUnread.support:0;
@@ -3525,7 +3644,7 @@ function exploreRow(title,items){
 }
 async function renderApp(){
   const root=$("#app-root");if(!root)return;
-  const openChat=document.querySelector(".wa-chat[data-chat-kind]");
+  const openChat=root.querySelector(".wa-chat[data-chat-kind]");
   if(openChat&&state.user){
     const want=openChat.dataset.chatKind==="direct"?"app/config/vorek":"app/config/soporte";
     if(vrekRoute()===want)return; // mismo chat: conservar texto, scroll y estado
@@ -3886,7 +4005,7 @@ async function initAuth(){
   if(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)vrekGo("app");
   updateNav();setView();
   if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();loadNotifications();setView();}
-  sb.auth.onAuthStateChange(async(_event,session)=>{
+  sb.auth.onAuthStateChange(async(event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
     if(changed){
       for(const kind of ["support","direct"]){
@@ -3896,11 +4015,11 @@ async function initAuth(){
       notifState.db=[];notifState.chatUnread={support:0,direct:0};
       if(!next)clearNotificationsOnSignOut();
     }
-    updateNav();setupRealtime();
+    updateNav();setupRealtime(); // mismo usuario: no-op, el canal sigue vivo
     if(next&&changed){state.forceMainProfile=true;await loadAccount(false);await loadDev().catch(()=>{});}
-    if(next)loadNotifications();
+    if(next&&(changed||event==="SIGNED_IN"))loadNotifications();
     if(!next){state.profiles=[];state.library=[];state.history=[];state.progress=[];}
-    setView();
+    if(changed||event==="SIGNED_IN"||event==="SIGNED_OUT")setView();
   });
 }
 initAuth().catch(e=>{console.error(e);setView();});
