@@ -1895,6 +1895,48 @@ const SUPABASE_KEY = "sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vrek-web-auth"}
 });
+/* Presencia web en vivo + visitas (Admin): heartbeat cada 30 s, tambien
+   invitado sin sesion. Solo session_id aleatorio por pestana y ruta actual
+   (sin query ni datos sensibles); user_id lo pone el servidor (auth.uid()). */
+(() => {
+  try {
+    if (window.__vrekWebPresence) return;
+    window.__vrekWebPresence = true;
+    let sid = "";
+    try { sid = sessionStorage.getItem("vrek-web-presence-session") || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(sid)) {
+      sid = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : (window.crypto && crypto.getRandomValues)
+          ? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+              b => b.toString(16).padStart(2, "0")).join("")
+          : Array.from({length: 32},
+              () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+      try { sessionStorage.setItem("vrek-web-presence-session", sid); } catch (e) {}
+    }
+    let visitaPendiente = true, enviando = false, ultimoEnvio = 0, timer = 0;
+    async function latido() {
+      if (enviando) return;
+      enviando = true; ultimoEnvio = Date.now();
+      try {
+        const {error} = await sb.rpc("web_heartbeat", {
+          p_session: sid,
+          p_path: (location.pathname || "/").slice(0, 512),
+          p_new_visit: visitaPendiente
+        });
+        if (!error) visitaPendiente = false;
+      } catch (e) {} finally { enviando = false; }
+    }
+    latido();
+    setInterval(latido, 30000);
+    window.addEventListener("popstate", () => {
+      clearTimeout(timer); timer = setTimeout(latido, 400);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - ultimoEnvio > 15000) latido();
+    });
+  } catch (e) {}
+})();
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
