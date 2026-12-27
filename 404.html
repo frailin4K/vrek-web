@@ -1915,6 +1915,24 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       try { sessionStorage.setItem("vrek-web-presence-session", sid); } catch (e) {}
     }
     let visitaPendiente = true, enviando = false, ultimoEnvio = 0, timer = 0;
+    // Para el Admin: si el reproductor esta abierto, que titulo se esta
+    // viendo. Solo se lee el estado visual (modal abierto + titulo del
+    // detalle); no se toca el reproductor.
+    function viendoAhora() {
+      try {
+        const modal = document.querySelector("#va-player-modal.open");
+        if (!modal) return {p_watching: false};
+        const m = (location.pathname || "").match(/^\/app\/detalle\/(movie|tv|anime|novel|wwe)\/(\d+)/);
+        const titulo = (document.querySelector(".detail-logo")?.alt
+          || document.querySelector(".detail-head h1")?.textContent || "").trim().slice(0, 200);
+        return {
+          p_watching: true,
+          p_watching_title: titulo || null,
+          p_watching_type: m ? m[1] : null,
+          p_watching_id: m ? Number(m[2]) : null
+        };
+      } catch (e) { return {p_watching: false}; }
+    }
     async function latido() {
       if (enviando) return;
       enviando = true; ultimoEnvio = Date.now();
@@ -1922,13 +1940,25 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
         const {error} = await sb.rpc("web_heartbeat", {
           p_session: sid,
           p_path: (location.pathname || "/").slice(0, 512),
-          p_new_visit: visitaPendiente
+          p_new_visit: visitaPendiente,
+          ...viendoAhora()
         });
         if (!error) visitaPendiente = false;
       } catch (e) {} finally { enviando = false; }
     }
     latido();
     setInterval(latido, 30000);
+    // Avisar al momento cuando el reproductor se abre o se cierra.
+    try {
+      const modal = document.querySelector("#va-player-modal");
+      if (modal && window.MutationObserver) {
+        let abierto = modal.classList.contains("open");
+        new MutationObserver(() => {
+          const ahora = modal.classList.contains("open");
+          if (ahora !== abierto) { abierto = ahora; clearTimeout(timer); timer = setTimeout(latido, 400); }
+        }).observe(modal, {attributes: true, attributeFilter: ["class"]});
+      }
+    } catch (e) {}
     window.addEventListener("popstate", () => {
       clearTimeout(timer); timer = setTimeout(latido, 400);
     });
