@@ -1404,7 +1404,7 @@ img{background:rgba(255,255,255,.04)}
 .va-player-loading.show{display:grid}
 .va-player-loading .spin{
   width:44px;height:44px;border:3px solid rgba(255,255,255,.18);border-top-color:#e50914;
-  border-radius:50%;animation:vaSpin .8s linear infinite!important;
+  border-radius:50%;animation:vaSpin .8s linear infinite;
 }
 @keyframes vaSpin{to{transform:rotate(360deg)}}
 .va-player-bar{
@@ -1412,7 +1412,7 @@ img{background:rgba(255,255,255,.04)}
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:calc(14px + env(safe-area-inset-top)) 20px 28px;
   background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 60%,transparent 100%);
-  color:#fff;pointer-events:none;transition:opacity .35s ease!important;
+  color:#fff;pointer-events:none;transition:opacity .35s ease;
 }
 .va-player-bar>*{pointer-events:auto}
 .va-player-modal.idle .va-player-bar{opacity:0}
@@ -1436,29 +1436,11 @@ img{background:rgba(255,255,255,.04)}
 }
 .va-player-btn:hover{background:rgba(255,255,255,.24);transform:scale(1.06)}
 .va-player-btn svg{width:21px;height:21px;fill:#fff}
-.va-player-close{font-size:22px;background:rgba(229,9,20,.9);border-color:rgba(255,255,255,.28)}
-.va-player-close:hover{background:#e50914}
-/* Zona invisible arriba a la derecha: al tocar/pasar el ratón re-muestra la
-   barra (que se auto-oculta) aunque el iframe del reproductor capture el resto. */
-.va-player-hotzone{
-  position:absolute;top:0;right:0;width:112px;height:112px;z-index:5;
-  padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;
-}
+.va-player-close{font-size:22px}
 @media (max-width:640px){
   .va-player-bar{padding:calc(10px + env(safe-area-inset-top)) 12px 24px}
   .va-player-title{font-size:15px}
   .va-player-btn{width:38px;height:38px}
-  .va-player-hotzone{width:92px;height:92px}
-}
-/* Móvil: al reproducir siempre en horizontal. Si el navegador permite bloquear
-   la orientación se hace con Fullscreen + screen.orientation.lock; si no
-   (p. ej. iOS), el marco del reproductor se gira 90° en vertical. */
-@media (orientation:portrait){
-  .va-player-modal.vrek-mobile-landscape .va-player-frame{
-    inset:auto;top:50%;left:50%;
-    width:100vh;height:100vw;width:100dvh;height:100dvw;
-    transform:translate(-50%,-50%) rotate(90deg);
-  }
 }
 </style>
 <style>
@@ -1633,7 +1615,6 @@ body:has(.wa-chat) .toast{z-index:400}
 <!-- Reproductor embebido estilo Netflix (oculto hasta que se da Reproducir) -->
 <div id="va-player-modal" class="va-player-modal" role="dialog" aria-modal="true" aria-label="Reproductor VREK">
   <div class="va-player-frame" id="va-player-frame"></div>
-  <button type="button" id="va-player-hotzone" class="va-player-hotzone" aria-label="Mostrar controles del reproductor" tabindex="-1"></button>
   <div class="va-player-loading" id="va-player-loading"><div class="spin"></div></div>
   <div class="va-player-bar" id="va-player-bar">
     <div class="va-player-meta">
@@ -1641,9 +1622,7 @@ body:has(.wa-chat) .toast{z-index:400}
       <div class="va-player-sub" id="va-player-sub">VREK</div>
     </div>
     <div class="va-player-actions">
-      <button type="button" class="va-player-btn va-player-close" aria-label="Salir del reproductor" title="Salir del reproductor (ESC)" onclick="vaClosePlayer()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-      </button>
+      <button class="va-player-btn va-player-close" aria-label="Cerrar reproductor" title="Cerrar (ESC)" onclick="vaClosePlayer()">✕</button>
     </div>
   </div>
 </div>
@@ -2008,7 +1987,7 @@ function setupRealtime(){
   if(!state.user)return;
   let timer;const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>loadAccount(false),450);};
   const ch=sb.channel("vrek-web-"+state.user.id);
-  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
+  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","support_messages","dev_applications","beta_submissions","dev_messages"]){
     ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
   }
   ch.subscribe();state.realtime=ch;
@@ -2336,10 +2315,9 @@ function bindAccountForms(){
     window.__supportChat=[...window.__supportChat,{role:"assistant",content:reply,at:Date.now()}];
     paintSupport(false);};
   // Historial real del chat al abrir
-  if($("#support-chat")&&!window.__supportLoaded&&state.user){
-    window.__supportLoaded=true;
-    sb.from("support_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(80)
-      .then(({data})=>{if(data?.length&&!(window.__supportChat||[]).length){window.__supportChat=data.map(m=>({role:m.role==="user"?"user":"assistant",content:m.content,at:m.created_at,status:"read"}));paintSupport(false);gotoSupport();}})
+  if($("#support-chat")&&state.user){
+    sb.from("support_messages").select("id,role,content,created_at").order("created_at",{ascending:true}).limit(80)
+      .then(({data})=>{if(data?.length){const seen=new Set((window.__supportChat||[]).map(m=>m.id).filter(Boolean));const fresh=data.filter(m=>!seen.has(m.id)).map(m=>({id:m.id,role:m.role==="user"?"user":"assistant",content:m.content,at:m.created_at,status:"read"}));if(fresh.length){window.__supportChat=[...(window.__supportChat||[]),...fresh].sort((a,b)=>new Date(a.at)-new Date(b.at));paintSupport(false);gotoSupport();}}})
       .catch(()=>{});
   }
   $("#wa-back")?.addEventListener("click",()=>{
@@ -3127,50 +3105,13 @@ initAuth().catch(e=>{console.error(e);setView();});
   const titleEl=$("#va-player-title");
   const subEl=$("#va-player-sub");
   const fsBtn=$("#va-player-fs");
-  const hotzone=$("#va-player-hotzone");
   let idleTimer=null;
   let loadFallback=null;
   let playerOpenFromHash="";
-  let openToken=0;
 
   const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela"};
-  const EMBED_FN="https://awkmefvkzsaencazhpyt.supabase.co/functions/v1/embed";
-  const EMBED_DIRECT_BASE="https://videoapi.la";
-  // allow-same-origin es necesario para que el iframe interno de vimeos.net
-  // (que hereda el sandbox) conserve su origen y pase su reto de Cloudflare.
-  // El wrapper que llega por srcdoc es nuestro HTML mínimo SIN scripts, así que
-  // no hay código de terceros con acceso al origen de VREK Web. El sandbox
-  // sigue bloqueando popups, navegación superior y descargas.
-  const EMBED_SANDBOX="allow-scripts allow-forms allow-presentation allow-same-origin";
 
-  function isMobileDevice(){
-    try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){}
-    if(/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent||"")) return true;
-    try{
-      return !!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches&&window.matchMedia("(max-width: 1024px)").matches);
-    }catch(e){ return false; }
-  }
-
-  // La Edge Function `embed` devuelve el HTML mínimo del reproductor con el
-  // cargador de anuncios de VideoAPI ya eliminado (solo el iframe legítimo de
-  // vimeos con su token). Se inyecta con srcdoc en un iframe aislado, sin
-  // Service Worker ni extensión. Si la función falla, se usa el embed directo
-  // como respaldo (el sandbox sigue bloqueando popups y navegación superior).
-  function loadEmbedHtml(embedPath){
-    const ref=(location.origin||"https://vorek.lat")+"/";
-    const url=EMBED_FN+"?ref="+encodeURIComponent(ref)+"&p="+encodeURIComponent(embedPath);
-    return fetch(url,{cache:"no-store"}).then((r)=>{
-      if(!r.ok)throw new Error("embed_http_"+r.status);
-      return r.text();
-    }).then((html)=>{
-      if(!html||!/(?:https:)?\/\/vimeos\.net\/embed-|\/\/vimeos\.net\/embed-/.test(html)){
-        throw new Error("embed_sin_reproductor");
-      }
-      return html;
-    });
-  }
-
-  function buildEmbedPath(tmdbId,type,season,episode){
+  function buildEmbedSrc(tmdbId,type,season,episode){
     let path;
     const isSeries=(type==="tv"||type==="anime"||type==="novel");
     if(isSeries){
@@ -3185,29 +3126,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     p.set("hide_title","1");
     p.set("skin","netflix");
     p.set("primary_color","e50914");
-    return path+"?"+p.toString();
-  }
-
-  // En móvil se intenta pantalla completa + orientación horizontal; si el
-  // navegador no lo permite (iOS), el CSS gira el marco en vertical.
-  function requestMobileLandscape(){
-    if(!modal||!modal.requestFullscreen)return;
-    try{
-      const req=modal.requestFullscreen({navigationUI:"hide"});
-      if(req&&req.then){
-        req.then(()=>{
-          try{
-            if(screen.orientation&&screen.orientation.lock){
-              const lock=screen.orientation.lock("landscape");
-              if(lock&&lock.catch)lock.catch(()=>{});
-            }
-          }catch(e){}
-        }).catch(()=>{});
-      }
-    }catch(e){}
-  }
-  function releaseMobileLandscape(){
-    try{ if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock(); }catch(e){}
+    return "https://videoapi.la"+path+"?"+p.toString();
   }
 
   function setLoading(show){
@@ -3228,7 +3147,6 @@ initAuth().catch(e=>{console.error(e);setView();});
 
   window.vaOpenPlayer=function(tmdbId,type,season,episode,title){
     if(!modal||!frame||!titleEl)return;
-    const openId=++openToken;
     // Guardar hash actual antes de abrir el player, para poder restaurarlo al cerrar
     playerOpenFromHash=vrekRoute()||"app";
     const kind=type||"movie";
@@ -3241,64 +3159,44 @@ initAuth().catch(e=>{console.error(e);setView();});
     }
     titleEl.textContent=title||"Reproduciendo";
     if(subEl)subEl.textContent=`VREK · ${label}`;
-    const embedPath=buildEmbedPath(tmdbId,kind,isSeries?(season||1):null,isSeries?(episode||1):null);
+    const src=buildEmbedSrc(tmdbId,kind,isSeries?(season||1):null,isSeries?(episode||1):null);
     setLoading(true);
     modal.classList.add("open");
     modal.classList.remove("idle");
     document.body.style.overflow="hidden";
     pokeBar();
 
-    // Móvil: horizontal siempre (fullscreen + orientation.lock; fallback CSS).
-    const mobile=isMobileDevice();
-    modal.classList.toggle("vrek-mobile-landscape",mobile);
-    if(mobile)requestMobileLandscape();
-
-    const mount=(html,src)=>{
-      if(openId!==openToken||!modal.classList.contains("open"))return;
-      // El iframe se crea al abrir. referrerpolicy="origin" es OBLIGATORIO
-      // para que el Player de videoapi.la acepte la reproducción.
-      // sandbox sin allow-popups/top-navigation/allow-downloads: sin ventanas
-      // emergentes, redirecciones de anuncios ni descargas.
-      frame.innerHTML="";
-      const ifr=document.createElement("iframe");
-      ifr.setAttribute("sandbox",EMBED_SANDBOX);
-      ifr.setAttribute("allow","autoplay; fullscreen; encrypted-media; picture-in-picture");
-      ifr.setAttribute("allowfullscreen","");
-      ifr.setAttribute("referrerpolicy","origin");
-      ifr.setAttribute("title",title||"Reproductor VREK");
-      ifr.addEventListener("load",()=>{
-        // Retiramos nuestro spinner; vimeos muestra el suyo si aún carga.
-        setLoading(false);
-        pokeBar();
-      });
-      if(html)ifr.srcdoc=html;
-      else ifr.setAttribute("src",src);
-      frame.appendChild(ifr);
-    };
-
-    loadEmbedHtml(embedPath).then((html)=>{
-      mount(html,null);
-    }).catch((err)=>{
-      console.warn("No se pudo cargar el reproductor sin anuncios; usando embed directo:",err);
-      mount(null,EMBED_DIRECT_BASE+embedPath);
+    // El iframe se crea al abrir. referrerpolicy="origin" es OBLIGATORIO
+    // para que el Player de videoapi.la acepte la reproducción.
+    frame.innerHTML="";
+    const ifr=document.createElement("iframe");
+    ifr.setAttribute("src",src);
+    ifr.setAttribute("allow","autoplay; fullscreen; encrypted-media; picture-in-picture");
+    ifr.setAttribute("allowfullscreen","");
+    ifr.setAttribute("referrerpolicy","origin");
+    ifr.setAttribute("title",title||"Reproductor VREK");
+    ifr.addEventListener("load",()=>{
+      // El propio embed de videoapi.la muestra su spinner interno;
+      // retiramos el nuestro para no tapar nunca el vídeo.
+      setLoading(false);
+      pokeBar();
     });
+    frame.appendChild(ifr);
 
     vaLogPlay(tmdbId,kind,isSeries?(Number(season)||1):null,isSeries?(Number(episode)||1):null,title);
   };
 
   window.vaClosePlayer=function(){
     if(!modal)return;
-    openToken++;
     // Al cerrar, restaurar el hash guardado para volver a donde se estaba antes
     if(playerOpenFromHash){
       vrekGo(playerOpenFromHash);
       playerOpenFromHash="";
     }
-    releaseMobileLandscape();
     if(document.fullscreenElement){
       try{document.exitFullscreen();}catch(e){}
     }
-    modal.classList.remove("open","idle","vrek-mobile-landscape");
+    modal.classList.remove("open","idle");
     document.body.style.overflow="";
     frame.innerHTML="";
     setLoading(false);
@@ -3357,12 +3255,8 @@ initAuth().catch(e=>{console.error(e);setView();});
   });
 
   // Barra que se oculta sola (estilo Netflix) al mover el ratón.
-  // La zona superior derecha (sobre el iframe) la vuelve a mostrar: el iframe
-  // es de otro origen y se come los clics/toques, así que hace falta esa zona.
   modal?.addEventListener("mousemove",pokeBar,{passive:true});
   modal?.addEventListener("touchstart",pokeBar,{passive:true});
-  hotzone?.addEventListener("pointerdown",e=>{e.stopPropagation();pokeBar();},{passive:true});
-  hotzone?.addEventListener("click",e=>{e.stopPropagation();pokeBar();});
   modal?.addEventListener("click",e=>{
     if(e.target===modal||e.target.closest(".va-player-close"))vaClosePlayer();
   });
