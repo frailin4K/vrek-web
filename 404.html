@@ -1919,6 +1919,32 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       try { sessionStorage.setItem("vrek-web-presence-session", sid); } catch (e) {}
     }
     let visitaPendiente = true, enviando = false, ultimoEnvio = 0, timer = 0;
+    // Ubicacion aproximada para el mapa de visitas del Admin: pais/ciudad
+    // por IP, coordenadas redondeadas; la IP nunca se guarda en VREK.
+    let geoCache = null;
+    try { geoCache = JSON.parse(sessionStorage.getItem("vrek-geo") || "null"); } catch (e) {}
+    const geoPromise = (async () => {
+      if (geoCache) return geoCache;
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; } })();
+      let geo = {p_timezone: tz};
+      try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 4000);
+        const r = await fetch("https://ipwho.is/?fields=success,country_code,country,region,city,latitude,longitude,timezone", {signal: ctrl.signal});
+        clearTimeout(to);
+        const d = await r.json();
+        if (d && d.success) geo = {
+          p_country_code: d.country_code || null, p_country: d.country || null,
+          p_region: d.region || null, p_city: d.city || null,
+          p_lat: typeof d.latitude === "number" ? Math.round(d.latitude * 10) / 10 : null,
+          p_lon: typeof d.longitude === "number" ? Math.round(d.longitude * 10) / 10 : null,
+          p_timezone: (d.timezone && d.timezone.id) || tz
+        };
+      } catch (e) {}
+      geoCache = geo;
+      try { sessionStorage.setItem("vrek-geo", JSON.stringify(geo)); } catch (e) {}
+      return geo;
+    })();
     // Para el Admin: si el reproductor esta abierto, que titulo se esta
     // viendo. Solo se lee el estado visual (modal abierto + titulo del
     // detalle); no se toca el reproductor.
@@ -1941,12 +1967,22 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       if (enviando) return;
       enviando = true; ultimoEnvio = Date.now();
       try {
-        const {error} = await sb.rpc("web_heartbeat", {
+        const geo = await Promise.race([geoPromise,
+          new Promise(r => setTimeout(() => r(geoCache || {}), 2500))]);
+        let {error} = await sb.rpc("web_heartbeat_geo", {
           p_session: sid,
           p_path: (location.pathname || "/").slice(0, 512),
           p_new_visit: visitaPendiente,
-          ...viendoAhora()
+          ...viendoAhora(), ...geo
         });
+        if (error) { // respaldo: latido clasico sin ubicacion
+          ({error} = await sb.rpc("web_heartbeat", {
+            p_session: sid,
+            p_path: (location.pathname || "/").slice(0, 512),
+            p_new_visit: visitaPendiente,
+            ...viendoAhora()
+          }));
+        }
         if (!error) visitaPendiente = false;
       } catch (e) {} finally { enviando = false; }
     }
@@ -3579,6 +3615,19 @@ const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
 // Fuera de la pantalla de Inicio por pedido de Frailin (sigue en Buscar/categorías/detalle).
 const HOME_HIDDEN=new Set(["movie:1559982"]); // Dulce Destino
 const homeVisible=x=>!!x&&!HOME_HIDDEN.has(x.type+":"+x.id)&&normSearch(x.title)!=="dulce destino";
+// Portada del Inicio elegida por Frailin desde Admin (null = automatica:
+// peliculas muy famosas rotando a diario). Se pide una vez por carga.
+let pinnedHeroPromise=null;
+function loadPinnedHero(){
+  if(!pinnedHeroPromise)pinnedHeroPromise=(async()=>{
+    try{
+      const {data,error}=await sb.rpc("web_home_hero");
+      if(error||!data?.id||!data?.title)return null;
+      return normItem({...data,verified:true},"admin");
+    }catch(e){return null}
+  })();
+  return pinnedHeroPromise;
+}
 function appCard(x){
   return `<a class="app-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<picture>${x.backdrop?`<source media="(orientation:landscape)" srcset="${esc(x.backdrop)}">`:""}<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt=""></picture>`:esc(x.title)}</div>
@@ -3749,7 +3798,11 @@ async function renderApp(){
   if(page==="inicio"){
     const homeItems=items.filter(homeVisible);
     const famous=kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop&&x.overview&&(x.votes||0)>=5000&&(x.rating||0)>=6.8).sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0))).slice(0,8);
-    const hero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||homeItems[0]);
+    const autoHero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||homeItems[0]);
+    // La portada fijada en Admin manda, salvo en perfil Ninos si no es apta.
+    const pinned=await loadPinnedHero();
+    const pinnedOk=pinned&&pinned.backdrop&&kidsFilter([pinned]).length===1;
+    const hero=pinnedOk?pinned:autoHero;
     ensureHeroLogo(hero);
     body=heroHTML(hero)
       +appRow("Continuar viendo",cont.filter(homeVisible),"Tu progreso, tal como lo dejaste")
