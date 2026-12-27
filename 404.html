@@ -1483,6 +1483,19 @@ img{background:rgba(255,255,255,.04)}
 </style>
 
 <style>
+/* Mi cuenta: acceso limpio y centrado */
+body[data-view="account"] .portal-shell:has(.auth-wrap){max-width:560px;padding-top:56px}
+.auth-wrap{display:block}
+.auth-wrap>.panel{padding:38px;border-radius:24px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.auth-logo{display:block;height:34px;width:auto;margin:0 auto 30px;background:transparent!important}
+.auth-wrap h2{font-size:30px;letter-spacing:-.02em}
+.auth-wrap .field{margin-top:18px}
+.auth-wrap .input{width:100%;padding:15px 17px;border-radius:14px;font-size:16px}
+.auth-wrap form .btn.red{width:100%;justify-content:center;padding:15px 20px;margin-top:22px;font-size:16px}
+@media(max-width:700px){body[data-view="account"] .portal-shell:has(.auth-wrap){padding-top:30px}.auth-wrap>.panel{padding:6px 0 0}.auth-logo{margin-bottom:26px}}
+</style>
+
+<style>
 /* Landing nueva: organizada, pocos botones */
 .ld-head{position:sticky;top:0;z-index:50;background:rgba(7,7,7,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
 .ld-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:14px;padding-bottom:14px}
@@ -1823,19 +1836,17 @@ function authHTML(){
     <button class="btn red" style="width:100%;justify-content:center">${state.authPurpose==="reset"?"Guardar y entrar":"Crear cuenta y entrar"}</button></form>`;
   }else if(mode==="login"){
     form=`<h2>Bienvenido de vuelta</h2><p class="muted" style="margin-top:8px">La misma cuenta de VREK en tu celular y tu PC.</p>
-    <form id="login-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required value="${esc(state.authEmail)}"></div>
-    <div class="field"><label>Contraseña</label><input class="input" name="password" type="password" autocomplete="current-password" required></div>
+    <form id="login-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required placeholder="tu@correo.com" value="${esc(state.authEmail)}"></div>
+    <div class="field"><label>Contraseña</label><input class="input" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></div>
     <button class="btn red" style="width:100%;justify-content:center">Iniciar sesión</button></form>
     <p class="small" style="margin-top:16px;text-align:center"><button class="link-btn" data-action="auth-reset">¿Olvidaste tu contraseña?</button></p>`;
   }else{
     form=`<h2>Crea tu cuenta</h2><p class="muted" style="margin-top:8px">Un correo, un código y listo. Sin formularios eternos.</p>
-    <form id="signup-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required value="${esc(state.authEmail)}"></div>
+    <form id="signup-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required placeholder="tu@correo.com" value="${esc(state.authEmail)}"></div>
     <button class="btn red" style="width:100%;justify-content:center">Enviarme el código</button></form>`;
   }
-  return `<div class="portal-hero"><div><p class="kicker">Mi cuenta VREK</p><h1>Mi cuenta</h1><p>Perfiles, Mi lista, favoritos, historial, progreso, búsquedas y ajustes. Los cambios se guardan en tu cuenta de VREK.</p></div>
-  <div class="sync-card"><b><span class="live-dot"></span>La misma cuenta de la app</b><p>Cada perfil guarda sus datos por separado.</p></div></div>
-  <div class="auth-wrap"><div class="auth-art"><img src="/assets/app-android.jpg" alt=""></div>
-  <div class="panel"><div class="auth-tabs"><button class="${mode==="login"?"on":""}" data-action="auth-mode" data-mode="login">Iniciar sesión</button><button class="${mode==="signup"?"on":""}" data-action="auth-mode" data-mode="signup">Crear cuenta</button></div>
+  return `<div class="auth-wrap">
+  <div class="panel"><img class="auth-logo" src="/assets/logo.png?v=2" alt="VREK"><div class="auth-tabs"><button class="${mode==="login"?"on":""}" data-action="auth-mode" data-mode="login">Iniciar sesión</button><button class="${mode==="signup"?"on":""}" data-action="auth-mode" data-mode="signup">Crear cuenta</button></div>
   <div class="form-error" id="auth-error"></div>${form}
   <p class="small" style="margin-top:22px">El código llega desde soporte@auth.authentic.lat. Nunca te pediremos tu contraseña por chat.</p></div></div>`;
 }
