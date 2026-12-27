@@ -192,6 +192,7 @@ footer .giant{font-family:Sora,sans-serif;font-weight:800;font-size:clamp(90px,1
 </style>
 <style>
 /* Cuenta + portal desarrolladores */
+body:not([data-view]) .home-only,body:not([data-view])>header{display:none!important}
 body[data-view="account"] .home-only,body[data-view="dev"] .home-only{display:none!important}
 .view{display:none;min-height:calc(100vh - 66px)}
 body[data-view="account"] #view-account,body[data-view="dev"] #view-dev{display:block}
@@ -1811,7 +1812,7 @@ const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles
 function setView(){
   const h=vrekRoute();
   if(h.startsWith("app")){
-    if(!state.user&&!sessionStorage.getItem("vrek-guest")){if(state.authChecked)vrekGo("cuenta");document.body.dataset.view="home";return;}
+    if(!state.user&&!sessionStorage.getItem("vrek-guest"))sessionStorage.setItem("vrek-guest","1");
     document.body.dataset.view="app";window.scrollTo({top:0});renderApp();return;
   }
   if(!h&&state.user){vrekGo("app");return;}
