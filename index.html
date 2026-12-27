@@ -1931,7 +1931,7 @@ function setupRealtime(){
   ch.subscribe();state.realtime=ch;
   state.poll=setInterval(()=>{if(!document.hidden&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app"))loadAccount(false);},20000);
 }
-const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["privacidad","Privacidad y ayuda"]];
+const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
 function countFor(id){return {perfiles:state.profiles.length,lista:state.library.filter(x=>x.kind==="list").length,favoritos:state.library.filter(x=>x.kind==="favorite").length,historial:state.history.length,continuar:state.progress.filter(x=>!x.completed).length,busquedas:state.searches.length}[id]??"";}
 function mediaCard(item,kind){
   const poster=item.poster_url?`<img src="${esc(imgSize(item.poster_url,"poster"))}" alt="" loading="lazy" decoding="async">`:esc(item.title||"VREK");
@@ -1982,6 +1982,7 @@ function accountSection(){
   }
   if(s==="ajustes")return settingsHTML();
   if(s==="cuenta")return accountDataHTML();
+  if(s==="soporte")return supportHTML();
   if(s==="privacidad")return privacyHTML();
   return "";
 }
@@ -2029,10 +2030,13 @@ function accountDataHTML(){
   ${state.devices.length||state.presence.length?`<div class="list-rows">${state.devices.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.device_name||d.platform||"Dispositivo")}</b><span>${esc(d.platform||"")} · ${fmtDate(d.last_seen_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="devices" data-id="${d.id}">Quitar</button></div></div>`).join("")}
   ${state.presence.map(d=>`<div class="list-row"><div class="grow"><b>${esc(d.platform||"Dispositivo")} · VREK ${esc(d.app_version||"")}</b><span>Última vez ${fmtDate(d.last_seen)}</span></div></div>`).join("")}</div>`:empty("Sin dispositivos registrados todavía.")}</div>`;
 }
-function privacyHTML(){
+function supportHTML(){
   return `<div class="panel section-card" id="support-panel"><h3>Habla con soporte en tiempo real</h3><p class="small" style="margin-top:8px">Preguntas y quejas sobre VREK. Nunca te pediremos tu contraseña ni tu PIN.</p>
   <div id="support-chat" aria-live="polite" style="margin-top:16px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto">${(window.__supportChat||[]).length?(window.__supportChat||[]).map(m=>`<p style="${m.role==="user"?"align-self:flex-end;background:#e50914;color:#fff":"align-self:flex-start;background:rgba(255,255,255,.09)"};max-width:85%;padding:9px 13px;border-radius:16px;margin:0">${esc(m.content)}</p>`).join(""):`<p class="small">Hola, cuéntame qué pasó o qué quieres saber de VREK.</p>`}</div>
-  <form id="support-form" style="display:flex;gap:8px;margin-top:14px"><input class="input" name="message" maxlength="1000" placeholder="Escribe tu pregunta o queja…" aria-label="Mensaje para soporte" style="flex:1;min-width:0" required><button class="btn red">Enviar</button></form></div>
+  <form id="support-form" style="display:flex;gap:8px;margin-top:14px"><input class="input" name="message" maxlength="1000" placeholder="Escribe tu pregunta o queja…" aria-label="Mensaje para soporte" style="flex:1;min-width:0" required><button class="btn red">Enviar</button></form></div>`;
+}
+function privacyHTML(){
+  return `
   <div class="grid2"><div class="panel"><h3>Privacidad</h3>
     <div class="setting" style="margin-top:18px"><div><b>Ayudar a mejorar VREK</b><p>Datos de uso y presencia. Si lo apagas, la base bloquea la telemetría.</p></div>
     <label class="switch"><input type="checkbox" id="consent-toggle" ${state.consent?"checked":""}><i></i></label></div>
@@ -2217,9 +2221,10 @@ function bindAccountForms(){
     const category=String(f.get("category")),message=String(f.get("message")).trim();if(message.length<2){busy(btn,false);return;}
     try{const {error}=await sb.from("feedback").insert({user_id:state.user.id,email:state.user.email,category,message,platform:/android|iphone|ipad|mobile/i.test(navigator.userAgent)?"movil":"pc",app_version:"web"});
       if(error)throw error;e.target.reset();toast("Queja enviada, soporte te responde ahora");
+      state.section="soporte";if(vrekRoute().startsWith("app")){history.pushState(null,"","/app/config/soporte");renderApp();}else renderAccount();
       // Directo a hablar con la IA en tiempo real, ahí mismo
       await askSupport(`Acabo de enviar una ${category==="queja"?"queja":category==="idea"?"idea":category==="error"?"reporte de error":"mensaje"} desde la web: ${message}`,message);
-      await loadAccount(false);paintSupport(false);gotoSupport();
+      await loadAccount(false);state.section="soporte";if(!vrekRoute().startsWith("app"))renderAccount();paintSupport(false);gotoSupport();
     }catch(err){fail(err);}finally{busy(btn,false);}});
   $("#support-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter,text=String(f.get("message")).trim();if(text.length<2)return;busy(btn);e.target.reset();
     try{await askSupport(text);}finally{busy(btn,false);paintSupport(false);const input=$("#support-form input");if(input)input.focus({preventScroll:true});}});
@@ -2527,6 +2532,7 @@ const CONFIG_CATS=[
  ["apariencia","Apariencia","Tema, acento, escala y calidad de imagen","palette"],
  ["perfiles","Perfiles","Perfil activo, crear, editar y eliminar","users"],
  ["seguridad","Cuenta y seguridad","Cambiar contraseña y correo","lock"],
+ ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
@@ -2568,6 +2574,7 @@ function configPageHTML(slug){
   }
   else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
+  else if(slug==="soporte")inner=supportHTML();
   else if(slug==="ayuda")inner=privacyHTML();
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
