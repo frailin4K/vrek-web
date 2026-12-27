@@ -12,8 +12,8 @@ const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descarga
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
 </script>
 <meta name="description" content="Descarga VREK para Android y PC. Versiones estable y beta siempre al día, directo desde los manifiestos oficiales.">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1047,7 +1047,7 @@ dialog{border-radius:22px;border:1px solid rgba(255,255,255,.12);background:#101
 .app-row{animation:vrekFadeUp .5s ease both}
 .app-row:nth-of-type(2){animation-delay:.05s}.app-row:nth-of-type(3){animation-delay:.1s}.app-row:nth-of-type(4){animation-delay:.15s}
 .app-loading{display:flex;flex-direction:column;align-items:center;gap:18px;padding:90px 0;color:rgba(255,255,255,.6);font-weight:700}
-.app-loading::before{content:"";width:54px;height:54px;border-radius:16px;background:#0a0a0c url("assets/favicon.png") center/cover;border:1px solid rgba(255,255,255,.14);animation:vrekPulse 1.1s ease-in-out infinite;box-shadow:0 18px 44px rgba(229,9,20,.35)}
+.app-loading::before{content:"";width:54px;height:54px;border-radius:16px;background:#0a0a0c url("/assets/favicon.png") center/cover;border:1px solid rgba(255,255,255,.14);animation:vrekPulse 1.1s ease-in-out infinite;box-shadow:0 18px 44px rgba(229,9,20,.35)}
 @keyframes vrekPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.08);opacity:1}}
 .portal-shell,.auth-wrap{animation:vrekFadeUp .45s ease both}
 @media (orientation:landscape) and (min-width:700px){
@@ -1445,7 +1445,7 @@ img{background:rgba(255,255,255,.04)}
 .app-loading.splash{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0;min-height:100dvh}
 .app-loading.splash::before{content:none}
 .splash-logo{display:flex;width:min(240px,62vw);aspect-ratio:520/177}
-.splash-logo span{flex:1;background-image:url("assets/logo.png");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge 1.6s cubic-bezier(.22,1,.36,1) both!important}
+.splash-logo span{flex:1;background-image:url("/assets/logo.png");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge 1.6s cubic-bezier(.22,1,.36,1) both!important}
 .splash-logo span:nth-child(1){background-position:0% 0;--dx:-20px}
 .splash-logo span:nth-child(2){background-position:33.333% 0;--dx:-7px;animation-delay:.07s!important}
 .splash-logo span:nth-child(3){background-position:66.666% 0;--dx:7px;animation-delay:.14s!important}
@@ -1480,7 +1480,7 @@ img{background:rgba(255,255,255,.04)}
 
 
 <header><div class="wrap nav">
-  <a class="brand" href="#"><img src="assets/logo.png" alt="VREK"></a>
+  <a class="brand" href="#"><img src="/assets/logo.png" alt="VREK"></a>
   <nav>
     <a href="/descargas">Descargas</a>
     <a href="/proyecto">El proyecto</a>
@@ -1494,9 +1494,9 @@ img{background:rgba(255,255,255,.04)}
 
 <main class="wrap home-only">
   <section class="welcome-mobile" aria-label="Bienvenida">
-    <div class="wm-art"><img class="wm-a" src="assets/inicio.jpg" alt=""><img class="wm-b" src="assets/categoria.jpg" alt=""><img class="wm-c" src="assets/app-android.jpg" alt=""></div>
+    <div class="wm-art"><img class="wm-a" src="/assets/inicio.jpg" alt=""><img class="wm-b" src="/assets/categoria.jpg" alt=""><img class="wm-c" src="/assets/app-android.jpg" alt=""></div>
     <div class="wm-copy">
-      <img class="wm-logo" src="assets/logo.png" alt="VREK">
+      <img class="wm-logo" src="/assets/logo.png" alt="VREK">
       <h1>Todo lo que<br>quieres ver.</h1>
       <p>Películas, series, anime, novelas y WWE, en tu celular y tu PC.</p>
       <a class="btn red wm-main" href="/cuenta/registro">Comenzar</a>
@@ -1523,8 +1523,8 @@ img{background:rgba(255,255,255,.04)}
       </div>
     </div>
     <div class="phones" aria-hidden="true">
-      <div class="phone a"><img src="assets/inicio.jpg" alt=""></div>
-      <div class="phone b"><img src="assets/categoria.jpg" alt=""></div>
+      <div class="phone a"><img src="/assets/inicio.jpg" alt=""></div>
+      <div class="phone b"><img src="/assets/categoria.jpg" alt=""></div>
       <div class="chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Explorar</div>
       <div class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Estrenos</div>
     </div>
@@ -1613,7 +1613,7 @@ img{background:rgba(255,255,255,.04)}
 
 <footer class="home-only">
   <div class="wrap">
-    <img src="assets/logo.png" alt="VREK">
+    <img src="/assets/logo.png" alt="VREK">
     <p>VREK — hecho en República Dominicana. Versiones servidas en vivo desde los manifiestos oficiales; esta página nunca se queda vieja.</p>
     <div class="foot-links"><a href="/descargas">Descargas</a><a href="/proyecto">El proyecto</a><a href="/cuenta">Mi cuenta</a><a href="/desarrolladores">Desarrolladores</a><a href="/faq">Preguntas</a></div>
     <div class="giant" aria-hidden="true">VREK</div>
@@ -1632,7 +1632,7 @@ img{background:rgba(255,255,255,.04)}
 </section>
 <dialog id="vrek-dialog"><div class="dialog-body" id="dialog-body"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/supabase.js"></script>
+<script src="/assets/supabase.js"></script>
 
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
@@ -1794,7 +1794,7 @@ const PHOTO_AVATARS=["00-invitado-incognito","01-frailin-dia","01-ogro-verde","0
 const PROFILE_COLORS=[["red","#E50914","Rojo"],["crimson","#BE0C18","Carmesí"],["ruby","#FF2635","Rubí"],["white","#E4E4E7","Blanco"],["gray","#71717A","Gris"],["carbon","#3F3F46","Carbono"]];
 function avatarHTML(p,cls="avatar"){
   const id=String(p?.avatar||"ember");
-  if(id.startsWith("foto:"))return `<div class="${cls}"><img src="assets/avatars/${esc(id.slice(5))}.jpg" alt=""></div>`;
+  if(id.startsWith("foto:"))return `<div class="${cls}"><img src="/assets/avatars/${esc(id.slice(5))}.jpg" alt=""></div>`;
   const a=AVATAR_ICONS.find(x=>x[0]===id)||AVATAR_ICONS[0];
   return `<div class="${cls}" style="background:linear-gradient(145deg,${a[2]},${a[3]})">${lic(a[1],26)}</div>`;
 }
@@ -1861,7 +1861,7 @@ function authHTML(){
   }
   return `<div class="portal-hero"><div><p class="kicker">Mi cuenta VREK</p><h1>Mi cuenta</h1><p>Perfiles, Mi lista, favoritos, historial, progreso, búsquedas y ajustes. Los cambios se guardan en tu cuenta de VREK.</p></div>
   <div class="sync-card"><b><span class="live-dot"></span>La misma cuenta de la app</b><p>Cada perfil guarda sus datos por separado.</p></div></div>
-  <div class="auth-wrap"><div class="auth-art"><img src="assets/app-android.jpg" alt=""></div>
+  <div class="auth-wrap"><div class="auth-art"><img src="/assets/app-android.jpg" alt=""></div>
   <div class="panel"><div class="auth-tabs"><button class="${mode==="login"?"on":""}" data-action="auth-mode" data-mode="login">Iniciar sesión</button><button class="${mode==="signup"?"on":""}" data-action="auth-mode" data-mode="signup">Crear cuenta</button></div>
   <div class="form-error" id="auth-error"></div>${form}
   <p class="small" style="margin-top:22px">El código llega desde soporte@auth.authentic.lat. Nunca te pediremos tu contraseña por chat.</p></div></div>`;
@@ -2205,7 +2205,7 @@ function profileEditor(p=null){
   ${p&&!p.is_main&&!p.is_kids?`<label style="display:flex;gap:11px;align-items:center;color:var(--mut);margin:14px 0"><input type="checkbox" name="is_kids" ${p.is_kids?"checked":""}> Perfil de niños</label>`:""}
   <div class="field"><label>Color e icono</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
   <div class="avatar-picker avatar-icons">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</button>`).join("")}</div></div>
-  <div class="field"><label>Foto</label><div class="avatar-picker avatar-photos">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" decoding="async" src="assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
+  <div class="field"><label>Foto</label><div class="avatar-picker avatar-photos">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" decoding="async" src="/assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
   ${p?`<details class="pin-details"><summary>${p.has_pin?"Cambiar PIN":"Agregar PIN"}</summary><div class="grid2"><div class="field"><label>PIN (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
   <div class="field"><label>Contraseña de la cuenta para el PIN</label><input class="input" name="account_password" type="password" autocomplete="current-password"></div></div>
   ${p.has_pin?`<label style="display:flex;gap:11px;color:var(--mut);margin:8px 0 16px"><input type="checkbox" name="remove_pin"> Quitar PIN</label>`:""}</details>`:""}
@@ -2478,7 +2478,7 @@ const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","c
 function appShell(active,body){
   const p=profile();
   const ico=(n)=>lic(n,23);
-  return `<div class="app-top"><a class="brand" href="/app"><img src="assets/logo.png" alt="VREK"></a>
+  return `<div class="app-top"><a class="brand" href="/app"><img src="/assets/logo.png" alt="VREK"></a>
    <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
    <a class="download-app-btn" href="/descargas">Descargar app</a>
@@ -2578,7 +2578,7 @@ async function renderApp(){
   if(!state.user){state.profiles=[{id:"guest",name:"Invitado",avatar:"ember",color:"red",is_main:true,is_kids:false}];state.profileId="guest";state.library=[];state.history=[];state.progress=[];}
   if(state.user&&sessionStorage.getItem("vrek-pick-profile")){
     if(!state.profiles.length)await loadAccount(false);
-    root.innerHTML=`<div class="pick-wrap"><img class="pick-logo" src="assets/logo.png" alt="VREK">
+    root.innerHTML=`<div class="pick-wrap"><img class="pick-logo" src="/assets/logo.png" alt="VREK">
       <h1>Elige tu perfil</h1>
       <div class="pick-grid">${state.profiles.map(x=>`<button class="pick-card" data-action="profile-pick" data-id="${x.id}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.has_pin?`<span>PIN</span>`:""}</button>`).join("")}
       ${state.profiles.length<5?`<button class="pick-card pick-add" data-action="profile-add"><span class="pick-plus">${lic("plus",34)}</span><b>Añadir</b></button>`:""}</div>
