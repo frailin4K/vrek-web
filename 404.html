@@ -2354,7 +2354,7 @@ const CATS=[
  ["anime","Anime","Su propio apartado","anime"],
  ["novelas","Novelas","Capítulo a capítulo","novel"],
  ["wwe","WWE","Eventos y luchas","wwe"]];
-const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36};
+const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36,detailKey:null,detail:null,detailUnavailable:null};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 const imgSize=(u,kind)=>{if(!u)return u;u=String(u);
   if(u.includes("image.tmdb.org/t/p/"))return u.replace(/\/t\/p\/[^/]+\//,"/t/p/"+(kind==="hero"?"w1280":kind==="logo"?"w500":"w342")+"/");
@@ -2367,51 +2367,24 @@ function normItem(x,source){
     backdrop:imgSize(x.backdrop||x.backdrop_url||x.image?.original||x.poster||x.poster_url||null,"hero"),
     year:x.year||(x.premiered?Number(String(x.premiered).slice(0,4)):null),
     rating:x.rating?.average??x.rating??null,overview:stripHtml(x.overview||x.summary||""),
-    genres:x.genres||[],source:source||x.source||"tvmaze",status:x.status||null,
+    genres:x.genres||[],source:source||x.source||"videoapi",status:x.status||null,
     runtime:x.runtime||x.averageRuntime||null,language:x.language||null,premiered:x.premiered||x.release_date||null,
-    votes:x.votes??null,logo:imgSize(x.logo||null,"logo"),tagline:x.tagline||"",directors:x.directors||[],cast:x.cast||[],facts:x.facts||[],seasons:x.seasons||[]};
+    votes:x.votes??null,logo:imgSize(x.logo||null,"logo"),tagline:x.tagline||"",directors:x.directors||[],cast:x.cast||[],facts:x.facts||[],
+    seasons:Array.isArray(x.seasons)?x.seasons:[],default_season:x.default_season??null,default_episode:x.default_episode??null,verified:x.verified===true};
 }
-function classifyShow(s){
-  const g=(s.genres||[]).join(" ").toLowerCase(),name=(s.name||"").toLowerCase();
-  if(name.includes("wwe")||name.includes("wrestling")||name.includes("raw")&&name.includes("wwe"))return "wwe";
-  if(g.includes("anime")||s.type==="Animation"&&s.language==="Japanese")return "anime";
-  if(s.language==="Spanish")return "novel";
-  return "tv";
-}
-async function fetchJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
-async function fetchCatalogOnce(){
+async function fetchCatalogOnce(force=false){
   appState.loading=true;
-  let items=[],source="tvmaze";
+  let items=[];
   try{
-    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
-    if(error||!data?.items?.length)throw new Error("sin catalogo tmdb");
-    items=data.items.map(x=>normItem(x,"tmdb")).filter(Boolean);source="tmdb";
-  }catch{
-    try{
-      const pages=await Promise.all([0,1,2,3].map(p=>fetchJSON(`https://api.tvmaze.com/shows?page=${p}`).catch(()=>[])));
-      const shows=pages.flat();
-      items=shows.map(s=>normItem({...s,type:classifyShow(s)},"tvmaze")).filter(x=>x.poster);
-      const wwe=await fetchJSON("https://api.tvmaze.com/search/shows?q=WWE").catch(()=>[]);
-      for(const r of wwe){const it=normItem({...r.show,type:"wwe"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
-      const novelas=await fetchJSON("https://api.tvmaze.com/search/shows?q=novela").catch(()=>[]);
-      for(const r of novelas){const it=normItem({...r.show,type:"novel"},"tvmaze");if(it.poster&&!items.some(y=>y.id===it.id))items.push(it);}
-      // Anime y novelas casi no salen en las primeras páginas: se completan con búsquedas reales
-      const extra=[["anime",["Naruto","One Piece","Dragon Ball","Attack on Titan","Demon Slayer","Jujutsu Kaisen","Death Note","Bleach","Hunter x Hunter","My Hero Academia"]],
-                   ["novel",["Betty la fea","La usurpadora","María la del barrio","Rubí","Teresa","El clon","Pasión de gavilanes","Sin senos no hay paraíso","La reina del sur","Fuego en la sangre"]]];
-      for(const [type,terms] of extra){
-        const found=await Promise.all(terms.map(t=>fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(t)).catch(()=>[])));
-        for(const list of found)for(const r of list.slice(0,2)){
-          const it=normItem({...r.show,type},"tvmaze");
-          if(it.poster&&!items.some(y=>String(y.id)===String(it.id)))items.push(it);
-        }
-      }
-    }catch{items=[];}
-  }
-  // Lo sincronizado del perfil siempre entra (películas incluidas)
-  const mine=[...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta"));
-  for(const m of mine)if(m&&m.title&&!items.some(y=>String(y.id)===String(m.id)&&y.type===m.type))items.push(m);
+    // Única fuente del catálogo web: Edge Function `catalogo`, que aplica la misma
+    // regla de disponibilidad que VREK PC (feeds + /public/exists de VideoAPI).
+    // Sin fallback a TVMaze ni a TMDB: lo que no se verifica, no se muestra.
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}});
+    if(error)throw error;
+    items=(data?.items||[]).map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified);
+  }catch(e){console.error("catálogo no verificado:",e);items=[];}
   items.sort((a,b)=>(b.rating||0)-(a.rating||0));
-  appState.catalog={items,source};
+  appState.catalog={items,source:"videoapi"};
   appState.loading=false;
   return appState.catalog;
 }
@@ -2419,10 +2392,10 @@ async function loadCatalog(force=false){
   if(appState.catalog?.items?.length&&!force)return appState.catalog;
   if(appState.catalogPromise)return appState.catalogPromise; // todos esperan la misma carga
   const run=(async()=>{
-    let cat=await fetchCatalogOnce();
+    let cat=await fetchCatalogOnce(force);
     if(!cat?.items?.length){ // un reintento antes de mostrar error
       await new Promise(r=>setTimeout(r,1200));
-      cat=await fetchCatalogOnce();
+      cat=await fetchCatalogOnce(force);
     }
     return cat;
   })();
@@ -2454,15 +2427,11 @@ async function searchRemote(q){
   appState.remoteQuery=q;
   let found=[];
   try{
+    // Búsqueda remota verificada con la misma regla que PC (/public/exists de VideoAPI).
+    // TMDb solo aporta candidatos; si VideoAPI no confirma, el título no llega.
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"search",query:q}});
-    if(error||!data?.items?.length)throw new Error("sin tmdb");
-    found=data.items.map(x=>normItem(x,"tmdb")).filter(Boolean);
-  }catch{
-    try{
-      const r=await fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q));
-      found=r.map(x=>normItem({...x.show,type:classifyShow(x.show)},"tvmaze")).filter(x=>x.poster);
-    }catch{found=[];}
-  }
+    if(!error&&data?.items?.length)found=data.items.map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified);
+  }catch(e){console.error("búsqueda remota:",e);found=[];}
   if(!found.length&&q.trim().includes(" ")){
     const alt=normSearch(q).split(" ").filter(w=>w.length>2).join(" ");
     if(alt&&alt!==q.toLowerCase()){appState.remoteQuery="";return searchRemote(alt);}
@@ -2681,7 +2650,12 @@ async function renderApp(){
     if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;}
     else{
       const key=base.type+":"+base.id;
-      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;loadDetail(base);}
+      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;appState.detailUnavailable=null;loadDetail(base);}
+      if(appState.detailUnavailable===key){
+        body=`<div class="app-page"><h1>No disponible</h1><p class="lead">Este título no supera la verificación de disponibilidad de VREK (la misma regla que la app de PC) y no está disponible para reproducir.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;
+      }else if(!base.verified&&!appState.detail){
+        body=`<div class="app-page"><div class="app-loading">Verificando disponibilidad…</div></div>`;
+      }else{
       const x={...base,...(appState.detail||{})};
       const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g)));
       const myRating=(state.extras.ratings||{})[x.title]||0;
@@ -2718,6 +2692,7 @@ async function renderApp(){
         ${exploreRow("Similares",similar)}
       </div></div>`;
       setTimeout(()=>loadEpisodes(x),0);
+      }
     }
   }
   else if(page==="mi-lista"&&!state.user){active="Mi lista";body=`<div class="app-page"><div class="guest-card"><h1>Tu lista te espera</h1><p>Estás como invitado. Crea tu cuenta gratis para guardar Mi lista, favoritos y tu progreso en todos tus dispositivos.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta/registro">Crear cuenta</a><a class="btn" href="/cuenta">Iniciar sesión</a></div></div></div>`;}
@@ -2775,7 +2750,7 @@ async function loadMoreCatalog(){
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home",page:next}});
     if(error||!data?.items?.length){appState.noMore=true;return;}
     const have=new Set(appState.catalog.items.map(x=>x.type+":"+x.id));
-    const fresh=data.items.map(x=>normItem(x,"tmdb")).filter(x=>x&&x.poster&&!have.has(x.type+":"+x.id));
+    const fresh=data.items.map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified&&(x.poster||x.backdrop)&&!have.has(x.type+":"+x.id));
     if(!fresh.length){appState.noMore=true;return;}
     appState.page=next;
     appState.catalog.items.push(...fresh);
@@ -2790,12 +2765,13 @@ function infiniteSentinel(){
   return appState.noMore?"":`<div id="infinite-sentinel" style="padding:34px 0 10px;text-align:center;color:#a8a8a2;font-size:14px"><span></span></div>`;
 }
 async function ensureHeroLogo(x){
-  if(!x||x.logo||x.source!=="tmdb")return;
+  if(!x||x.logo)return;
   const key=x.type+":"+x.id;
   if(appState.heroLogoKey===key)return;
   appState.heroLogoKey=key;
   try{
-    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:x.type,id:x.id}});
+    // Solo metadatos (logo). La disponibilidad ya la verificó `home`.
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"meta",type:x.type,id:x.id}});
     const logo=data?.item?.logo?imgSize(data.item.logo,"logo"):null;
     if(error||!logo)return;
     x.logo=logo;
@@ -2804,38 +2780,47 @@ async function ensureHeroLogo(x){
   }catch{}
 }
 async function loadDetail(base){
+  const key=base.type+":"+base.id;
   try{
     const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}});
-    if(error||!data?.item)return;
-    if(appState.detailKey!==base.type+":"+base.id)return;
-    appState.detail=normItem({...data.item,type:base.type},"tmdb");
+    if(appState.detailKey!==key)return;
+    if(error||!data?.item||data.available!==true){
+      appState.detail=null;appState.detailUnavailable=key;
+      if(vrekRoute().startsWith("app/detalle"))renderApp();
+      return;
+    }
+    appState.detailUnavailable=null;
+    appState.detail=normItem({...data.item,type:base.type},"videoapi");
     if(vrekRoute().startsWith("app/detalle"))renderApp();
-  }catch{}
+  }catch(e){
+    if(appState.detailKey!==key)return;
+    appState.detail=null;appState.detailUnavailable=key;
+    if(vrekRoute().startsWith("app/detalle"))renderApp();
+  }
 }
 async function loadEpisodes(x){
-  const el=$("#app-episodes");if(!el||x.source!=="tvmaze"||x.type==="movie")return;
-  try{
-    const eps=await fetchJSON(`https://api.tvmaze.com/shows/${x.id}/episodes`);
-    if(!eps.length)return;
-    const bySeason={};for(const e of eps)(bySeason[e.season]=bySeason[e.season]||[]).push(e);
-    el.innerHTML=`<h2 style="margin-top:44px">Episodios</h2>`+Object.entries(bySeason).slice(0,4).map(([s,list])=>
-      `<h3 style="margin:26px 0 6px">Temporada ${s}</h3>`+list.slice(0,30).map(e=>
-      `<div class="ep-row"><div class="n">${e.number||"–"}</div><div><b>${esc(e.name||"Episodio")}</b><span>${esc(e.airdate||"")}${e.runtime?` · ${e.runtime} min`:""}</span></div></div>`).join("")).join("");
-  }catch{}
+  const el=$("#app-episodes");if(!el||!x)return;
+  // Solo episodios que la Edge Function verificó con /public/exists (regla de PC).
+  const seasons=(Array.isArray(x.seasons)?x.seasons:[]).filter(s=>s&&Array.isArray(s.episodes)&&s.episodes.length);
+  if(!seasons.length)return;
+  el.innerHTML=`<h2 style="margin-top:44px">Episodios disponibles</h2>`+seasons.map(s=>
+    `<h3 style="margin:26px 0 6px">Temporada ${esc(s.number)}</h3>`+s.episodes.map(e=>
+      `<button class="ep-row" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;text-align:left;cursor:pointer" data-app-action="play" data-type="${esc(x.type)}" data-id="${esc(x.id)}" data-season="${esc(s.number)}" data-episode="${esc(e.number)}"><div class="n">${esc(e.number||"–")}</div><div><b>${esc(e.title||("Episodio "+e.number))}</b><span>${esc(e.air_date||"")}${e.runtime?` · ${esc(e.runtime)} min`:""}</span></div></button>`).join("")).join("");
 }
 async function loadCalendar(){
   const el=$("#app-calendar");if(!el)return;
-  try{
-    const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(Date.now()+i*864e5);return d.toISOString().slice(0,10);});
-    const all=await Promise.all(days.map(d=>fetchJSON(`https://api.tvmaze.com/schedule?date=${d}`).catch(()=>[])));
-    el.innerHTML=days.map((d,i)=>{
-      const seen=new Set(),list=[];
-      for(const e of all[i]){const s=e._embedded?.show||e.show;if(!s||seen.has(s.id))continue;seen.add(s.id);
-        const it=normItem({...s,type:classifyShow(s)},"tvmaze");if(it.poster)list.push(it);}
-      const label=new Date(d+"T12:00:00").toLocaleDateString("es-DO",{weekday:"long",day:"numeric",month:"long"});
-      return list.length?`<div class="cal-day"><h2>${i===0?"Hoy · ":""}${esc(label)}</h2><div class="app-rail">${kidsFilter(list).slice(0,20).map(appCard).join("")}</div></div>`:"";
-    }).join("")||empty("Sin estrenos esta semana.");
-  }catch{el.innerHTML=empty("El calendario no respondió. Intenta de nuevo.");}
+  // Calendario construido solo con títulos ya verificados del catálogo (como PC,
+  // que deriva los estrenos de los elementos del catálogo, no de una API externa).
+  const items=kidsFilter(appState.catalog?.items||[]).filter(x=>x.verified&&x.premiered);
+  const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const days=[...Array(7)].map((_,i)=>fmt(new Date(today.getTime()+i*864e5)));
+  el.innerHTML=days.map((d,i)=>{
+    const list=items.filter(x=>String(x.premiered).slice(0,10)===d);
+    if(!list.length)return "";
+    const label=new Date(d+"T12:00:00").toLocaleDateString("es-DO",{weekday:"long",day:"numeric",month:"long"});
+    return `<div class="cal-day"><h2>${i===0?"Hoy · ":""}${esc(label)}</h2><div class="app-rail">${list.slice(0,20).map(appCard).join("")}</div></div>`;
+  }).join("")||empty("Sin estrenos verificados esta semana.");
 }
 function bindAppForms(){
   const sentinel=$("#infinite-sentinel");
@@ -2914,8 +2899,21 @@ document.addEventListener("click",async e=>{
       if(!x){fail("No se encontró el título en el catálogo.");return;}
       if(!state.user){vrekGo("cuenta");return;}
       const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
-      const season=el.dataset.season||null;const episode=el.dataset.episode||null;
-      window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
+      const isSeries=(x.type==="tv"||x.type==="anime"||x.type==="novel");
+      const det=appState.detailKey===x.type+":"+String(x.id)?appState.detail:null;
+      let season=el.dataset.season?Number(el.dataset.season):null;
+      let episode=el.dataset.episode?Number(el.dataset.episode):null;
+      if(isSeries&&(season==null||episode==null)){
+        season=det?.default_season??x.default_season??null;
+        episode=det?.default_episode??x.default_episode??null;
+      }
+      // Misma comprobación que resolve_playback de VREK PC antes de abrir el reproductor:
+      // /public/exists + /public/validate-embed. Si no se confirma, no se reproduce.
+      try{
+        const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"verify",type:x.type,id:Number(x.id),season:isSeries?season:null,episode:isSeries?episode:null}});
+        if(error||!data?.available){toast("No hay un reproductor disponible para este título por el momento.","info");return;}
+        window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
+      }catch(e){toast("No hay un reproductor disponible para este título por el momento.","info");}
     }
   }catch(err){fail(err);}
 });
