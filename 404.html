@@ -1732,6 +1732,74 @@ body:has(.wa-chat) .toast{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.notif-panel,.notif-overlay,.vrek-bell-btn.bell-pop svg{animation:none}.wa-msgs{scroll-behavior:auto}}
 </style>
+
+<style>
+/* ===== Modo Niños web: oscuro, grande y simple (sin pastel ni arcoíris) ===== */
+body.kids-mode #view-app{background:radial-gradient(900px 520px at 85% -10%,rgba(229,9,20,.20),transparent 62%),radial-gradient(760px 560px at -10% 28%,rgba(37,99,235,.16),transparent 64%),#07080d}
+body.kids-mode .download-app-btn,body.kids-mode .vrek-bell-btn,body.kids-mode #notif-root{display:none!important}
+body.kids-mode .app-top{background:linear-gradient(180deg,rgba(7,8,13,.88),rgba(7,8,13,.18) 72%,transparent)}
+body.kids-mode .kids-badge{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);font-size:13px;font-weight:850;letter-spacing:.02em;color:#fff;backdrop-filter:blur(12px)}
+body.kids-mode .kids-badge svg{color:#ffd166}
+body.kids-mode .app-nav a{font-size:15px;padding:10px 17px}
+body.kids-mode .app-user{border:0;background:transparent;font:inherit;cursor:pointer}
+body.kids-mode .app-user .avatar{width:44px;height:44px;border:2px solid rgba(255,255,255,.42)}
+body.kids-mode .app-hero{min-height:72svh}
+body.kids-mode .app-hero::after{background:linear-gradient(0deg,#07080d 3%,rgba(7,8,13,.48) 48%,rgba(7,8,13,.08) 76%),linear-gradient(90deg,rgba(7,8,13,.58),transparent 58%,rgba(7,8,13,.34))}
+body.kids-mode .app-hero-copy{margin:0 auto!important;text-align:center!important;align-items:center!important;max-width:760px;padding:120px var(--pad) 58px}
+body.kids-mode .app-hero .hero-fav{order:1!important}body.kids-mode .app-hero .app-btn.red{order:2!important}body.kids-mode .app-hero .hero-list{order:3!important}
+body.kids-mode .app-hero-copy .cat{display:inline-flex!important;color:#ffd166;background:rgba(0,0,0,.42);border:1px solid rgba(255,209,102,.35);padding:7px 12px;border-radius:999px}
+body.kids-mode .hero-logo{margin-left:auto!important;margin-right:auto!important;object-position:center bottom!important}
+body.kids-mode .app-meta,body.kids-mode .app-actions{justify-content:center!important}
+body.kids-mode .app-hero-copy p{margin-left:auto!important;margin-right:auto!important;font-size:16.5px;max-width:580px}
+body.kids-mode .app-btn{font-size:16.5px;padding:15px 30px}
+body.kids-mode .app-btn.circle{width:56px;height:56px;flex-basis:56px}
+body.kids-mode .hero-dots{right:50%!important;transform:translateX(50%)!important;bottom:18px}
+body.kids-mode .app-row-head h2,body.kids-mode .explore-row h2{font-size:25px}
+body.kids-mode .app-card .poster,body.kids-mode .explore-card .poster,body.kids-mode .search-card .poster{border-radius:20px;border-color:rgba(255,255,255,.16)}
+body.kids-mode .app-card h3,body.kids-mode .explore-card h3,body.kids-mode .search-card h3{font-size:16px;line-height:1.3}
+body.kids-mode .app-card p,body.kids-mode .explore-card p,body.kids-mode .search-card p{font-size:13.5px;color:#c7cbd6}
+body.kids-mode .cat-card{border-radius:24px;min-height:150px}
+body.kids-mode .explore-page .cat-card{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:22px}
+body.kids-mode .explore-page .cat-card .arrow{display:none}
+body.kids-mode .cat-card h3{font-size:24px;white-space:nowrap}
+body.kids-mode .cat-card p{font-size:14px}
+body.kids-mode .search-field{height:64px;font-size:17px}
+body.kids-mode .search-filters button{font-size:15px;padding:12px 14px}
+body.kids-mode .app-bottom a,body.kids-mode .app-bottom button{flex:1;text-align:center;color:#c7cbd6;text-decoration:none;font:inherit;font-size:12.5px;font-weight:800;padding:7px 0 5px;position:relative;background:none;border:0;cursor:pointer}
+body.kids-mode .app-bottom a.on{color:#fff}
+body.kids-mode .app-bottom svg{width:27px;height:27px;margin:0 auto 3px}
+body.kids-mode .detail-head{margin:0 auto;text-align:center;max-width:780px}
+body.kids-mode .detail-logo{margin-left:auto;margin-right:auto;object-position:center bottom}
+body.kids-mode .detail-meta,body.kids-mode .detail-genres{justify-content:center;text-align:center}
+body.kids-mode .detail-body{max-width:900px;margin:0 auto}
+body.kids-mode .detail-watch{max-width:520px;margin:0 auto;padding:19px;font-size:18px}
+body.kids-mode .detail-actions{justify-content:center;gap:54px}
+body.kids-mode .detail-actions .dico{width:62px;height:62px}
+body.kids-mode .detail-sec{text-align:center}
+body.kids-mode .detail-sec p.body{max-width:720px;margin:0 auto;font-size:16.5px}
+body.kids-mode .ep-row{text-align:left!important}
+.kids-gate{max-width:620px;margin:12vh auto 0;padding:42px 30px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:28px}
+.kids-gate .avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 18px}
+.kids-gate h1{font-size:34px!important;margin-bottom:10px}
+.kids-gate p{color:#c7cbd6;line-height:1.65}
+.kids-gate-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.kids-exit-form{text-align:center;padding:8px 4px}
+.kids-exit-form .avatar{width:78px;height:78px;border-radius:50%;margin:0 auto}
+.kids-exit-form h2{font-size:29px;margin:16px 0 7px}
+.kids-exit-sum{font-size:34px;font-weight:900;letter-spacing:.02em;margin:22px 0 6px}
+@media(orientation:portrait){
+ body.kids-mode .app-hero{min-height:66svh}
+ body.kids-mode .app-hero-copy{padding-bottom:46px}
+ body.kids-mode .app-rail{grid-auto-columns:148px}
+ body.kids-mode .search-grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}
+ body.kids-mode .kids-badge{display:none}
+}
+@media(orientation:landscape){
+ body.kids-mode .app-rail{grid-auto-columns:clamp(190px,13vw,238px)}
+ body.kids-mode .app-card .poster{aspect-ratio:2/3}
+}
+@media(prefers-reduced-motion:reduce){body.kids-mode .app-card:hover .poster img{transform:none}}
+</style>
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -2185,7 +2253,7 @@ function allNotifs(){
 }
 function renderNotifPanel(){
   const root=$("#notif-root");if(!root)return;
-  if(!notifState.panelOpen||!state.user){root.innerHTML="";return;}
+  if(!notifState.panelOpen||!state.user||profile()?.is_kids){root.innerHTML="";return;}
   const prevScroll=root.querySelector(".notif-list")?.scrollTop||0;
   const items=allNotifs();
   const unread=items.filter(n=>notifState.panelUnread.has(String(n.id))).length;
@@ -2348,6 +2416,8 @@ const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles
 function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),400);}
 function setView(){
   const h=vrekRoute();
+  if(state.user&&profile()?.is_kids&&!h.startsWith("app")){document.body.classList.add("kids-mode");vrekGo("app");return;}
+  if(!h.startsWith("app"))document.body.classList.remove("kids-mode");
   // El chat es fixed: si quedó montado en otra vista, se desmonta al navegar
   // (si no, tapa la vista nueva y paintChat pinta en el chat fantasma).
   const keepRoot=h.startsWith("app")?"#app-root":h==="desarrolladores"?"#dev-root":"#account-root";
@@ -3454,10 +3524,42 @@ function askProfilePin(p){
     $("#pin-form").addEventListener("submit",e=>{e.preventDefault();submit();});
   });
 }
+function askKidsExit(){
+  return new Promise(resolve=>{
+    const p=profile();
+    const a=6+Math.floor(Math.random()*8),b=4+Math.floor(Math.random()*8);
+    openDialog(`<div class="kids-exit-form">${p?avatarHTML(p):""}
+      <h2>Para un adulto</h2>
+      <p class="muted">Resuelve esto para salir del perfil Niños y cambiar de perfil.</p>
+      <div class="kids-exit-sum">${a} + ${b} = ?</div>
+      <form id="kids-exit-form"><div class="field" style="max-width:220px;margin:14px auto 6px">
+      <input class="input" style="text-align:center;font-size:22px;font-weight:800" name="answer" inputmode="numeric" autocomplete="off" required placeholder="Respuesta" aria-label="Respuesta"></div>
+      <p class="form-error" id="kids-exit-error"></p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+      <button type="button" class="btn ghost" data-action="dialog-close">Seguir en Niños</button>
+      <button class="btn red">Continuar</button></div></form></div>`);
+    const input=$("#kids-exit-form input"),err=$("#kids-exit-error");
+    setTimeout(()=>input?.focus(),60);
+    let done=false;const finish=v=>{if(done)return;done=true;closeDialog();resolve(v);};
+    $("#vrek-dialog").addEventListener("close",()=>{if(!done){done=true;resolve(false);}},{once:true});
+    $("#kids-exit-form").addEventListener("submit",e=>{
+      e.preventDefault();
+      if(Number(input.value)===a+b){sessionStorage.setItem("vrek-kids-exit-ok","1");finish(true);return;}
+      err.textContent="Esa no es. Inténtalo otra vez.";err.classList.add("show");
+      input.classList.remove("pin-shake");void input.offsetWidth;input.classList.add("pin-shake");
+      input.value="";input.focus();
+    });
+  });
+}
+async function openKidsProfilePicker(){
+  if(!profile()?.is_kids){goPickProfile();return;}
+  if(await askKidsExit())goPickProfile();
+}
 async function selectProfile(id,forcePin=false){
   const p=state.profiles.find(x=>x.id===id);if(!p)return false;
   if(p.has_pin&&(forcePin||p.id!==state.profileId)){const ok=await askProfilePin(p);if(!ok)return false;}
   state.profileId=p.id;localStorage.setItem("vrek-web-profile",p.id);
+  if(p.is_kids){sessionStorage.removeItem("vrek-kids-exit-ok");document.querySelectorAll(".wa-chat").forEach(c=>c.remove());notifState.panelOpen=false;const nr=$("#notif-root");if(nr)nr.innerHTML="";}
   await loadAccount(false);
   if(document.body.dataset.view==="app"&&!sessionStorage.getItem("vrek-pick-profile"))renderApp();
   toast("Perfil: "+p.name);
@@ -3481,8 +3583,10 @@ document.addEventListener("click",async e=>{
         await sendChat(kind,failed.content,null,{file:failed.imageFile||null,imagePath:failed.imagePath||null,imageUrl:failed.imageUrl||null});}
     }
     else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
-    else if(a==="signout"){await sb.auth.signOut();}
-    else if(a==="profile-top"&&matchMedia("(orientation:portrait)").matches){e.preventDefault();if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else vrekGo("cuenta");}
+    else if(a==="signout"){if(profile()?.is_kids){await openKidsProfilePicker();}else await sb.auth.signOut();}
+    else if(a==="kids-exit"){e.preventDefault();await openKidsProfilePicker();}
+    else if(a==="kids-stay"){sessionStorage.removeItem("vrek-pick-profile");sessionStorage.removeItem("vrek-kids-exit-ok");vrekGo("app");renderApp();}
+    else if(a==="profile-top"){e.preventDefault();if(profile()?.is_kids)await openKidsProfilePicker();else if(matchMedia("(orientation:portrait)").matches){if(state.user){sessionStorage.setItem("vrek-pick-profile","1");renderApp();}else vrekGo("cuenta");}else{vrekGo("app/perfiles");renderApp();}}
     else if(a==="guest-enter"){sessionStorage.setItem("vrek-guest","1");vrekGo("app");if(document.body.dataset.view==="app")renderApp();}
     else if(a==="profile-select"){await selectProfile(el.dataset.id);}
     else if(a==="profile-manage"||a==="profile-add"){sessionStorage.removeItem("vrek-pick-profile");vrekGo("app/config/perfiles");renderApp();}
@@ -3618,7 +3722,24 @@ async function searchRemote(q){
     if(!appState.catalog.items.some(y=>String(y.id)===String(it.id)&&y.type===it.type))appState.catalog.items.push(it);
   if(appState.query===q&&vrekRoute().startsWith("app/buscar"))renderApp();
 }
-const kidsFilter=items=>profile()?.is_kids?items.filter(x=>!/(horror|thriller|crime|adult)/i.test((x.genres||[]).join(" "))):items;
+const isKidsMode=()=>!!profile()?.is_kids;
+const KIDS_FAMILY_GENRES=new Set(["familia","family","infantil","kids","children","childrens"]);
+const KIDS_BLOCKED_GENRES=new Set(["terror","horror","crimen","crime","suspense","thriller","misterio","mystery","romance","soap","western","guerra","war","adult","adulto","erotico","erotica"]);
+function kidsSafeItem(x){
+  if(!x||!["movie","tv"].includes(x.type))return false;
+  const genres=(x.genres||[]).map(g=>normSearch(g));
+  if(!genres.some(g=>KIDS_FAMILY_GENRES.has(g)))return false;
+  if(genres.some(g=>KIDS_BLOCKED_GENRES.has(g)))return false;
+  const text=" "+normSearch((x.title||"")+" "+(x.overview||""))+" ";
+  if(/ (adulto|adultos|sexo|sexual|erotico|erotica|droga|drogas|asesino|asesinos|suicidio|terror|horror) /.test(text))return false;
+  return true;
+}
+const kidsFilter=items=>isKidsMode()?items.filter(kidsSafeItem):items;
+function storedItems(rows){
+  if(!isKidsMode())return rows.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
+  const byKey=new Map((appState.catalog?.items||[]).map(x=>[x.type+":"+x.id,x]));
+  return rows.map(x=>byKey.get(x.type+":"+x.tmdb_id)).filter(x=>x&&kidsSafeItem(x));
+}
 const byType=(items,type)=>kidsFilter(items.filter(x=>x.type===type));
 // Fuera de la pantalla de Inicio por pedido de Frailin (sigue en Buscar/categorías/detalle).
 const HOME_HIDDEN=new Set(["movie:1559982"]); // Dulce Destino
@@ -3639,12 +3760,12 @@ function loadPinnedHero(){
 function appCard(x){
   return `<a class="app-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<picture>${x.backdrop?`<source media="(orientation:landscape)" srcset="${esc(x.backdrop)}">`:""}<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt=""></picture>`:esc(x.title)}</div>
-    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
+    <h3>${esc(x.title)}</h3><p>${isKidsMode()?esc((x.genres||[]).find(g=>normSearch(g)!=="familia")||typeName(x.type)):[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:"",typeName(x.type)].filter(Boolean).join(" · ")}</p></a>`;
 }
 function searchCard(x){
   return `<a class="search-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
     <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
-    <h3>${esc(x.title)}</h3><p>${[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
+    <h3>${esc(x.title)}</h3><p>${isKidsMode()?esc(typeName(x.type)):[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
 }
 function appRow(title,items,sub=""){
   if(!items.length)return "";
@@ -3655,36 +3776,41 @@ function inLibrary(kind,x){return state.library.some(y=>y.kind===kind&&String(y.
 function heroHTML(x,idx=0,total=1){
   if(!x)return "";
   return `<div class="app-hero">${x.backdrop?`<img class="bgimg" fetchpriority="high" decoding="async" src="${esc(x.backdrop)}" alt="">`:""}
-   <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span>${x.logo?`<img class="hero-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1 class="hero-title" data-hero-key="${esc(x.type)}:${esc(x.id)}">${esc(x.title)}</h1>`}
-   <div class="app-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
+   <div class="app-hero-copy"><span class="cat">${isKidsMode()?"Niños · "+esc(typeName(x.type)):esc(typeName(x.type))+" · Destacado"}</span>${x.logo?`<img class="hero-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1 class="hero-title" data-hero-key="${esc(x.type)}:${esc(x.id)}">${esc(x.title)}</h1>`}
+   <div class="app-meta">${!isKidsMode()&&x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
-   <div class="app-actions"><button class="app-btn circle hero-fav ${inLibrary("favorite",x)?"on":""}" aria-label="Favoritos" title="Favoritos" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic("heart",22,inLibrary("favorite",x))}</button><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <div class="app-actions"><button class="app-btn circle hero-fav ${inLibrary("favorite",x)?"on":""}" aria-label="Favoritos" title="Favoritos" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic("heart",22,inLibrary("favorite",x))}</button><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">${isKidsMode()?"Ver ahora":"Más información"}</a>
    <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
-  const p=profile();
+  const p=profile(),kids=isKidsMode();
+  document.body.classList.toggle("kids-mode",kids);
   const ico=(n)=>lic(n,23);
-  return `<div class="app-top"><a class="brand" href="/app"><img src="/assets/logo.png?v=2" alt="VREK"></a>
-   <nav class="app-nav">${NAVI.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
+  const nav=kids?[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/mi-lista","Mi lista","bookmark"]]:NAVI;
+  return `<div class="app-top"><a class="brand" href="/app" aria-label="VREK Inicio"><img src="/assets/logo.png?v=2" alt="VREK"></a>
+   ${kids?`<span class="kids-badge">${lic("sparkles",16)} Niños</span>`:""}
+   <nav class="app-nav">${nav.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   <a class="download-app-btn" href="/descargas">Descargar app</a>
-   ${state.user?bellHTML():""}
+   ${kids?"":`<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
-   <a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a></div></div>
+   ${kids?`<button type="button" class="app-user" data-action="kids-exit" aria-label="Cambiar de perfil">${avatarHTML(p)}<span class="name">Cambiar</span></button>`
+         :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a>`}</div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
    <a href="/app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
    <a href="/app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
    <a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
    <a href="/app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
-   <a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>
+   ${kids?`<button type="button" data-action="kids-exit">${ico('users')}Cambiar</button>`
+         :`<a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>`}
   </nav>`;
 }
 function findItem(type,id){
-  return appState.catalog?.items.find(x=>x.type===type&&String(x.id)===String(id))
-    || [...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).find(x=>x&&x.type===type&&String(x.id)===String(id));
+  const found=appState.catalog?.items.find(x=>x.type===type&&String(x.id)===String(id));
+  if(isKidsMode())return found&&kidsSafeItem(found)?found:null;
+  return found||[...state.library,...state.progress,...state.history].map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).find(x=>x&&x.type===type&&String(x.id)===String(id));
 }
 
 const CONFIG_CATS=[
@@ -3767,7 +3893,7 @@ const CAT_ICONS={peliculas:"clapper",series:"tv",anime:"sparkles",novelas:"book"
 function exploreCard(x){
   return `<a class="explore-card" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">
    <div class="poster">${(x.poster||x.backdrop)?`<img loading="lazy" decoding="async" src="${esc(x.poster||x.backdrop)}" alt="">`:""}</div>
-   <h3>${esc(x.title)}</h3><p>${esc((x.genres||[])[0]||typeName(x.type))}${x.rating?` · ${starIco()} ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
+   <h3>${esc(x.title)}</h3><p>${esc((x.genres||[]).find(g=>!isKidsMode()||normSearch(g)!=="familia")||typeName(x.type))}${!isKidsMode()&&x.rating?` · ${starIco()} ${Number(x.rating).toFixed(1)}`:""}</p></a>`;
 }
 function exploreRow(title,items){
   if(!items.length)return "";
@@ -3776,7 +3902,8 @@ function exploreRow(title,items){
 async function renderApp(){
   const root=$("#app-root");if(!root)return;
   const openChat=root.querySelector(".wa-chat[data-chat-kind]");
-  if(openChat&&state.user){
+  if(openChat&&profile()?.is_kids)openChat.remove();
+  else if(openChat&&state.user){
     const want=openChat.dataset.chatKind==="direct"?"app/config/vorek":"app/config/soporte";
     if(vrekRoute()===want)return; // mismo chat: conservar texto, scroll y estado
   }
@@ -3784,15 +3911,28 @@ async function renderApp(){
   if(!state.user){state.profiles=[{id:"guest",name:"Invitado",avatar:"ember",color:"red",is_main:true,is_kids:false}];state.profileId="guest";state.library=[];state.history=[];state.progress=[];}
   if(state.user&&sessionStorage.getItem("vrek-pick-profile")&&vrekRoute()==="app"){
     if(!state.profiles.length)await loadAccount(false);
-    hideBootSplash();root.innerHTML=`<div class="pick-wrap">${bellHTML("pick-bell")}<img class="pick-logo" src="/assets/logo.png?v=2" alt="VREK">
+    hideBootSplash();
+    if(profile()?.is_kids&&sessionStorage.getItem("vrek-kids-exit-ok")!=="1"){
+      document.body.classList.add("kids-mode");
+      root.innerHTML=appShell("Cambiar",`<div class="kids-gate">${avatarHTML(profile())}<h1>Perfil Niños</h1><p>Para cambiar de perfil, un adulto debe confirmar la salida.</p><div class="kids-gate-actions"><button class="btn red" data-action="kids-exit">Cambiar de perfil</button><button class="btn ghost" data-action="kids-stay">Seguir en Niños</button></div></div>`);
+      return;
+    }
+    document.body.classList.remove("kids-mode");
+    root.innerHTML=`<div class="pick-wrap">${bellHTML("pick-bell")}<img class="pick-logo" src="/assets/logo.png?v=2" alt="VREK">
       <h1>Elige tu perfil</h1>
       <div class="pick-grid">${state.profiles.map(x=>`<button class="pick-card" data-action="profile-pick" data-id="${x.id}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.has_pin?`<span>PIN</span>`:""}</button>`).join("")}
       ${state.profiles.length<5?`<button class="pick-card pick-add" data-action="profile-add"><span class="pick-plus">${lic("plus",34)}</span><b>Añadir</b></button>`:""}</div>
-      <button class="pick-manage" data-action="profile-manage">Administrar perfiles</button></div>`;
+      <button class="pick-manage" data-action="profile-manage">Administrar perfiles</button>
+      ${profile()?.is_kids?`<button class="pick-manage" data-action="kids-stay">Volver a Niños</button>`:""}</div>`;
     return;
   }
   const parts=vrekRoute().replace(/^app\/?/,"").split("/").filter(Boolean);
   const page=parts[0]||"inicio";
+  if(isKidsMode()&&["config","perfiles","ajustes","calendario"].includes(page)){
+    hideBootSplash();
+    root.innerHTML=appShell("Cambiar",`<div class="kids-gate">${avatarHTML(profile())}<h1>Perfil Niños</h1><p>Aquí solo están las películas y series para niños. Para salir, un adulto debe confirmar el cambio de perfil.</p><div class="kids-gate-actions"><a class="btn red" href="/app">Volver a Inicio</a><button class="btn ghost" data-action="kids-exit">Cambiar de perfil</button></div></div>`);
+    return;
+  }
   const needsCatalog=!["config","perfiles","ajustes"].includes(page);
   if(needsCatalog&&!appState.catalog?.items?.length){
     root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`);
@@ -3801,7 +3941,7 @@ async function renderApp(){
   }
   hideBootSplash();
   const items=appState.catalog?.items||[];
-  const cont=state.progress.filter(x=>!x.completed).map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
+  const cont=storedItems(state.progress.filter(x=>!x.completed));
   let body="",active="Inicio";
   if(page==="inicio"){
     const homeItems=items.filter(homeVisible);
@@ -3809,45 +3949,68 @@ async function renderApp(){
     const autoHero=famous.length?famous[Math.floor(Date.now()/86400000)%famous.length]:(kidsFilter(homeItems).filter(x=>x.type==="movie"&&x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0))[0]||homeItems[0]);
     // La portada fijada en Admin manda, salvo en perfil Ninos si no es apta.
     const pinned=await loadPinnedHero();
-    const pinnedOk=pinned&&pinned.backdrop&&kidsFilter([pinned]).length===1;
+    const pinnedOk=pinned&&pinned.backdrop&&(!isKidsMode()||kidsSafeItem(pinned));
     // Portada automatica: rota entre las famosas; la fijada en Admin queda fija.
     const heroList=pinnedOk?[pinned]:(famous.length?famous.slice(0,5):[autoHero].filter(Boolean));
     appState.heroIdx=((appState.heroIdx||0)%Math.max(1,heroList.length)+heroList.length)%Math.max(1,heroList.length);
     const hero=heroList[appState.heroIdx];
     window.__vrekHeroList=heroList;
     ensureHeroLogo(hero);
-    body=heroHTML(hero,appState.heroIdx,heroList.length)
-      +appRow("Continuar viendo",cont.filter(homeVisible),"Tu progreso, tal como lo dejaste")
-      +exploreRow("Para ti",recommendedItems(homeItems))
-      +appRow("Tendencias ahora",kidsFilter(homeItems).slice(0,24))
-      +appRow("Películas",byType(homeItems,"movie"))
-      +appRow("Series",byType(homeItems,"tv"))
-      +appRow("Anime",byType(homeItems,"anime"))
-      +appRow("Novelas",byType(homeItems,"novel"))
-      +appRow("WWE",byType(homeItems,"wwe"))
-      +appRow("Porque guardaste algo",state.library.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(homeVisible))
-      +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
-      +infiniteSentinel();
-    if(!homeItems.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div></div>`;
+    if(isKidsMode()){
+      const safe=kidsFilter(homeItems);
+      const byGenre=g=>safe.filter(x=>(x.genres||[]).some(y=>normSearch(y)===g));
+      body=heroHTML(hero,appState.heroIdx,heroList.length)
+        +appRow("Seguir viendo",cont.filter(homeVisible),"Donde lo dejaste")
+        +exploreRow("Para ti",recommendedItems(homeItems))
+        +appRow("Películas para niños",byType(homeItems,"movie"))
+        +appRow("Series para niños",byType(homeItems,"tv"))
+        +appRow("Animación familiar",byGenre("animacion"))
+        +appRow("Para reír",byGenre("comedia"))
+        +appRow("Aventuras y fantasía",safe.filter(x=>(x.genres||[]).some(y=>["fantasia","aventura","action & adventure"].includes(normSearch(y)))))
+        +appRow("Tus guardados",storedItems(state.library).filter(homeVisible))
+        +`<section class="explore-row"><h2>Descubre más</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
+        +infiniteSentinel();
+      if(!safe.length)body=`<div class="app-page"><div class="kids-gate"><h1>Buscando algo para ti</h1><p>Todavía no hay películas o series familiares verificadas en esta parte del catálogo.</p></div></div>`+infiniteSentinel();
+    }else{
+      body=heroHTML(hero,appState.heroIdx,heroList.length)
+        +appRow("Continuar viendo",cont.filter(homeVisible),"Tu progreso, tal como lo dejaste")
+        +exploreRow("Para ti",recommendedItems(homeItems))
+        +appRow("Tendencias ahora",kidsFilter(homeItems).slice(0,24))
+        +appRow("Películas",byType(homeItems,"movie"))
+        +appRow("Series",byType(homeItems,"tv"))
+        +appRow("Anime",byType(homeItems,"anime"))
+        +appRow("Novelas",byType(homeItems,"novel"))
+        +appRow("WWE",byType(homeItems,"wwe"))
+        +appRow("Porque guardaste algo",storedItems(state.library).filter(homeVisible))
+        +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
+        +infiniteSentinel();
+      if(!homeItems.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div></div>`;
+    }
   }
   else if(page==="explorar"){
     active="Explorar";
+    const cats=isKidsMode()?CATS.filter(([slug])=>["peliculas","series"].includes(slug)):CATS;
     body=`<div class="app-page explore-page">
-    <div class="cat-grid">${CATS.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${i===4?"wide":""}" href="/app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${desc}</p></span><span class="arrow">${lic("chevR",16)}</span></a>`).join("")}</div>
-    ${exploreRow("Tendencias",kidsFilter(items))}
-    ${exploreRow("Más populares",[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
-    ${exploreRow("Recién añadidos",[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
-    <section class="explore-row"><h2>Para ti</h2><div class="search-grid">${recommendedItems(items).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>
+    ${isKidsMode()?`<h1>¿Qué quieres ver?</h1><p class="lead">Películas y series familiares, elegidas para este perfil.</p>`:""}
+    <div class="cat-grid">${cats.map(([slug,name,desc],i)=>`<a class="cat-card cat-${slug} ${!isKidsMode()&&i===4?"wide":""}" href="/app/categoria/${slug}"><span class="cat-ico">${cfgIco(CAT_ICONS[slug])}</span><span><h3>${name}</h3><p>${isKidsMode()?(slug==="peliculas"?"Historias para disfrutar":"Capítulos para seguir viendo"):desc}</p></span><span class="arrow">${lic("chevR",16)}</span></a>`).join("")}</div>
+    ${exploreRow(isKidsMode()?"Para ti":"Tendencias",kidsFilter(items))}
+    ${exploreRow(isKidsMode()?"Películas familiares":"Más populares",isKidsMode()?byType(items,"movie"):[...kidsFilter(items)].sort((a,b)=>(b.rating||0)-(a.rating||0)))}
+    ${exploreRow(isKidsMode()?"Series familiares":"Recién añadidos",isKidsMode()?byType(items,"tv"):[...kidsFilter(items)].sort((a,b)=>(b.year||0)-(a.year||0)))}
+    <section class="explore-row"><h2>${isKidsMode()?"Descubre más":"Para ti"}</h2><div class="search-grid">${recommendedItems(items).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>
     ${infiniteSentinel()}
     </div>`;
   }
   else if(page==="categoria"){
     const cat=CATS.find(c=>c[0]===parts[1])||CATS[0];active="Explorar";
+    if(isKidsMode()&&!["peliculas","series"].includes(cat[0])){
+      body=`<div class="kids-gate"><h1>Eso no está en Niños</h1><p>En este perfil solo puedes ver películas y series familiares.</p><div class="kids-gate-actions"><a class="btn red" href="/app">Volver a Inicio</a><a class="btn ghost" href="/app/explorar">Explorar</a></div></div>`;
+      root.innerHTML=appShell(active,body);bindAppForms();return;
+    }
     if(appState.catSlug!==cat[0]){appState.catSlug=cat[0];appState.genre="";appState.catLimit=36;}
     let list=byType(items,cat[3]);
-    const genres=[...new Set(list.flatMap(x=>x.genres||[]))].slice(0,14);
+    const genres=[...new Set(list.flatMap(x=>x.genres||[]))].filter(g=>!isKidsMode()||["familia","animacion","comedia","fantasia","aventura","musica"].includes(normSearch(g))).slice(0,14);
     if(appState.genre)list=list.filter(x=>(x.genres||[]).includes(appState.genre));
-    body=`<div class="app-page cat-page"><h1>${cat[1]}</h1>
+    body=`<div class="app-page cat-page"><h1>${isKidsMode()?cat[1]+" para niños":cat[1]}</h1>
     ${genres.length?`<div class="genre-filters"><button class="${!appState.genre?"on":""}" data-app-action="genre" data-genre="">Todos</button>${genres.map(g=>`<button class="${appState.genre===g?"on":""}" data-app-action="genre" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
     ${list.length?`<div class="search-grid">${list.slice(0,appState.catLimit).map(exploreCard).join("")}</div>`:empty("Todavía no hay títulos aquí para este perfil.")}${infiniteSentinel()}</div>`;
   }
@@ -3857,13 +4020,14 @@ async function renderApp(){
     const typeFilter=list=>appState.searchType?list.filter(x=>x.type===appState.searchType):list;
     let results=q?typeFilter(kidsFilter(items).map(x=>[x,searchScore(x,q)+((appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))?120:0)]).filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x))
                  :typeFilter(kidsFilter(items));
-    const filters=[["","Todo"],["movie","Películas"],["tv","Series"],["anime","Anime"],["novel","Novelas"],["wwe","WWE"]];
+    const filters=isKidsMode()?[["","Todo"],["movie","Películas"],["tv","Series"]]:[["","Todo"],["movie","Películas"],["tv","Series"],["anime","Anime"],["novel","Novelas"],["wwe","WWE"]];
+    if(isKidsMode()&&!["","movie","tv"].includes(appState.searchType))appState.searchType="";
     const flame=lic('flame',20);
     body=`<div class="app-page search-page">
-    <form class="search-field" id="app-search-form">${lic("search",20)}<input name="q" value="${esc(q)}" placeholder="Busca por título, personaje, actor o director" autocomplete="off" enterkeyhint="search"></form>
+    <form class="search-field" id="app-search-form">${lic("search",20)}<input name="q" value="${esc(q)}" placeholder="${isKidsMode()?"Busca una película o serie":"Busca por título, personaje, actor o director"}" autocomplete="off" enterkeyhint="search"></form>
     <div class="search-filters">${filters.map(([t,l])=>`<button class="${appState.searchType===t?"on":""}" data-app-action="search-type" data-type="${t}">${l}</button>`).join("")}</div>
-    <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:"Tendencias ahora"}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">Ver más ${lic("arrowUR",16)}</button>`:""}</div>
-    ${results.length?`<div class="search-grid">${results.slice(0,appState.searchLimit).map(searchCard).join("")}</div>`:empty(q?"Sin resultados. Prueba con otro título.":"Todavía no hay títulos aquí para este perfil.")}
+    <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:(isKidsMode()?"Para descubrir":"Tendencias ahora")}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">Ver más ${lic("arrowUR",16)}</button>`:""}</div>
+    ${results.length?`<div class="search-grid">${results.slice(0,appState.searchLimit).map(searchCard).join("")}</div>`:empty(q?(isKidsMode()?"No apareció eso en Niños. Prueba con otra película o serie.":"Sin resultados. Prueba con otro título."):"Todavía no hay títulos aquí para este perfil.")}
     </div>`;
   }
   else if(page==="detalle"){
@@ -3878,16 +4042,19 @@ async function renderApp(){
         body=`<div class="app-page"><div class="app-loading">Verificando disponibilidad…</div></div>`;
       }else{
       const x={...base,...(appState.detail||{})};
-      const similar=kidsFilter(items).filter(y=>y.type===x.type&&String(y.id)!==String(x.id)&&(y.genres||[]).some(g=>(x.genres||[]).includes(g)));
+      if(isKidsMode()&&!kidsSafeItem(x)){
+        body=`<div class="kids-gate"><h1>Eso no está en Niños</h1><p>Este título no forma parte del catálogo familiar de este perfil.</p><div class="kids-gate-actions"><a class="btn red" href="/app">Volver a Inicio</a><a class="btn ghost" href="/app/buscar">Buscar otra cosa</a></div></div>`;
+      }else{
+      const similar=kidsFilter(items).filter(y=>String(y.id)!==String(x.id)&&(y.type===x.type||isKidsMode())&&(y.genres||[]).some(g=>(x.genres||[]).includes(g)));
       const myRating=(state.extras.ratings||{})[x.title]||0;
       const fmtVotes=v=>v>=1000?(v/1000).toFixed(1).replace(".0","")+" mil votos":v+" votos";
       const fmtRuntime=m=>m>=60?Math.floor(m/60)+" h "+(m%60?String(m%60).padStart(2,"0")+" min":""):m+" min";
       body=`<div class="detail-page">
       <div class="detail-top">${x.backdrop?`<img class="bgimg" fetchpriority="high" decoding="async" src="${esc(x.backdrop)}" alt="">`:""}
         <a class="detail-back" href="javascript:history.back()" aria-label="Atrás">${lic("chevL",22)}</a>
-        <div class="detail-head"><span class="detail-type">${esc(typeName(x.type))}</span>
+        <div class="detail-head"><span class="detail-type">${isKidsMode()?"Niños · ":""}${esc(typeName(x.type))}</span>
         ${x.logo?`<img class="detail-logo" src="${esc(x.logo)}" alt="${esc(x.title)}">`:`<h1>${esc(x.title)}</h1>`}
-        <div class="detail-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>${x.votes?`<span>(${fmtVotes(x.votes)})</span>`:""}`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${fmtRuntime(x.runtime)}</span>`:""}</div>
+        <div class="detail-meta">${!isKidsMode()&&x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>${x.votes?`<span>(${fmtVotes(x.votes)})</span>`:""}`:""}${x.year?`<span>${x.year}</span>`:""}${x.runtime?`<span>${fmtRuntime(x.runtime)}</span>`:""}</div>
         ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
         </div></div>
       <div class="detail-body">
@@ -3895,37 +4062,40 @@ async function renderApp(){
         <div class="detail-actions">
           <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic(inLibrary("list",x)?"check":"plus",24)}</span>Mi lista</button>
           <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic("heart",24,inLibrary("favorite",x))}</span>Favoritos</button>
-          <button data-app-action="share" data-title="${esc(x.title)}"><span class="dico">${lic("share",23)}</span>Compartir</button>
+          ${isKidsMode()?"":`<button data-app-action="share" data-title="${esc(x.title)}"><span class="dico">${lic("share",23)}</span>Compartir</button>`}
         </div>
-        <div class="detail-rate"><div><b>Califica</b><div class="detail-stars">${[1,2,3,4,5].map(n=>`<button class="${n<=myRating?"on":""}" data-app-action="rate" data-stars="${n}" data-title="${esc(x.title)}" aria-label="${n} estrella(s)">${lic("star",26,n<=myRating)}</button>`).join("")}</div></div>
-        <button class="detail-newlist" data-app-action="new-list" data-title="${esc(x.title)}">${lic("listPlus",18)} Nueva lista</button></div>
-        <section class="detail-sec"><h2>Sinopsis</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p></section>
-        ${(x.directors||[]).length?`<section class="detail-sec"><h2>Dirección</h2><p class="body">${esc(x.directors.join(", "))}</p></section>`:""}
-        <section class="detail-sec"><div class="detail-facts">
+        ${isKidsMode()?"":`<div class="detail-rate"><div><b>Califica</b><div class="detail-stars">${[1,2,3,4,5].map(n=>`<button class="${n<=myRating?"on":""}" data-app-action="rate" data-stars="${n}" data-title="${esc(x.title)}" aria-label="${n} estrella(s)">${lic("star",26,n<=myRating)}</button>`).join("")}</div></div>
+        <button class="detail-newlist" data-app-action="new-list" data-title="${esc(x.title)}">${lic("listPlus",18)} Nueva lista</button></div>`}
+        <section class="detail-sec"><h2>${isKidsMode()?"De qué trata":"Sinopsis"}</h2><p class="body">${esc(x.overview||"Sin sinopsis disponible todavía.")}</p></section>
+        ${!isKidsMode()&&(x.directors||[]).length?`<section class="detail-sec"><h2>Dirección</h2><p class="body">${esc(x.directors.join(", "))}</p></section>`:""}
+        ${isKidsMode()?"":`<section class="detail-sec"><div class="detail-facts">
           <div class="detail-fact"><span>Tipo</span><b>${esc(typeName(x.type))}</b></div>
           <div class="detail-fact"><span>Estreno</span><b>${x.premiered?esc(new Date(x.premiered+"T12:00:00").toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})):(x.year||"—")}</b></div>
           ${x.status?`<div class="detail-fact"><span>Estado</span><b>${esc(x.status)}</b></div>`:""}
           ${x.runtime?`<div class="detail-fact"><span>Duración</span><b>${fmtRuntime(x.runtime)}</b></div>`:""}
-        </div></section>
-        ${(x.cast||[]).length?`<section class="detail-sec"><h2>Reparto</h2><div class="cast-rail">${x.cast.map(c=>`<div class="cast-person">${c.photo?`<img loading="lazy" decoding="async" src="${esc(c.photo)}" alt="">`:`<span class="ph">${esc((c.name||"?").slice(0,1))}</span>`}<b>${esc(c.name)}</b>${c.character?`<span>${esc(c.character)}</span>`:""}</div>`).join("")}</div></section>`:""}
-        ${(x.facts||[]).length?`<section class="detail-sec"><h2>Curiosidades</h2><div class="fact-list">${x.facts.map(f=>`<div>${esc(f)}</div>`).join("")}</div></section>`:""}
+        </div></section>`}
+        ${!isKidsMode()&&(x.cast||[]).length?`<section class="detail-sec"><h2>Reparto</h2><div class="cast-rail">${x.cast.map(c=>`<div class="cast-person">${c.photo?`<img loading="lazy" decoding="async" src="${esc(c.photo)}" alt="">`:`<span class="ph">${esc((c.name||"?").slice(0,1))}</span>`}<b>${esc(c.name)}</b>${c.character?`<span>${esc(c.character)}</span>`:""}</div>`).join("")}</div></section>`:""}
+        ${!isKidsMode()&&(x.facts||[]).length?`<section class="detail-sec"><h2>Curiosidades</h2><div class="fact-list">${x.facts.map(f=>`<div>${esc(f)}</div>`).join("")}</div></section>`:""}
         <div id="app-episodes"></div>
-        ${exploreRow("Similares",similar)}
+        ${exploreRow(isKidsMode()?"También te puede gustar":"Similares",similar)}
       </div></div>`;
       setTimeout(()=>loadEpisodes(x),0);
+      }
       }
     }
   }
   else if(page==="mi-lista"&&!state.user){active="Mi lista";body=`<div class="app-page"><div class="guest-card"><h1>Tu lista te espera</h1><p>Estás como invitado. Crea tu cuenta gratis para guardar Mi lista, favoritos y tu progreso en todos tus dispositivos.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta/registro">Crear cuenta</a><a class="btn" href="/cuenta">Iniciar sesión</a></div></div></div>`;}
   else if(page==="mi-lista"){
     active="Mi lista";
+    if(isKidsMode()&&appState.tab==="historial")appState.tab="lista";
     const tab=appState.tab;
     const rows=tab==="lista"?state.library.filter(x=>x.kind==="list")
       :tab==="favoritos"?state.library.filter(x=>x.kind==="favorite")
       :tab==="historial"?state.history:state.progress.filter(x=>!x.completed);
-    const cards=rows.map(x=>normItem({id:x.tmdb_id,type:x.type,title:x.title,poster_url:x.poster_url,year:x.year,rating:x.rating},"cuenta")).filter(Boolean);
-    body=`<div class="app-page"><h1>Mi lista</h1><p class="lead">Lo tuyo, por perfil y sincronizado.</p>
-    <div class="tabs">${[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Continuar viendo"],["historial","Historial"]].map(([k,l])=>`<button class="chip-btn ${tab===k?"on":""}" data-app-action="tab" data-tab="${k}">${l}</button>`).join("")}</div>
+    const cards=storedItems(rows);
+    const tabs=isKidsMode()?[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Seguir viendo"]]:[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Continuar viendo"],["historial","Historial"]];
+    body=`<div class="app-page"><h1>Mi lista</h1><p class="lead">${isKidsMode()?"Tus películas y series guardadas.":"Lo tuyo, por perfil y sincronizado."}</p>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="chip-btn ${tab===k?"on":""}" data-app-action="tab" data-tab="${k}">${l}</button>`).join("")}</div>
     ${cards.length?`<div class="app-grid">${cards.map(appCard).join("")}</div>`:empty("Nada por aquí todavía. Explora y guarda algo.")}</div>`;
   }
   else if(page==="calendario"){
