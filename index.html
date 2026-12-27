@@ -1461,6 +1461,19 @@ img{background:rgba(255,255,255,.04)}
 @keyframes splashDot{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.splash-logo span,.splash-dots i{animation:none!important;opacity:1}}
 </style>
+
+<style>
+/* Héroe PC: rojo a la izquierda, círculos perfectos, favoritos */
+.app-hero .app-btn.circle{aspect-ratio:1/1;padding:0!important;display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%}
+.app-hero .app-btn.circle svg{display:block}
+@media (orientation:landscape) and (min-width:1024px){
+  .app-hero .app-actions{justify-content:flex-start}
+  .app-hero .app-btn.red{order:1}
+  .app-hero .hero-fav{order:2}
+  .app-hero .hero-list{order:3}
+  .app-hero .app-btn.circle{width:54px;height:54px;min-width:54px;min-height:54px}
+}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -2472,8 +2485,8 @@ function heroHTML(x){
    <div class="app-hero-copy"><span class="cat">${esc(typeName(x.type))} · Destacado</span><h1>${esc(x.title)}</h1>
    <div class="app-meta">${x.rating?`<span class="star">${starIco()} ${Number(x.rating).toFixed(1)}</span>`:""}${x.year?`<span>${x.year}</span>`:""}<span>${esc((x.genres||[]).slice(0,3).join(" · "))}</span></div>
    ${x.overview?`<p>${esc(x.overview)}</p>`:""}
-   <div class="app-actions"><a class="app-btn circle" href="/app/detalle/${esc(x.type)}/${esc(x.id)}" aria-label="Más información">${lic("info",22)}</a><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
-   <button class="app-btn circle ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
+   <div class="app-actions"><button class="app-btn circle hero-fav ${inLibrary("favorite",x)?"on":""}" aria-label="Favoritos" title="Favoritos" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic("heart",22,inLibrary("favorite",x))}</button><a class="app-btn red" href="/app/detalle/${esc(x.type)}/${esc(x.id)}">Más información</a>
+   <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>`;
 }
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/mi-lista","Mi lista","bookmark"]];
