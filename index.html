@@ -1983,9 +1983,9 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 @media(max-width:980px){.plus-studio{grid-template-columns:1fr}}
 /* Comunidad VREK — referencia WeShare adaptada a VREK oscuro:
    3 columnas, perfil+menú / historias+composer+posts / mensajes+eventos */
-.comm-page{max-width:1480px;margin:0 auto;padding:86px 22px 110px;color:#f5f5f2}
-.comm-shell{background:linear-gradient(180deg,#141419,#0e0e12);border:1px solid rgba(255,255,255,.09);border-radius:28px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.comm-layout{display:grid;grid-template-columns:262px minmax(0,1fr) 304px;gap:22px;align-items:start}
+.comm-page{width:100%;max-width:none;margin:0;padding:76px 0 90px;color:#f5f5f2}
+.comm-shell{width:100%;max-width:none;background:linear-gradient(180deg,#141419,#0e0e12);border:0;border-top:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09);border-radius:0;padding:24px clamp(16px,2.2vw,42px) 34px;box-shadow:none}
+.comm-layout{display:grid;grid-template-columns:288px minmax(0,1fr) 330px;gap:26px;align-items:start;width:100%}
 .comm-rail{position:sticky;top:88px;display:grid;gap:18px;max-height:calc(100vh - 104px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;min-width:0}.comm-rail>*{min-width:0;max-width:100%;width:100%}
 .comm-rail::-webkit-scrollbar{display:none}
 .comm-card,.comm-profile,.comm-stories,.comm-composer-card,.comm-post,.comm-empty{background:#1b1b21;border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
@@ -2016,7 +2016,7 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-foot{color:#77777f;font-size:12px;line-height:1.7;padding:0 8px}
 /* Centro: historias */
 .comm-center{display:grid;gap:18px;min-width:0}
-.comm-stories{display:flex;gap:18px;padding:18px 20px;overflow-x:auto;scrollbar-width:none;animation:commIn .5s both}
+.comm-stories{display:flex;gap:22px;padding:20px 24px;overflow-x:auto;scrollbar-width:none;animation:commIn .5s both;justify-content:safe center;align-items:flex-start;text-align:center}
 .comm-stories::-webkit-scrollbar{display:none}
 .comm-story{flex:0 0 auto;width:78px;text-align:center;background:none;border:0;color:#e8e8e2;font:inherit;cursor:pointer;padding:0}
 .comm-story .ring{width:72px;height:72px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#e50914,#ff7a18,#ffd60a,#0a84ff,#e50914);display:grid;place-items:center;transition:transform .2s}
@@ -2025,7 +2025,7 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-story .ring img{border-radius:50%}
 .comm-story.me .ring{background:#33333b;position:relative}
 .comm-story .plus{position:absolute;right:1px;bottom:3px;z-index:2;width:24px;height:24px;border-radius:50%;background:#0a84ff;color:#fff;display:grid;place-items:center;border:3px solid #1b1b21}
-.comm-story span{display:block;margin-top:8px;font-size:12.5px;color:#c9c9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comm-story span{display:block;margin-top:8px;font-size:12.5px;color:#c9c9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;width:100%}
 /* Composer */
 .comm-composer-card{padding:16px 18px 12px;animation:commIn .55s .05s both}
 .comm-composer{display:flex;gap:13px;align-items:flex-start}
@@ -2131,8 +2131,9 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-upgrade h3{margin:0 0 8px;font-size:19px}.comm-upgrade p{color:#e3e3dc;line-height:1.55;font-size:14.5px;margin:0 0 16px}
 @media(max-width:1240px){.comm-layout{grid-template-columns:238px minmax(0,1fr)}.comm-rail.right{display:none}}
 @media(max-width:860px){
- .comm-page{padding:72px 10px 100px}
- .comm-shell{padding:14px;border-radius:22px}
+ .comm-page{padding:64px 0 96px}
+ .comm-shell{padding:14px 10px 22px;border-radius:0}
+ .comm-stories{justify-content:flex-start}
  .comm-layout{display:block}
  .comm-rail.left{display:none}
  .comm-media img{height:170px}
