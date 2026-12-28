@@ -2160,13 +2160,27 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
   if(["direct","direct_message","chat_direct","direct_chat","vorek","mensaje_directo","admin","admin_message"].includes(v))return "direct";
   if(["support","support_message","soporte","chat_support"].includes(v))return "support";
   return v||"info";};
+/* Cuentas admin: sin «Hablar con VOREK» ni chat directo de usuario. */
+const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
+const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
+/* Solo notificaciones importantes: seguridad/acceso, ticket cerrado o
+   escalado, actualización obligatoria y mensaje directo de VOREK a un
+   usuario normal. Nada de avisos menores ni repetidos. */
+function isImportantNotif(n){
+  const k=String(n?.kind||"").toLowerCase(),t=(String(n?.title||"")+" "+String(n?.body||"")).toLowerCase();
+  if(/security|seguridad|login|acceso|new_device|dispositivo|password|contraseña|cuenta/.test(k))return true;
+  if(/ticket/.test(k)&&/cerr|resuel|escal|closed|resolved/.test(k+t))return true;
+  if(/update|actualiz/.test(k)&&/oblig|mandatory|required/.test(k+t))return true;
+  if(notifKindNorm(k)==="direct")return !isAdminAccount();
+  return false;
+}
 function badgeCount(){
-  const dbUnread=notifState.db.filter(n=>!n.read_at&&!notifState.seenChatNotifs.has(String(n.id)));
-  let total=dbUnread.length+notifState.local.filter(n=>!n.read_at).length;
+  const dbUnread=notifState.db.filter(n=>isImportantNotif(n)&&!n.read_at&&!notifState.seenChatNotifs.has(String(n.id)));
+  let total=dbUnread.length+notifState.local.filter(n=>n.kind==="error"&&!n.read_at).length;
   // Mensajes de VOREK/admin sin leer que aún no tengan su notificación sin leer
   // (si la notificación ya cuenta, no se duplica; si ya viste el aviso en el
   // panel —chatAck— o en el propio chat, el badge no resucita).
-  for(const kind of ["direct","support"]){
+  for(const kind of isAdminAccount()?[]:["direct"]){
     const covered=dbUnread.filter(n=>notifKindNorm(n.kind)===kind).length;
     total+=Math.max(0,(notifState.chatUnread[kind]||0)-covered-(notifState.chatAck[kind]||0));
   }
@@ -2197,6 +2211,7 @@ function bellHTML(extraCls=""){
 function toast(msg,error=false){
   const text=String(msg||"").trim();if(!text)return;
   const isErr=error===true||error==="error";
+  if(!isErr)return; // confirmaciones menores: no son notificación
   syncLocalOwner();
   const now=Date.now();
   const dup=notifState.local.find(n=>n.body===text||n.title===text);
@@ -2249,7 +2264,7 @@ function notifIconHTML(n){
   return `<span class="notif-ico">${lic("bell",21)}</span>`;
 }
 function allNotifs(){
-  return [...notifState.db,...notifState.local]
+  return [...notifState.db.filter(isImportantNotif),...notifState.local.filter(n=>n.kind==="error")]
     .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,60);
 }
 function renderNotifPanel(){
@@ -2270,10 +2285,10 @@ function renderNotifPanel(){
         <span class="notif-main"><b>${esc(n.title||"VREK")}</b>${n.body?`<span>${esc(n.body)}</span>`:""}<time>${esc(notifTimeAgo(n.created_at))}</time></span>
         ${isUnread?'<span class="notif-dot" aria-label="Sin leer"></span>':""}
       </button>`;}).join("")
-    :`<div class="notif-empty"><span class="notif-ico">${lic("bell",25)}</span><b>Sin notificaciones</b><p>Aquí te llegan los avisos de VREK y las confirmaciones de la web, sin interrumpirte.</p></div>`}
+    :`<div class="notif-empty"><span class="notif-ico">${lic("bell",25)}</span><b>Sin notificaciones</b><p>Solo avisos importantes: accesos a tu cuenta, seguridad, tu ticket y actualizaciones obligatorias.</p></div>`}
     </div>
     <div class="notif-foot">
-      ${notifState.directStarted?`<button type="button" class="notif-talk" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK<span class="config-badge" data-chat-unread="direct" ${notifState.chatUnread.direct?"":"hidden"}>${notifState.chatUnread.direct>99?"99+":notifState.chatUnread.direct}</span></button>`:""}
+      ${notifState.directStarted&&!isAdminAccount()?`<button type="button" class="notif-talk" data-notif-go="/app/config/vorek">${lic("message",17)} Hablar con VOREK<span class="config-badge" data-chat-unread="direct" ${notifState.chatUnread.direct?"":"hidden"}>${notifState.chatUnread.direct>99?"99+":notifState.chatUnread.direct}</span></button>`:""}
       <button type="button" data-notif-go="/app/config/soporte">${lic("heart",17)} Soporte</button>
     </div>
   </section>`;
@@ -2321,16 +2336,16 @@ async function loadNotifications(){
   const uid=state.user.id;
   notifState.loading=(async()=>{
     const [notifs,chat,directFirst]=await Promise.all([
-      sb.from("notifications").select("id,kind,title,body,route,read_at,created_at").order("created_at",{ascending:false}).limit(50),
-      sb.from("support_messages").select("kind,sender,role,read_at").is("read_at",null).limit(500),
+      sb.from("notifications").select("id,kind,title,body,route,read_at,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50),
+      sb.from("support_messages").select("kind,sender,role,read_at").eq("user_id",uid).is("read_at",null).limit(500),
       // «Hablar con VOREK» solo aparece si VOREK escribió primero.
-      sb.from("support_messages").select("id").eq("kind","direct").in("sender",["admin","vorek"]).limit(1)
+      sb.from("support_messages").select("id").eq("user_id",uid).eq("kind","direct").in("sender",["admin","vorek"]).limit(1)
     ]);
     if(state.user?.id!==uid)return;
     if(!notifs.error)notifState.db=notifs.data||[];
     else console.warn("notifications",notifs.error);
-    if(!directFirst.error)notifState.directStarted=(directFirst.data||[]).length>0;
-    if(notifState.db.some(n=>notifKindNorm(n.kind)==="direct"))notifState.directStarted=true;
+    if(!directFirst.error)notifState.directStarted=!isAdminAccount()&&(directFirst.data||[]).length>0;
+    if(!isAdminAccount()&&notifState.db.some(n=>notifKindNorm(n.kind)==="direct"))notifState.directStarted=true;
     if(!chat.error){
       const counts={support:0,direct:0};
       for(const m of chat.data||[]){
@@ -3136,6 +3151,7 @@ async function ensureSupportTouch(force=false){
 }
 async function loadChat(kind,force=false){
   if(!state.user)return; // invitado: sin chats
+  if(kind==="direct"&&isAdminAccount()){setChatMsgs("direct",[]);return;}
   const c=state.chats[kind];
   if(c.loading)return c.loading;
   if(!force&&c.loaded&&Date.now()-c.loadedAt<15000){markChatRead(kind);return;}
@@ -3144,7 +3160,7 @@ async function loadChat(kind,force=false){
     if(kind==="support")await ensureSupportTouch(force);
     const chatQuery=cols=>{
       let q=sb.from("support_messages").select(cols)
-        .eq("kind",kind).order("created_at",{ascending:true}).limit(200);
+        .eq("user_id",state.user.id).eq("kind",kind).order("created_at",{ascending:true}).limit(200);
       if(kind==="support"&&c.conversationId)q=q.eq("conversation_id",c.conversationId);
       return q;
     };
@@ -3155,7 +3171,7 @@ async function loadChat(kind,force=false){
       // DB aún sin columnas nuevas: soporte cae al historial clásico; directo queda vacío.
       console.warn("support_messages",error);
       if(kind==="support"){
-        const legacy=await sb.from("support_messages").select("id,role,content,created_at").order("created_at",{ascending:true}).limit(80);
+        const legacy=await sb.from("support_messages").select("id,role,content,created_at").eq("user_id",state.user.id).eq("kind","support").order("created_at",{ascending:true}).limit(80);
         data=legacy.data||[];
       }else data=[];
     }
@@ -3254,6 +3270,7 @@ async function sendChat(kind,text,display=null,opts={}){
 const askSupport=(text,display=null)=>sendChat("support",text,display);
 function handleChatRealtime(payload){
   if(!state.user)return;
+  if(isAdminAccount()&&notifKindNorm(payload.new?.kind)==="direct")return;
   if(notifState.loading)notifState.dirty=true;
   const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
   if(row?.user_id&&row.user_id!==state.user.id)return;
@@ -3339,10 +3356,10 @@ function renderAccount(){
   const root=$("#account-root");if(!root)return;
   if(!state.user){root.innerHTML=authHTML();bindAuth();paintAuthBg();return;}
   const p=profile();
-  if(state.section==="soporte"||state.section==="vorek"){root.innerHTML=chatHTML(state.section==="vorek"?"direct":"support");bindAccountForms();return;}
+  if(state.section==="soporte"||(state.section==="vorek"&&!isAdminAccount())){root.innerHTML=chatHTML(state.section==="vorek"?"direct":"support");bindAccountForms();return;}
   root.innerHTML=`<div class="account-layout">
     <aside class="side"><div class="who">${p?avatarHTML(p):""}<div style="min-width:0"><b>${esc(p?.name||"VREK")}</b><span>${esc(state.user.email)}</span><span><span class="live-dot"></span>Sincronizado</span></div></div>
-    <nav>${SECTIONS.map(([id,label])=>{
+    <nav>${SECTIONS.filter(([id])=>!(id==="vorek"&&isAdminAccount())).map(([id,label])=>{
       const chatKind=id==="vorek"?"direct":id==="soporte"?"support":null;
       const count=countFor(id);
       const badge=chatKind?`<em class="chat-unread" data-chat-unread="${chatKind}" ${count===""?"hidden":""}>${count}</em>`
@@ -3965,7 +3982,7 @@ const CONFIG_CATS=[
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
-  const cats=state.user?CONFIG_CATS:CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug));
+  const cats=!state.user?CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug)):isAdminAccount()?CONFIG_CATS.filter(([slug])=>slug!=="vorek"):CONFIG_CATS;
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
@@ -4010,7 +4027,7 @@ function configPageHTML(slug){
   }
   else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
-  else if(slug==="vorek")return chatHTML("direct");
+  else if(slug==="vorek")return isAdminAccount()?configHomeHTML():chatHTML("direct");
   else if(slug==="soporte")return chatHTML("support");
   else if(slug==="ayuda")inner=privacyHTML();
   else if(slug==="acerca"){
