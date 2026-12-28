@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vrek-build" content="2026.12.28-0512"><meta http-equiv="Cache-Control" content="no-store">
+<meta name="vrek-build" content="2026.12.28-0520"><meta http-equiv="Cache-Control" content="no-store">
 <script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
 (()=>{const B="2026.12.28-0512";window.__vrekBuild=B;
 try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
@@ -503,12 +503,17 @@ body[data-view="app"] #view-app{display:block}
 .app-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:16px}
 .app-row-head h2{font-size:23px;letter-spacing:-.03em}
 .app-row-head span{color:var(--mut2);font-size:13px}
-.vrek-ad{position:relative;margin-top:44px;background:#101012;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:30px 18px 18px;min-height:150px;overflow:hidden}
-.vrek-ad-label{position:absolute;top:12px;left:18px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
-.vrek-ad-close{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-size:14px;line-height:1;cursor:pointer;z-index:2}
+.vrek-ad{position:relative;margin-top:0;background:#101012;border:1px solid transparent;border-radius:18px;padding:0 18px;min-height:0;max-height:0;opacity:0;overflow:hidden;transition:max-height .35s ease,opacity .35s ease,margin-top .35s ease,padding .35s ease,border-color .35s ease}
+.vrek-ad.filled{margin-top:44px;padding:30px 18px 18px;min-height:150px;max-height:420px;opacity:1;border-color:rgba(255,255,255,.09)}
+.vrek-ad-label{position:absolute;top:12px;left:18px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);opacity:0}
+.vrek-ad.filled .vrek-ad-label{opacity:1}
+.vrek-ad-close{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-size:14px;line-height:1;cursor:pointer;z-index:2;opacity:0;pointer-events:none}
+.vrek-ad.filled .vrek-ad-close{opacity:1;pointer-events:auto}
 .vrek-ad-close:hover{background:rgba(255,255,255,.16);color:#fff}
-.vrek-ad>div{min-height:100px}
-@media(max-width:700px){.vrek-ad{margin-top:34px;padding:30px 12px 12px;border-radius:16px}}
+.vrek-ad>div{min-height:0}
+.vrek-ad.filled>div{min-height:100px}
+.vrek-ad iframe,.vrek-ad img{max-width:100%}
+@media(max-width:700px){.vrek-ad.filled{margin-top:34px;padding:30px 12px 12px;border-radius:16px}}
 .app-rail{display:grid;grid-auto-flow:column;grid-auto-columns:178px;gap:14px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
 .app-card{text-decoration:none;color:#fff}
 .app-card .poster{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(150deg,#2a0a0d,#141414);border:1px solid rgba(255,255,255,.09);display:grid;place-items:center;text-align:center;padding:14px;font-weight:800}
@@ -3953,20 +3958,43 @@ function bindHomeAd(){
     try{localStorage.setItem("vrek-ad-closed-day",vrekAdDay());}catch(e){}
     box.remove();
   });
+  const container=box.querySelector("#container-"+VREK_AD_ID);
+  const filled=()=>!!container&&(container.children.length>0||container.textContent.trim().length>0);
+  let done=false,tries=0,observer=null;
+  const finish=ok=>{
+    if(done)return;done=true;
+    if(observer)observer.disconnect();
+    if(ok&&document.body.contains(box))box.classList.add("filled");
+    else box.remove();
+  };
+  const check=()=>{if(filled())finish(true);};
+  if("MutationObserver" in window&&container){
+    observer=new MutationObserver(check);
+    observer.observe(container,{childList:true,subtree:true,characterData:true});
+  }
   const load=()=>{
+    if(done||!document.body.contains(box))return;
+    tries++;
+    box.querySelectorAll("script[data-vrek-ad]").forEach(x=>x.remove());
+    const sc=document.createElement("script");
+    sc.async=true;sc.dataset.cfasync="false";sc.dataset.vrekAd="1";
+    sc.setAttribute("fetchpriority","high");
+    sc.src="https://bancadeltempoidea.org/21/"+VREK_AD_ID;
+    sc.onerror=()=>{if(tries<2)setTimeout(load,250);};
+    box.insertBefore(sc,container);
+    check();
+  };
+  const start=()=>{
     if(box.dataset.loaded||!document.body.contains(box))return;
     box.dataset.loaded="1";
-    const sc=document.createElement("script");
-    sc.async=true;sc.dataset.cfasync="false";
-    sc.src="https://bancadeltempoidea.org/21/"+VREK_AD_ID;
-    box.insertBefore(sc,box.querySelector("#container-"+VREK_AD_ID));
-    setTimeout(()=>{const c=box.querySelector("#container-"+VREK_AD_ID);
-      if(document.body.contains(box)&&c&&!c.children.length&&!c.textContent.trim())box.remove();},10000);
+    load();
+    setTimeout(()=>{if(!filled()&&tries<2)load();},1400);
+    setTimeout(()=>finish(filled()),3000);
   };
   if("IntersectionObserver" in window){
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load();}},{rootMargin:"600px"});
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:"1200px"});
     io.observe(box);
-  }else load();
+  }else start();
 }
 function appRow(title,items,sub=""){
   if(!items.length)return "";
