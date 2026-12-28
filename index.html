@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vrek-build" content="2026.12.28-0435"><meta http-equiv="Cache-Control" content="no-store">
+<meta name="vrek-build" content="2026.12.28-0440"><meta http-equiv="Cache-Control" content="no-store">
 <script>/* Auto-actualización: si hay versión nueva, recarga sola una vez (sesión intacta). */
-(()=>{const B="2026.12.28-0435";window.__vrekBuild=B;
+(()=>{const B="2026.12.28-0440";window.__vrekBuild=B;
 const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
 document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);
 const check=async()=>{try{const r=await fetch("/index.html?__check="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text();const m=t.match(/name="vrek-build" content="([^"]+)"/);if(m&&m[1]!==B&&sessionStorage.getItem("vrek-upd")!==m[1]){sessionStorage.setItem("vrek-upd",m[1]);const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u.toString());}}catch(e){}};
