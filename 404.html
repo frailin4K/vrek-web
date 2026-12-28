@@ -1836,8 +1836,8 @@ body.kids-mode .ep-row{text-align:left!important}
 .mem-page{max-width:1720px;margin:0 auto;padding:96px 44px 130px;color:#f5f5f2}
 .mem-page *{box-sizing:border-box}
 .mem-hero{position:relative;overflow:hidden;border-radius:36px;border:1px solid rgba(120,190,255,.28);min-height:660px;display:flex;align-items:center;background:#04101f;isolation:isolate;box-shadow:0 40px 110px rgba(0,80,200,.22)}
-.mem-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:74% 30%;z-index:-2;filter:saturate(1.12)}
-.mem-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,10,22,.94) 0%,rgba(3,16,36,.78) 38%,rgba(3,20,48,.22) 68%,rgba(3,20,48,0) 88%),linear-gradient(0deg,rgba(3,10,22,.78),transparent 52%)}
+.mem-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:-2;filter:saturate(1.12)}
+.mem-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,10,22,.88) 0%,rgba(3,16,36,.62) 36%,rgba(3,20,48,.08) 62%,rgba(3,20,48,0) 80%),linear-gradient(0deg,rgba(3,10,22,.78),transparent 52%)}
 .mem-hero-in{padding:76px 84px;max-width:880px}
 .mem-logo{mix-blend-mode:screen;height:44px;width:auto;display:block;margin-bottom:26px;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
 .mem-kicker{display:inline-flex;align-items:center;gap:8px;color:#bfe1ff;font-weight:900;letter-spacing:.18em;font-size:12px;text-transform:uppercase}
@@ -4302,7 +4302,7 @@ function membershipHTML(){
   },0);
   return `<main class="mem-page">
   <section class="mem-hero" aria-labelledby="mem-h1">
-    <img class="mem-hero-bg" src="/assets/vrek-fan.jpg" alt="" fetchpriority="high">
+    <img class="mem-hero-bg" src="/assets/vrek-membresias-hero-azul.jpg" alt="" fetchpriority="high">
     <div class="mem-hero-in">
       <img class="mem-logo" src="/assets/logo.png?v=2" alt="VREK">
       <span class="mem-kicker">${memIcon("sparkles",16)} Membresías VREK</span>
