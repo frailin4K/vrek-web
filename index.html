@@ -1619,6 +1619,7 @@ body:has(.wa-chat) .toast{z-index:400}
 .wa-typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:waDot 1.2s ease-in-out infinite}
 .wa-typing i:nth-child(2){animation-delay:.15s}.wa-typing i:nth-child(3){animation-delay:.3s}
 @keyframes waDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.ticket-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#182229;color:#e9edef;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.08)}.ticket-bar b{color:#fff}.ticket-status{background:#e50914;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800}.ticket-status.cerrado{background:#374248}.ticket-btn{margin-left:auto;background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}.ticket-form{max-width:560px;margin:28px auto;padding:22px;background:#1f2c34;border-radius:18px;color:#e9edef;width:calc(100% - 32px)}.ticket-form h3{margin:0 0 6px}.ticket-form p{color:#aebac1;font-size:14px}.ticket-form label{display:block;font-weight:800;font-size:13px;margin:14px 0 6px}.ticket-form input,.ticket-form select,.ticket-form textarea{width:100%;box-sizing:border-box;background:#111b21;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:11px 13px;font:inherit}.ticket-open{width:100%;margin-top:18px;background:#e50914;border:0;color:#fff;border-radius:999px;padding:13px;font:inherit;font-weight:900;cursor:pointer}
 .wa-chips{position:relative;display:flex;gap:8px;flex-wrap:wrap;padding:4px max(16px,calc((100vw - 980px)/2)) 10px;animation:waPop .35s ease both}
 .wa-chip{border:1px solid rgba(37,211,102,.45);background:rgba(31,44,52,.92);color:#d9fdd3;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:.18s}
 .wa-chip:hover{background:#24353f;transform:translateY(-1px)}.wa-chip:active{transform:scale(.96)}
@@ -2408,7 +2409,7 @@ const state={
   devices:[],presence:[],consent:true,feedback:[],section:"resumen",loading:false,lastSync:null,
   authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",
   dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
-  chats:{support:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
+  chats:{support:{msgs:[],ticket:null,ticketChecked:false,conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
          direct:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null}},
   realtime:null,poll:null,realtimeUser:null,realtimeStatus:"",realtimeRetry:null,realtimeFails:0
 };
@@ -2919,6 +2920,8 @@ async function runSupportAction(act,btn){
  const c=state.chats.support;
  if(act.id==="open_url"&&act.url){window.open(act.url,"_blank","noopener");return;}
  if(act.id==="open_section"){vrekGo("app/"+(act.section||"config"));return;}
+ if(act.id==="close_ticket"){confirmDialog("Cerrar ticket","¿Cierras tu ticket? Podrás reabrirlo o abrir otro nuevo.","Sí, cerrarlo",()=>setTicketStatus("cerrado"));return;}
+ if(act.id==="reopen_ticket"){setTicketStatus("abierto");return;}
  const exec=async()=>{
   if(btn){btn.disabled=true;btn.textContent="Haciéndolo…";}
   paintChat("support",true);
@@ -2926,6 +2929,7 @@ async function runSupportAction(act,btn){
   try{
    const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:"[Acción] "+(act.label||act.id),action:act.id,context,platform:chatPlatform(),conversation_id:c.conversationId||undefined}});
    if(error)throw error;
+   if(data?.ticket)c.ticket=data.ticket;
    if(data?.waiting_admin)c.waiting=true;
    if(data?.reply)setChatMsgs("support",[...c.msgs,{kind:"support",sender:"assistant",role:"assistant",content:data.reply,actions:{buttons:data.actions||[],options:data.options||null},at:Date.now(),status:"read"}]);
   }catch(e){console.error(e);toast("No se pudo ejecutar la acción. Revisa tu conexión.",true);}
@@ -2973,6 +2977,25 @@ function chatStatusText(kind){
   if(c.aiEnabled===false)return "VOREK te responde en persona";
   return "en línea";
 }
+const TICKET_STATUS={abierto:"Abierto",en_curso:"En curso",resuelto:"Resuelto",cerrado:"Cerrado"};
+function ticketBarHTML(){const t=state.chats.support.ticket;if(!t)return"";
+ return `<div class="ticket-bar"><span>🎫 <b>Ticket #${t.id}</b> · ${esc(t.subject||"")}</span><span>${esc(t.platform||"")} ${esc(t.app_version||"")}</span><span class="ticket-status ${t.status==="cerrado"?"cerrado":""}">${TICKET_STATUS[t.status]||esc(t.status)}</span>${t.priority==="alta"?'<span>⚠️ Prioridad alta</span>':""}${t.status==="cerrado"?`<button type="button" class="ticket-btn" data-ticket-reopen>Reabrir ticket</button><button type="button" class="ticket-btn" data-ticket-new style="margin-left:0">Abrir otro</button>`:`<button type="button" class="ticket-btn" data-ticket-close>Cerrar mi ticket</button>`}</div>`;}
+function ticketFormHTML(){return `<div class="ticket-form" data-ticket-form><h3>🎫 Abre tu ticket de soporte</h3><p>Cuéntanos el problema con contexto. Solo puedes tener <b>un ticket abierto a la vez</b>; al abrirlo entras directo a su chat.</p>
+<label>Asunto</label><input data-tf-subject maxlength="120" placeholder="Ej.: No puedo entrar a mi cuenta">
+<label>Plataforma</label><select data-tf-platform><option>Web</option><option>PC</option><option>Android</option><option>iPhone</option></select>
+<label>Versión de la app (si la sabes)</label><input data-tf-version maxlength="30" placeholder="Ej.: 1.1.69">
+<label>Contexto: ¿qué pasó?</label><textarea data-tf-context rows="4" maxlength="1000" placeholder="Qué tocaste, qué error sale, desde cuándo…"></textarea>
+<button type="button" class="ticket-open" data-ticket-open>Abrir ticket y entrar al chat</button></div>`;}
+async function refreshTicket(){try{const {data,error}=await sb.rpc("my_support_ticket");if(error)throw error;
+ const c=state.chats.support;c.ticketChecked=true;
+ if(data){c.ticket=data;c.conversationId=data.conversation_id;}
+ else if(!c.ticket||c.ticket.status!=="cerrado")c.ticket=null;
+ }catch(e){console.warn("my_support_ticket",e);state.chats.support.ticketChecked=true;}}
+async function setTicketStatus(status){const c=state.chats.support;
+ try{const {data,error}=await sb.rpc("support_ticket_set_status",{p_status:status,p_ticket:c.ticket?.id??null});
+  if(error)throw error;c.ticket=data;toast(status==="cerrado"?"Ticket cerrado 🎫":"Ticket reabierto 🎫");
+  paintChat("support");loadChat("support",true);
+ }catch(e){toast(/ya_tienes/.test(e.message||"")?"Ya tienes otro ticket abierto. Ciérralo primero.":"No se pudo cambiar el ticket.",true);}}
 function chatHTML(kind){
   const c=state.chats[kind],msgs=c.msgs;
   const direct=kind==="direct";
@@ -2984,7 +3007,9 @@ function chatHTML(kind){
     <div class="wa-who"><b>${title}</b><span class="wa-status" data-wa-status>${esc(chatStatusText(kind))}</span></div>
     <div class="wa-secure">${bellHTML()}${lic("lock",16)}<span>Chat seguro</span></div>
   </header>
+  ${direct?"":`<div data-ticket-bar>${ticketBarHTML()}</div>`}
   <div class="wa-body">
+    ${direct?"":`<div data-ticket-form-wrap ${c.ticketChecked&&!c.ticket?"":"hidden"}>${ticketFormHTML()}</div>`}
     <div class="wa-msgs" id="${kind}-chat" data-wa-msgs aria-live="polite">${waMsgsHTML(msgs,{kind,waiting:c.waiting,aiEnabled:c.aiEnabled})}</div>
     ${!direct&&msgs.filter(m=>m.role!=="system").length<2&&c.aiEnabled!==false?`<div class="wa-chips" data-wa-chips>${["No puedo entrar a mi cuenta","Tengo un problema con un perfil","Quiero reportar un error","¿Cómo actualizo la app?"].map(q=>`<button type="button" class="wa-chip" data-wa-chip="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
     <button type="button" class="wa-down" data-wa-down aria-label="Ir al final">${lic("chevD",22)}</button>
@@ -3048,6 +3073,10 @@ function paintChat(kind,typing=false,partial=null){
   const c=state.chats[kind];
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
   box.innerHTML=waMsgsHTML(c.msgs,{kind,typing,partial,waiting:c.waiting,aiEnabled:c.aiEnabled});
+  if(kind==="support"){const bar=panel.querySelector("[data-ticket-bar]");if(bar)bar.innerHTML=ticketBarHTML();
+   const fw=panel.querySelector("[data-ticket-form-wrap]");const noTicket=c.ticketChecked&&!c.ticket;
+   if(fw)fw.hidden=!noTicket;box.hidden=noTicket;
+   const foot=panel.querySelector(".wa-foot");if(foot)foot.hidden=noTicket;}
   const st=panel.querySelector("[data-wa-status]");
   if(st){st.textContent=typing?"escribiendo…":chatStatusText(kind);st.classList.toggle("typing",typing);}
   if(c.msgs.filter(m=>m.role!=="system").length>=2||c.aiEnabled===false)panel.querySelector("[data-wa-chips]")?.remove();
@@ -3086,6 +3115,8 @@ async function ensureSupportTouch(force=false){
   if(!state.user)return null;
   if(!force&&c.conversationId&&Date.now()-c.touchedAt<60000)
     return {conversation_id:c.conversationId,ai_enabled:c.aiEnabled,reset:false};
+  await refreshTicket();
+  if(c.ticket){c.conversationId=c.ticket.conversation_id;c.touchedAt=Date.now();return {conversation_id:c.conversationId,ai_enabled:c.aiEnabled,reset:false,ticket:c.ticket};}
   try{
     const {data,error}=await sb.rpc("support_touch",{p_touch:true});
     if(error)throw error;
@@ -3193,6 +3224,7 @@ async function sendChat(kind,text,display=null,opts={}){
         ...(mine.imagePath?{image_path:mine.imagePath}:{})}});
     if(error)throw error;
     if(data?.conversation_id)c.conversationId=data.conversation_id;
+    if(data?.ticket)c.ticket=data.ticket;
     if(typeof data?.ai_enabled==="boolean")c.aiEnabled=data.ai_enabled;
     waiting=data?.waiting_admin===true||(data&&"reply" in data&&data.reply===null);
     reply=typeof data?.reply==="string"&&data.reply.trim()?data.reply:null;replyActs={buttons:data?.actions||[],options:data?.options||null};
@@ -3460,7 +3492,26 @@ function bindAccountForms(){
       const down=chatPanel.querySelector("[data-wa-down]");
       if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);
     });
-    chatPanel.addEventListener("click",e=>{
+    chatPanel.addEventListener("click",async e=>{
+      if(e.target.closest("[data-ticket-close]")){confirmDialog("Cerrar ticket","¿Cierras tu ticket? Podrás reabrirlo o abrir otro nuevo.","Sí, cerrarlo",()=>setTicketStatus("cerrado"));return;}
+      if(e.target.closest("[data-ticket-reopen]")){setTicketStatus("abierto");return;}
+      if(e.target.closest("[data-ticket-new]")){state.chats.support.ticket=null;setChatMsgs("support",[]);paintChat("support");return;}
+      const openBtn=e.target.closest("[data-ticket-open]");
+      if(openBtn){const subject=chatPanel.querySelector("[data-tf-subject]")?.value.trim();
+        if(!subject){toast("Escribe el asunto de tu ticket.",true);return;}
+        openBtn.disabled=true;openBtn.textContent="Abriendo tu ticket…";
+        try{const {data,error}=await sb.rpc("open_support_ticket",{p_subject:subject,
+          p_context:chatPanel.querySelector("[data-tf-context]")?.value.trim()||"",
+          p_platform:chatPanel.querySelector("[data-tf-platform]")?.value||"Web",
+          p_app_version:chatPanel.querySelector("[data-tf-version]")?.value.trim()||""});
+         if(error)throw error;const c=state.chats.support;
+         c.ticket=data.ticket;c.ticketChecked=true;c.conversationId=data.ticket.conversation_id;
+         setChatMsgs("support",[]);c.loaded=false;
+         toast(data.existing?"Ya tenías un ticket abierto: te llevo a él 🎫":"Ticket #"+data.ticket.id+" abierto 🎫");
+         paintChat("support");await loadChat("support",true);gotoChat("support");
+         const inp=chatPanel.querySelector("[data-wa-form] textarea");if(inp)inp.focus({preventScroll:true});
+        }catch(err){toast("No se pudo abrir el ticket. Revisa tu conexión.",true);}
+        openBtn.disabled=false;openBtn.textContent="Abrir ticket y entrar al chat";return;}
       const ab=e.target.closest("[data-wa-act]");
       if(ab){try{runSupportAction(JSON.parse(ab.dataset.waAct),ab)}catch(err){console.error(err)}return;}
       const ob=e.target.closest("[data-wa-opt]");
