@@ -2192,6 +2192,9 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 /* Cuentas admin: sin «Hablar con VOREK» ni chat directo de usuario. */
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
+let vrekPremium=null;
+async function loadPremium(){if(!state.user){vrekPremium=false;return;}try{const{data}=await sb.rpc("is_vrek_premium");vrekPremium=!!data;if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}}
+const noAds=()=>isAdminAccount()||vrekPremium===true;
 /* Solo notificaciones importantes: seguridad/acceso, ticket cerrado o
    escalado, actualización obligatoria y mensaje directo de VOREK a un
    usuario normal. Nada de avisos menores ni repetidos. */
@@ -3963,7 +3966,7 @@ const vrekAdClosed=()=>{try{return localStorage.getItem("vrek-ad-closed-day")===
 // poder reutilizar la misma unidad en Inicio x2 y Buscar sin duplicar ids.
 const vrekAdCache={};
 function adHTML(slot){
-  if(isKidsMode()||vrekAdClosed())return "";
+  if(isKidsMode()||vrekAdClosed()||noAds())return "";
   return `<div data-vrek-ad-slot="${slot}"></div>`;
 }
 function homeAdHTML(){return adHTML("inicio-1");}
@@ -4039,9 +4042,10 @@ function createAdBox(slot){
   return box;
 }
 function bindAds(){
+  if(vrekPremium===null&&state.user)loadPremium();
   document.querySelectorAll("[data-vrek-ad-slot]").forEach(marker=>{
     const slot=marker.dataset.vrekAdSlot;
-    if(isKidsMode()||vrekAdClosed()){marker.remove();return;}
+    if(isKidsMode()||vrekAdClosed()||noAds()){marker.remove();return;}
     let box=vrekAdCache[slot];
     if(box&&document.body.contains(box)){marker.remove();return;}
     if(!box){box=createAdBox(slot);vrekAdCache[slot]=box;}
@@ -4082,7 +4086,7 @@ function appShell(active,body){
    ${kids?`<span class="kids-badge">${lic("sparkles",16)} Niños</span>`:""}
    <nav class="app-nav">${nav.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   ${kids?"":`<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
+   ${kids?"":`${noAds()?"":`<a class="download-app-btn" style="background:#E50914" href="https://ko-fi.com/vrekapp" target="_blank" rel="noopener">VREK+ US$1/mes</a>`}<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    ${kids?`<button type="button" class="app-user" data-action="kids-exit" aria-label="Cambiar de perfil">${avatarHTML(p)}<span class="name">Cambiar</span></button>`
          :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a>`}</div></div>
