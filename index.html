@@ -4732,7 +4732,7 @@ function commPaintMsgs(scrollBottom=false,keepBeforeId=null){
  const prevH=box.scrollHeight,prevTop=box.scrollTop;
  box.innerHTML=commMsgsHTML();
  const st=$("#comm-status");
- if(st){st.innerHTML=commState.msgError?"Sin conexión":"<i></i>En vivo";
+ if(st){st.innerHTML=commState.msgError?"Sin conexión":"";
   st.classList.toggle("local",!!commState.msgError);}
  if(keepBeforeId)box.scrollTop=prevTop;}
 function commPaintReply(){
@@ -4918,7 +4918,6 @@ function communityHTML(){
    <div class="comm-tools">
     <button type="button" class="comm-tool" data-comm-tool="🎬 "><span class="c-blue">${lic("image",18)}</span>Imagen/Video</button>
     <button type="button" class="comm-tool" data-comm-tool="🍿 "><span class="c-orange">${lic("paperclip",18)}</span>Adjunto</button>
-    <button type="button" class="comm-tool" data-comm-tool="🔴 En vivo: "><span class="c-red">${lic("video",18)}</span>En vivo</button>
     <button type="button" class="comm-tool" data-comm-tool="#cine "><span class="c-green">${lic("hash",18)}</span>Hashtag</button>
     <button type="button" class="comm-tool" data-comm-tool="@"><span class="c-violet">${lic("atSign",18)}</span>Mención</button>
     <span class="comm-count" id="comm-count">600</span>
