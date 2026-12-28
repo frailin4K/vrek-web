@@ -2534,8 +2534,14 @@ async function ensureProfiles(){
   state.forceMainProfile=false;
   localStorage.setItem("vrek-web-profile",state.profileId);
 }
+let loadAccountPromise=null;
 async function loadAccount(show=true){
   if(!state.user)return;
+  if(loadAccountPromise)return loadAccountPromise;
+  loadAccountPromise=loadAccountInner(show);
+  try{return await loadAccountPromise;}finally{loadAccountPromise=null;}
+}
+async function loadAccountInner(show=true){
   state.loading=true;if(show&&document.body.dataset.view==="account")renderAccount();
   try{
     await ensureProfiles();
@@ -2649,7 +2655,9 @@ function setupRealtime(force=false){
   state.poll=setInterval(()=>{
     if(document.hidden||!state.user)return;
     state.pollTick++;
-    loadNotifications();
+    // Tiempo real vivo ya trae notificaciones/chats: el respaldo por lectura
+    // solo corre si el socket cayó, o cada 5 min como red de seguridad.
+    if(state.realtimeStatus!=="SUBSCRIBED"||state.pollTick%5===0)loadNotifications();
     const kind=openChatKind();
     if(kind){
       // Chat abierto: si el socket cayó, se trae por lectura; si vive, no se toca.
@@ -3240,10 +3248,10 @@ async function paintAuthBg(tries=0){
   const el=document.querySelector(".auth-bg");if(!el)return;
   try{
     if(!window.__authBgUrls){
-      const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
-      if(error||!data?.items?.length)throw new Error("sin catalogo");
-      window.__authBgUrls=data.items
-        .map(x=>({url:x.backdrop||x.backdrop_url||x.poster||x.poster_url||"",votes:x.votes||x.vote_count||0}))
+      const cat=await loadCatalog(); // misma carga del Inicio, sin pedir el catálogo dos veces
+      if(!cat?.items?.length)throw new Error("sin catalogo");
+      window.__authBgUrls=cat.items
+        .map(x=>({url:x.backdrop||x.poster||"",votes:x.votes||0}))
         .filter(x=>/^https:\/\//.test(x.url))
         .sort((a,b)=>b.votes-a.votes)
         .filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i)
