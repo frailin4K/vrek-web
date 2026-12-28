@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vrek-build" content="2026.12.28-0536"><meta http-equiv="Cache-Control" content="no-store">
+<meta name="vrek-build" content="2026.12.28-0545"><meta http-equiv="Cache-Control" content="no-store">
 <script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
-(()=>{const B="2026.12.28-0512";window.__vrekBuild=B;
+(()=>{const B="2026.12.28-0545";window.__vrekBuild=B;
 try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
 const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
 document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);})();
@@ -511,6 +511,8 @@ body[data-view="app"] #view-app{display:block}
 .vrek-ad.filled .vrek-ad-close{opacity:1;pointer-events:auto}
 .vrek-ad-close:hover{background:rgba(255,255,255,.16);color:#fff}
 .vrek-ad>div{min-height:0;height:auto!important;margin:0!important;padding:0!important}
+.vrek-ad iframe{width:100%;height:0;border:0;display:block;background:transparent}
+.search-page .vrek-ad.filled{margin-top:18px;margin-bottom:22px}
 .vrek-ad [class$="__stand"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
 .vrek-ad [class$="__bn-container"]{box-sizing:border-box!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden!important}
 .vrek-ad [class$="__bn-container"]:nth-child(n+5){display:none!important}
@@ -3955,52 +3957,105 @@ function searchCard(x){
 }
 const VREK_AD_ID="5816d7ceae8c98c00cdf3f99ca31919c";
 const vrekAdDay=()=>new Date().toLocaleDateString("en-CA");
-function homeAdHTML(){
-  if(isKidsMode())return "";
-  try{if(localStorage.getItem("vrek-ad-closed-day")===vrekAdDay())return "";}catch(e){}
-  return `<section class="vrek-ad" id="vrek-ad" aria-label="Publicidad"><span class="vrek-ad-label">Patrocinado</span><button class="vrek-ad-close" type="button" aria-label="Cerrar anuncio" data-ad-close>✕</button><div id="container-${VREK_AD_ID}"></div></section>`;
+const vrekAdClosed=()=>{try{return localStorage.getItem("vrek-ad-closed-day")===vrekAdDay();}catch(e){return false;}};
+// Adsterra solo da UNA unidad nativa por sitio y su contenedor tiene un id
+// fijo: cada sitio va en su propio iframe (srcdoc) para aislar ese id y
+// poder reutilizar la misma unidad en Inicio x2 y Buscar sin duplicar ids.
+const vrekAdCache={};
+function adHTML(slot){
+  if(isKidsMode()||vrekAdClosed())return "";
+  return `<div data-vrek-ad-slot="${slot}"></div>`;
 }
-function bindHomeAd(){
-  const box=$("#vrek-ad");if(!box)return;
-  box.querySelector("[data-ad-close]")?.addEventListener("click",()=>{
+function homeAdHTML(){return adHTML("inicio-1");}
+function vrekAdSrcdoc(){
+  const css=`body{margin:0;background:transparent;font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+[class$="__stand"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+[class$="__bn-container"]{box-sizing:border-box!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden!important}
+[class$="__bn-container"]:nth-child(n+5){display:none!important}
+[class$="__bn"]{box-sizing:border-box!important;position:relative!important;display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:16px!important;background:#17171c!important;border:1px solid rgba(255,255,255,.08)!important}
+[class$="__link"]{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;text-decoration:none!important}
+[class$="__img-container"]{position:relative!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:16px 16px 0 0!important;background:#1c1c22!important}
+[class$="__img"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background-position:center!important;background-repeat:no-repeat!important;background-size:cover!important;object-fit:cover!important;filter:saturate(.88) contrast(.98)!important}
+[class$="__title"]{box-sizing:border-box!important;flex:0 0 auto!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0!important;padding:10px 14px!important;text-align:left!important;color:#f2f2f4!important;font-size:13.5px!important;font-weight:700!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+[class$="__cancel-btn"],[class*="__report"]{display:none!important}
+@media(max-width:700px){[class$="__stand"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}[class$="__bn-container"]:nth-child(n+3){display:none!important}[class$="__bn"]{border-radius:12px!important}[class$="__img-container"]{border-radius:12px 12px 0 0!important}[class$="__title"]{height:48px!important;min-height:48px!important;max-height:48px!important;font-size:11.5px!important;line-height:1.3!important;padding:7px 9px!important}}`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>${css}</style></head><body><script async data-cfasync="false" src="https://bancadeltempoidea.org/21/${VREK_AD_ID}"><\/script><div id="container-${VREK_AD_ID}"></div></body></html>`;
+}
+function createAdBox(slot){
+  const box=document.createElement("section");
+  box.className="vrek-ad";box.dataset.adSlot=slot;box.setAttribute("aria-label","Publicidad");
+  box.innerHTML=`<span class="vrek-ad-label">Patrocinado</span><button class="vrek-ad-close" type="button" aria-label="Cerrar anuncio" data-ad-close>✕</button>`;
+  const frame=document.createElement("iframe");
+  frame.title="Publicidad";frame.loading="lazy";frame.setAttribute("scrolling","no");
+  frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
+  box.appendChild(frame);
+  box.querySelector("[data-ad-close]").addEventListener("click",()=>{
     try{localStorage.setItem("vrek-ad-closed-day",vrekAdDay());}catch(e){}
-    box.remove();
+    Object.keys(vrekAdCache).forEach(k=>{vrekAdCache[k].remove();delete vrekAdCache[k];});
+    document.querySelectorAll(".vrek-ad").forEach(x=>x.remove());
   });
-  const container=box.querySelector("#container-"+VREK_AD_ID);
-  const filled=()=>!!container&&(container.children.length>0||container.textContent.trim().length>0);
-  let done=false,tries=0,observer=null;
+  let done=false,tries=0,observer=null,poll=null;
+  const container=()=>{try{return frame.contentDocument?.getElementById("container-"+VREK_AD_ID);}catch(e){return null;}};
+  const filled=()=>{const c=container();return !!c&&(c.children.length>0||c.textContent.trim().length>0);};
+  const fit=()=>{
+    try{
+      const h=frame.contentDocument?.body?.scrollHeight||0;
+      const cap=window.innerWidth<=700?204:292;
+      if(h>0)frame.style.height=Math.min(h,cap)+"px";
+    }catch(e){}
+  };
   const finish=ok=>{
     if(done)return;done=true;
     if(observer)observer.disconnect();
-    if(ok&&document.body.contains(box))box.classList.add("filled");
-    else box.remove();
+    if(poll)clearInterval(poll);
+    if(ok&&document.body.contains(box)){box.classList.add("filled");fit();setTimeout(fit,350);}
+    else{box.remove();delete vrekAdCache[slot];}
   };
   const check=()=>{if(filled())finish(true);};
-  if("MutationObserver" in window&&container){
-    observer=new MutationObserver(check);
-    observer.observe(container,{childList:true,subtree:true,characterData:true});
-  }
   const load=()=>{
     if(done||!document.body.contains(box))return;
     tries++;
-    box.querySelectorAll("script[data-vrek-ad]").forEach(x=>x.remove());
-    const sc=document.createElement("script");
-    sc.async=true;sc.dataset.cfasync="false";sc.dataset.vrekAd="1";
-    sc.setAttribute("fetchpriority","high");
-    sc.src="https://bancadeltempoidea.org/21/"+VREK_AD_ID;
-    sc.onerror=()=>{if(tries<2)setTimeout(load,250);};
-    box.insertBefore(sc,container);
-    check();
+    frame.srcdoc=vrekAdSrcdoc();
+    frame.onload=()=>{
+      check();
+      const c=container();
+      if(c&&"MutationObserver" in window){
+        if(observer)observer.disconnect();
+        observer=new MutationObserver(check);
+        observer.observe(c,{childList:true,subtree:true,characterData:true});
+      }
+    };
   };
   const start=()=>{
-    if(box.dataset.loaded||!document.body.contains(box))return;
+    if(box.dataset.loaded||done)return;
     box.dataset.loaded="1";
     load();
+    poll=setInterval(check,700);
     setTimeout(()=>{if(!filled()&&tries<2)load();},8000);
     setTimeout(()=>finish(filled()),20000);
   };
-  start();
+  box.__vrekAdStart=start;
+  window.addEventListener("resize",()=>{if(box.classList.contains("filled"))fit();});
+  return box;
 }
+function bindAds(){
+  document.querySelectorAll("[data-vrek-ad-slot]").forEach(marker=>{
+    const slot=marker.dataset.vrekAdSlot;
+    if(isKidsMode()||vrekAdClosed()){marker.remove();return;}
+    let box=vrekAdCache[slot];
+    if(box&&document.body.contains(box)){marker.remove();return;}
+    if(!box){box=createAdBox(slot);vrekAdCache[slot]=box;}
+    marker.replaceWith(box);
+    if(slot==="inicio-1"||!("IntersectionObserver" in window))box.__vrekAdStart();
+    else{
+      const io=new IntersectionObserver(es=>{
+        if(es.some(e=>e.isIntersecting)){io.disconnect();box.__vrekAdStart();}
+      },{rootMargin:"700px"});
+      io.observe(box);
+    }
+  });
+}
+function bindHomeAd(){bindAds();}
 function appRow(title,items,sub=""){
   if(!items.length)return "";
   return `<section class="app-row"><div class="app-row-head"><h2>${esc(title)}</h2>${sub?`<span>${esc(sub)}</span>`:""}</div>
@@ -4216,6 +4271,7 @@ async function renderApp(){
         +appRow("Anime",byType(homeItems,"anime"))
         +appRow("Novelas",byType(homeItems,"novel"))
         +appRow("WWE",byType(homeItems,"wwe"))
+        +adHTML("inicio-2")
         +appRow("Porque guardaste algo",storedItems(state.library).filter(homeVisible))
         +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
         +infiniteSentinel();
@@ -4262,6 +4318,7 @@ async function renderApp(){
     <form class="search-field" id="app-search-form">${lic("search",20)}<input name="q" value="${esc(q)}" placeholder="${isKidsMode()?"Busca una película o serie":"Busca por título, personaje, actor o director"}" autocomplete="off" enterkeyhint="search"></form>
     <div class="search-filters">${filters.map(([t,l])=>`<button class="${appState.searchType===t?"on":""}" data-app-action="search-type" data-type="${t}">${l}</button>`).join("")}</div>
     <div class="search-head"><h2>${flame}${q?`Resultados para “${esc(q)}”`:(isKidsMode()?"Para descubrir":"Tendencias ahora")}</h2>${results.length>appState.searchLimit?`<button data-app-action="search-more">Ver más ${lic("arrowUR",16)}</button>`:""}</div>
+    ${adHTML("buscar")}
     ${results.length?`<div class="search-grid">${results.slice(0,appState.searchLimit).map(searchCard).join("")}</div>`:empty(q?(isKidsMode()?"No apareció eso en Niños. Prueba con otra película o serie.":"Sin resultados. Prueba con otro título."):"Todavía no hay títulos aquí para este perfil.")}
     </div>`;
   }
