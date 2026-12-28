@@ -1606,7 +1606,7 @@ body:has(.wa-chat) .toast{z-index:400}
 .wa-row.grouped{margin-top:-1px}.wa-row:not(.grouped){margin-top:9px}
 @keyframes waMsg{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes waPop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
-.wa-bubble{position:relative;max-width:min(620px,78%);padding:8px 10px 7px 12px;border-radius:10px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.35);user-select:text}
+.wa-actions{display:flex;flex-direction:column;gap:6px;margin-top:9px}.wa-act{text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.wa-act:hover{background:rgba(229,9,20,.35)}.wa-act:disabled{opacity:.55}.wa-opts{margin-top:9px}.wa-opts-q{font-weight:800;margin-bottom:7px}.wa-opt{display:inline-block;margin:0 6px 6px 0;background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.wa-opt.on{background:#e50914;border-color:#e50914}.wa-opt-send{display:block;background:#e50914;border:0;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer;margin-top:2px}.wa-bubble strong{font-weight:800;color:#fff}.wa-bubble ol,.wa-bubble ul{margin:5px 0 5px 19px;padding:0}.wa-bubble li{margin:3px 0}.wa-bubble{position:relative;max-width:min(620px,78%);padding:8px 10px 7px 12px;border-radius:10px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.35);user-select:text}
 .wa-row.them .wa-bubble{background:#1f2c34;border-top-left-radius:0}
 .wa-row.me .wa-bubble{background:linear-gradient(160deg,#9c1b2a,#7d1220);border-top-right-radius:0}
 .wa-row.them:not(.grouped) .wa-bubble::before{content:"";position:absolute;top:0;left:-8px;border:4px solid transparent;border-top-color:#1f2c34;border-right-color:#1f2c34}
@@ -1619,6 +1619,7 @@ body:has(.wa-chat) .toast{z-index:400}
 .wa-typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:waDot 1.2s ease-in-out infinite}
 .wa-typing i:nth-child(2){animation-delay:.15s}.wa-typing i:nth-child(3){animation-delay:.3s}
 @keyframes waDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.ticket-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#182229;color:#e9edef;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.08)}.ticket-bar b{color:#fff}.ticket-status{background:#e50914;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800}.ticket-status.cerrado{background:#374248}.ticket-btn{margin-left:auto;background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}.ticket-form{max-width:560px;margin:28px auto;padding:22px;background:#1f2c34;border-radius:18px;color:#e9edef;width:calc(100% - 32px)}.ticket-form h3{margin:0 0 6px}.ticket-form p{color:#aebac1;font-size:14px}.ticket-form label{display:block;font-weight:800;font-size:13px;margin:14px 0 6px}.ticket-form input,.ticket-form select,.ticket-form textarea{width:100%;box-sizing:border-box;background:#111b21;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:11px 13px;font:inherit}.ticket-open{width:100%;margin-top:18px;background:#e50914;border:0;color:#fff;border-radius:999px;padding:13px;font:inherit;font-weight:900;cursor:pointer}
 .wa-chips{position:relative;display:flex;gap:8px;flex-wrap:wrap;padding:4px max(16px,calc((100vw - 980px)/2)) 10px;animation:waPop .35s ease both}
 .wa-chip{border:1px solid rgba(37,211,102,.45);background:rgba(31,44,52,.92);color:#d9fdd3;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:.18s}
 .wa-chip:hover{background:#24353f;transform:translateY(-1px)}.wa-chip:active{transform:scale(.96)}
@@ -2408,7 +2409,7 @@ const state={
   devices:[],presence:[],consent:true,feedback:[],section:"resumen",loading:false,lastSync:null,
   authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",
   dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
-  chats:{support:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
+  chats:{support:{msgs:[],ticket:null,ticketChecked:false,conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
          direct:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null}},
   realtime:null,poll:null,realtimeUser:null,realtimeStatus:"",realtimeRetry:null,realtimeFails:0
 };
@@ -2534,8 +2535,14 @@ async function ensureProfiles(){
   state.forceMainProfile=false;
   localStorage.setItem("vrek-web-profile",state.profileId);
 }
+let loadAccountPromise=null;
 async function loadAccount(show=true){
   if(!state.user)return;
+  if(loadAccountPromise)return loadAccountPromise;
+  loadAccountPromise=loadAccountInner(show);
+  try{return await loadAccountPromise;}finally{loadAccountPromise=null;}
+}
+async function loadAccountInner(show=true){
   state.loading=true;if(show&&document.body.dataset.view==="account")renderAccount();
   try{
     await ensureProfiles();
@@ -2649,7 +2656,9 @@ function setupRealtime(force=false){
   state.poll=setInterval(()=>{
     if(document.hidden||!state.user)return;
     state.pollTick++;
-    loadNotifications();
+    // Tiempo real vivo ya trae notificaciones/chats: el respaldo por lectura
+    // solo corre si el socket cayó, o cada 5 min como red de seguridad.
+    if(state.realtimeStatus!=="SUBSCRIBED"||state.pollTick%5===0)loadNotifications();
     const kind=openChatKind();
     if(kind){
       // Chat abierto: si el socket cayó, se trae por lectura; si vive, no se toca.
@@ -2885,6 +2894,50 @@ function clearPendingChatImage(panel,kind,revoke=true){
   if(revoke&&c.pendingImage?.url)URL.revokeObjectURL(c.pendingImage.url);
   c.pendingImage=null;renderChatPreview(panel,kind);
 }
+
+function waFormat(t){const inline=s=>esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:#ff6b74;font-weight:800">$1</a>').replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+ let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};
+ for(const raw of String(t??"").split(/\n/)){const line=raw.trim();
+  const num=line.match(/^\d+[.)]\s+(.*)/),bul=line.match(/^[-•]\s+(.*)/);
+  if(num||bul){const kind=num?"ol":"ul";if(list!==kind){close();h+="<"+kind+">";list=kind}h+="<li>"+inline((num||bul)[1])+"</li>";continue}
+  close();if(!line){if(h&&!h.endsWith("<br><br>"))h+="<br>";continue}
+  if(h&&!h.endsWith("<br>")&&!h.endsWith("</ol>")&&!h.endsWith("</ul>"))h+="<br>";h+=inline(line)}
+ close();return h.replace(/(<br>)+$/,"")}
+
+
+function waActionsHTML(a){
+ const btns=Array.isArray(a?.buttons)?a.buttons:[],o=a?.options;
+ let h="";
+ if(o&&Array.isArray(o.options)&&o.options.length){
+  h+=`<div class="wa-opts" data-wa-opts data-multiple="${o.multiple?1:0}" data-question="${esc(o.question||"")}"><div class="wa-opts-q">${esc(o.question||"Elige una opción")}</div>`
+   +o.options.map(x=>`<button type="button" class="wa-opt" data-wa-opt="${esc(x)}">${esc(x)}</button>`).join("")
+   +(o.multiple?`<button type="button" class="wa-opt-send" data-wa-opt-send>Enviar mi respuesta</button>`:"")+"</div>";
+ }
+ if(btns.length)h+=`<div class="wa-actions">`+btns.map(b=>`<button type="button" class="wa-act" data-wa-act="${esc(JSON.stringify(b))}">${esc(b.label||b.id)}</button>`).join("")+"</div>";
+ return h;
+}
+async function runSupportAction(act,btn){
+ const c=state.chats.support;
+ if(act.id==="open_url"&&act.url){window.open(act.url,"_blank","noopener");return;}
+ if(act.id==="open_section"){vrekGo("app/"+(act.section||"config"));return;}
+ if(act.id==="close_ticket"){confirmDialog("Cerrar ticket","¿Cierras tu ticket? Podrás reabrirlo o abrir otro nuevo.","Sí, cerrarlo",()=>setTicketStatus("cerrado"));return;}
+ if(act.id==="reopen_ticket"){setTicketStatus("abierto");return;}
+ const exec=async()=>{
+  if(btn){btn.disabled=true;btn.textContent="Haciéndolo…";}
+  paintChat("support",true);
+  const context=[...c.msgs].reverse().find(m=>m.role==="user")?.content||"";
+  try{
+   const {data,error}=await sb.functions.invoke("soporte-chat",{body:{message:"[Acción] "+(act.label||act.id),action:act.id,context,platform:chatPlatform(),conversation_id:c.conversationId||undefined}});
+   if(error)throw error;
+   if(data?.ticket)c.ticket=data.ticket;
+   if(data?.waiting_admin)c.waiting=true;
+   if(data?.reply)setChatMsgs("support",[...c.msgs,{kind:"support",sender:"assistant",role:"assistant",content:data.reply,actions:{buttons:data.actions||[],options:data.options||null},at:Date.now(),status:"read"}]);
+  }catch(e){console.error(e);toast("No se pudo ejecutar la acción. Revisa tu conexión.",true);}
+  paintChat("support");gotoChat("support");loadChat("support",true);
+ };
+ if(act.confirm)confirmDialog("Confirmar",act.confirm,"Sí, hazlo",exec);else exec();
+}
+
 function waBubble(m,prev,partial=false){
   if(m.role==="system")return `<div class="wa-waiting">${esc(m.content)}</div>`;
   const grouped=prev&&prev.role===m.role&&prev.sender===m.sender;
@@ -2893,8 +2946,9 @@ function waBubble(m,prev,partial=false){
   const img=m.imageUrl
     ?`<a class="wa-img" href="${esc(m.imageUrl)}" target="_blank" rel="noopener" aria-label="Ver imagen en grande"><img src="${esc(m.imageUrl)}" data-wa-img="${esc(m.imagePath||"")}" alt="Imagen adjunta" loading="lazy" decoding="async">${m.status==="sending"?'<span class="wa-img-up">Enviando…</span>':""}</a>`
     :m.imagePath?`<div class="wa-img-ph">${m.imageError?"Imagen no disponible":"Cargando imagen…"}</div>`:"";
-  const caption=m.content?(img?`<span class="wa-caption">${esc(m.content)}</span>`:esc(m.content)):"";
-  return `<div class="wa-row ${m.role==="user"?"me":"them"}${grouped?" grouped":""}"><div class="wa-bubble${img?" has-img":""}${m.status==="error"?" err":""}">${label}${img}${caption}${partial?'<span class="wa-caret"></span>':""}<span class="wa-meta">${waTime(m.at)}${waTicks(m)}</span>${retry}</div></div>`;
+  const caption=m.content?(img?`<span class="wa-caption">${waFormat(m.content)}</span>`:waFormat(m.content)):"";
+  const acts=(m.role==="assistant"&&m.actions)?waActionsHTML(m.actions):"";
+  return `<div class="wa-row ${m.role==="user"?"me":"them"}${grouped?" grouped":""}"><div class="wa-bubble${img?" has-img":""}${m.status==="error"?" err":""}">${label}${img}${caption}${acts}${partial?'<span class="wa-caret"></span>':""}<span class="wa-meta">${waTime(m.at)}${waTicks(m)}</span>${retry}</div></div>`;
 }
 function waMsgsHTML(msgs,opts={},partialArg=null){
   // Compat: waMsgsHTML(msgs, typingBool, partial)
@@ -2923,6 +2977,25 @@ function chatStatusText(kind){
   if(c.aiEnabled===false)return "VOREK te responde en persona";
   return "en línea";
 }
+const TICKET_STATUS={abierto:"Abierto",en_curso:"En curso",resuelto:"Resuelto",cerrado:"Cerrado"};
+function ticketBarHTML(){const t=state.chats.support.ticket;if(!t)return"";
+ return `<div class="ticket-bar"><span>🎫 <b>Ticket #${t.id}</b> · ${esc(t.subject||"")}</span><span>${esc(t.platform||"")} ${esc(t.app_version||"")}</span><span class="ticket-status ${t.status==="cerrado"?"cerrado":""}">${TICKET_STATUS[t.status]||esc(t.status)}</span>${t.priority==="alta"?'<span>⚠️ Prioridad alta</span>':""}${t.status==="cerrado"?`<button type="button" class="ticket-btn" data-ticket-reopen>Reabrir ticket</button><button type="button" class="ticket-btn" data-ticket-new style="margin-left:0">Abrir otro</button>`:`<button type="button" class="ticket-btn" data-ticket-close>Cerrar mi ticket</button>`}</div>`;}
+function ticketFormHTML(){return `<div class="ticket-form" data-ticket-form><h3>🎫 Abre tu ticket de soporte</h3><p>Cuéntanos el problema con contexto. Solo puedes tener <b>un ticket abierto a la vez</b>; al abrirlo entras directo a su chat.</p>
+<label>Asunto</label><input data-tf-subject maxlength="120" placeholder="Ej.: No puedo entrar a mi cuenta">
+<label>Plataforma</label><select data-tf-platform><option>Web</option><option>PC</option><option>Android</option><option>iPhone</option></select>
+<label>Versión de la app (si la sabes)</label><input data-tf-version maxlength="30" placeholder="Ej.: 1.1.69">
+<label>Contexto: ¿qué pasó?</label><textarea data-tf-context rows="4" maxlength="1000" placeholder="Qué tocaste, qué error sale, desde cuándo…"></textarea>
+<button type="button" class="ticket-open" data-ticket-open>Abrir ticket y entrar al chat</button></div>`;}
+async function refreshTicket(){try{const {data,error}=await sb.rpc("my_support_ticket");if(error)throw error;
+ const c=state.chats.support;c.ticketChecked=true;
+ if(data){c.ticket=data;c.conversationId=data.conversation_id;}
+ else if(!c.ticket||c.ticket.status!=="cerrado")c.ticket=null;
+ }catch(e){console.warn("my_support_ticket",e);state.chats.support.ticketChecked=true;}}
+async function setTicketStatus(status){const c=state.chats.support;
+ try{const {data,error}=await sb.rpc("support_ticket_set_status",{p_status:status,p_ticket:c.ticket?.id??null});
+  if(error)throw error;c.ticket=data;toast(status==="cerrado"?"Ticket cerrado 🎫":"Ticket reabierto 🎫");
+  paintChat("support");loadChat("support",true);
+ }catch(e){toast(/ya_tienes/.test(e.message||"")?"Ya tienes otro ticket abierto. Ciérralo primero.":"No se pudo cambiar el ticket.",true);}}
 function chatHTML(kind){
   const c=state.chats[kind],msgs=c.msgs;
   const direct=kind==="direct";
@@ -2934,7 +3007,9 @@ function chatHTML(kind){
     <div class="wa-who"><b>${title}</b><span class="wa-status" data-wa-status>${esc(chatStatusText(kind))}</span></div>
     <div class="wa-secure">${bellHTML()}${lic("lock",16)}<span>Chat seguro</span></div>
   </header>
+  ${direct?"":`<div data-ticket-bar>${ticketBarHTML()}</div>`}
   <div class="wa-body">
+    ${direct?"":`<div data-ticket-form-wrap ${c.ticketChecked&&!c.ticket?"":"hidden"}>${ticketFormHTML()}</div>`}
     <div class="wa-msgs" id="${kind}-chat" data-wa-msgs aria-live="polite">${waMsgsHTML(msgs,{kind,waiting:c.waiting,aiEnabled:c.aiEnabled})}</div>
     ${!direct&&msgs.filter(m=>m.role!=="system").length<2&&c.aiEnabled!==false?`<div class="wa-chips" data-wa-chips>${["No puedo entrar a mi cuenta","Tengo un problema con un perfil","Quiero reportar un error","¿Cómo actualizo la app?"].map(q=>`<button type="button" class="wa-chip" data-wa-chip="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
     <button type="button" class="wa-down" data-wa-down aria-label="Ir al final">${lic("chevD",22)}</button>
@@ -2965,7 +3040,7 @@ function msgFromRow(row,kind){
   return {id:row.id,kind:row.kind||kind,conversationId:row.conversation_id||null,
     sender:sender||(mine?"user":"assistant"),
     role:system?"system":mine?"user":"assistant",
-    content:row.content||"",at:row.created_at||Date.now(),
+    content:row.content||"",actions:row.actions||null,at:row.created_at||Date.now(),
     imagePath:row.image_path||null,imageUrl:cachedChatImg(row.image_path||null),
     imageUrlExp:row.image_path?chatImgCache.get(row.image_path)?.exp||0:0,
     status:mine?(row.read_at?"read":"sent"):"read"};
@@ -2998,6 +3073,10 @@ function paintChat(kind,typing=false,partial=null){
   const c=state.chats[kind];
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<180;
   box.innerHTML=waMsgsHTML(c.msgs,{kind,typing,partial,waiting:c.waiting,aiEnabled:c.aiEnabled});
+  if(kind==="support"){const bar=panel.querySelector("[data-ticket-bar]");if(bar)bar.innerHTML=ticketBarHTML();
+   const fw=panel.querySelector("[data-ticket-form-wrap]");const noTicket=c.ticketChecked&&!c.ticket;
+   if(fw)fw.hidden=!noTicket;box.hidden=noTicket;
+   const foot=panel.querySelector(".wa-foot");if(foot)foot.hidden=noTicket;}
   const st=panel.querySelector("[data-wa-status]");
   if(st){st.textContent=typing?"escribiendo…":chatStatusText(kind);st.classList.toggle("typing",typing);}
   if(c.msgs.filter(m=>m.role!=="system").length>=2||c.aiEnabled===false)panel.querySelector("[data-wa-chips]")?.remove();
@@ -3036,6 +3115,8 @@ async function ensureSupportTouch(force=false){
   if(!state.user)return null;
   if(!force&&c.conversationId&&Date.now()-c.touchedAt<60000)
     return {conversation_id:c.conversationId,ai_enabled:c.aiEnabled,reset:false};
+  await refreshTicket();
+  if(c.ticket){c.conversationId=c.ticket.conversation_id;c.touchedAt=Date.now();return {conversation_id:c.conversationId,ai_enabled:c.aiEnabled,reset:false,ticket:c.ticket};}
   try{
     const {data,error}=await sb.rpc("support_touch",{p_touch:true});
     if(error)throw error;
@@ -3067,7 +3148,7 @@ async function loadChat(kind,force=false){
       if(kind==="support"&&c.conversationId)q=q.eq("conversation_id",c.conversationId);
       return q;
     };
-    let {data,error}=await chatQuery("id,kind,sender,role,content,image_path,created_at,read_at,conversation_id");
+    let {data,error}=await chatQuery("id,kind,sender,role,content,image_path,created_at,read_at,conversation_id,actions");
     if(error&&/image_path/i.test(error.message||""))
       ({data,error}=await chatQuery("id,kind,sender,role,content,created_at,read_at,conversation_id"));
     if(error){
@@ -3132,7 +3213,7 @@ async function sendChat(kind,text,display=null,opts={}){
   // {reply:null,waiting_admin:true} si VOREK quitó la IA y responde en persona.
   paintChat(kind);gotoChat(kind);
   await ensureSupportTouch();
-  let reply=null,waiting=false,failed=false;
+  let reply=null,waiting=false,failed=false,replyActs=null;
   try{
     if(mine.imageFile&&!mine.imagePath)mine.imagePath=await uploadChatImage(mine.imageFile);
     paintChat(kind,true);gotoChat(kind);
@@ -3143,9 +3224,10 @@ async function sendChat(kind,text,display=null,opts={}){
         ...(mine.imagePath?{image_path:mine.imagePath}:{})}});
     if(error)throw error;
     if(data?.conversation_id)c.conversationId=data.conversation_id;
+    if(data?.ticket)c.ticket=data.ticket;
     if(typeof data?.ai_enabled==="boolean")c.aiEnabled=data.ai_enabled;
     waiting=data?.waiting_admin===true||(data&&"reply" in data&&data.reply===null);
-    reply=typeof data?.reply==="string"&&data.reply.trim()?data.reply:null;
+    reply=typeof data?.reply==="string"&&data.reply.trim()?data.reply:null;replyActs={buttons:data?.actions||[],options:data?.options||null};
     if(!reply&&!waiting)reply="Recibí tu mensaje. Cuéntame un poco más para ayudarte mejor.";
   }catch(e){console.error(e);failed=true;}
   if(failed){
@@ -3165,7 +3247,7 @@ async function sendChat(kind,text,display=null,opts={}){
   c.waiting=false;
   const words=String(reply).split(/(\s+)/);let shown="";
   for(const w of words){shown+=w;paintChat(kind,false,shown);await new Promise(r=>setTimeout(r,16));}
-  setChatMsgs(kind,[...c.msgs,{kind,sender:"assistant",role:"assistant",content:reply,at:Date.now(),status:"read"}]);
+  setChatMsgs(kind,[...c.msgs,{kind,sender:"assistant",role:"assistant",content:reply,actions:replyActs,at:Date.now(),status:"read"}]);
   paintChat(kind);
   loadChat("support",true); // sincroniza ids/read_at reales sin duplicar
 }
@@ -3240,10 +3322,10 @@ async function paintAuthBg(tries=0){
   const el=document.querySelector(".auth-bg");if(!el)return;
   try{
     if(!window.__authBgUrls){
-      const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
-      if(error||!data?.items?.length)throw new Error("sin catalogo");
-      window.__authBgUrls=data.items
-        .map(x=>({url:x.backdrop||x.backdrop_url||x.poster||x.poster_url||"",votes:x.votes||x.vote_count||0}))
+      const cat=await loadCatalog(); // misma carga del Inicio, sin pedir el catálogo dos veces
+      if(!cat?.items?.length)throw new Error("sin catalogo");
+      window.__authBgUrls=cat.items
+        .map(x=>({url:x.backdrop||x.poster||"",votes:x.votes||0}))
         .filter(x=>/^https:\/\//.test(x.url))
         .sort((a,b)=>b.votes-a.votes)
         .filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i)
@@ -3409,6 +3491,37 @@ function bindAccountForms(){
     box?.addEventListener("scroll",()=>{
       const down=chatPanel.querySelector("[data-wa-down]");
       if(down)down.classList.toggle("show",box.scrollHeight-box.scrollTop-box.clientHeight>240);
+    });
+    chatPanel.addEventListener("click",async e=>{
+      if(e.target.closest("[data-ticket-close]")){confirmDialog("Cerrar ticket","¿Cierras tu ticket? Podrás reabrirlo o abrir otro nuevo.","Sí, cerrarlo",()=>setTicketStatus("cerrado"));return;}
+      if(e.target.closest("[data-ticket-reopen]")){setTicketStatus("abierto");return;}
+      if(e.target.closest("[data-ticket-new]")){state.chats.support.ticket=null;setChatMsgs("support",[]);paintChat("support");return;}
+      const openBtn=e.target.closest("[data-ticket-open]");
+      if(openBtn){const subject=chatPanel.querySelector("[data-tf-subject]")?.value.trim();
+        if(!subject){toast("Escribe el asunto de tu ticket.",true);return;}
+        openBtn.disabled=true;openBtn.textContent="Abriendo tu ticket…";
+        try{const {data,error}=await sb.rpc("open_support_ticket",{p_subject:subject,
+          p_context:chatPanel.querySelector("[data-tf-context]")?.value.trim()||"",
+          p_platform:chatPanel.querySelector("[data-tf-platform]")?.value||"Web",
+          p_app_version:chatPanel.querySelector("[data-tf-version]")?.value.trim()||""});
+         if(error)throw error;const c=state.chats.support;
+         c.ticket=data.ticket;c.ticketChecked=true;c.conversationId=data.ticket.conversation_id;
+         setChatMsgs("support",[]);c.loaded=false;
+         toast(data.existing?"Ya tenías un ticket abierto: te llevo a él 🎫":"Ticket #"+data.ticket.id+" abierto 🎫");
+         paintChat("support");await loadChat("support",true);gotoChat("support");
+         const inp=chatPanel.querySelector("[data-wa-form] textarea");if(inp)inp.focus({preventScroll:true});
+        }catch(err){toast("No se pudo abrir el ticket. Revisa tu conexión.",true);}
+        openBtn.disabled=false;openBtn.textContent="Abrir ticket y entrar al chat";return;}
+      const ab=e.target.closest("[data-wa-act]");
+      if(ab){try{runSupportAction(JSON.parse(ab.dataset.waAct),ab)}catch(err){console.error(err)}return;}
+      const ob=e.target.closest("[data-wa-opt]");
+      if(ob){const wrap=ob.closest("[data-wa-opts]");const q=wrap?.dataset.question||"";
+        if(wrap?.dataset.multiple==="1"){ob.classList.toggle("on");return;}
+        sendChat("support",q+" "+ob.dataset.waOpt);return;}
+      const sb2=e.target.closest("[data-wa-opt-send]");
+      if(sb2){const wrap=sb2.closest("[data-wa-opts]");const sel=[...wrap.querySelectorAll(".wa-opt.on")].map(x=>x.dataset.waOpt);
+        if(!sel.length){toast("Elige al menos una opción.",true);return;}
+        sendChat("support",(wrap.dataset.question||"")+" "+sel.join(", "));}
     });
     chatPanel.querySelectorAll("[data-wa-chip]").forEach(b=>b.addEventListener("click",()=>sendChat("support",b.dataset.waChip)));
     const waInput=chatPanel.querySelector("[data-wa-form] textarea");
