@@ -1831,6 +1831,121 @@ body.kids-mode .ep-row{text-align:left!important}
 }
 @media(prefers-reduced-motion:reduce){body.kids-mode .app-card:hover .poster img{transform:none}}
 </style>
+
+<style id="vrek-membership-v2">
+.mem-page{max-width:1240px;margin:0 auto;padding:96px 28px 130px;color:#f5f5f2}
+.mem-page *{box-sizing:border-box}
+.mem-hero{position:relative;overflow:hidden;border-radius:32px;border:1px solid rgba(255,255,255,.14);min-height:520px;display:flex;align-items:flex-end;background:#0b0b0d;isolation:isolate}
+.mem-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;z-index:-2;filter:saturate(1.08)}
+.mem-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,5,7,.96) 0%,rgba(5,5,7,.82) 42%,rgba(5,5,7,.18) 78%),linear-gradient(0deg,rgba(5,5,7,.92),transparent 55%)}
+.mem-hero-in{padding:54px;max-width:760px}
+.mem-logo{mix-blend-mode:screen;height:44px;width:auto;display:block;margin-bottom:26px;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+.mem-kicker{display:inline-flex;align-items:center;gap:8px;color:#ffb3b8;font-weight:900;letter-spacing:.18em;font-size:12px;text-transform:uppercase}
+.mem-kicker svg{color:#e50914}
+.mem-hero h1{font-size:clamp(42px,6.2vw,78px);line-height:.98;letter-spacing:-.035em;margin:14px 0 18px;font-weight:950}
+.mem-hero h1 em{font-style:normal;color:#e50914}
+.mem-lead{font-size:clamp(17px,2vw,21px);line-height:1.55;color:#e3e3de;max-width:620px;margin:0}
+.mem-price-anchor{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px}
+.mem-price-anchor b{font-size:34px;letter-spacing:-.02em}
+.mem-price-anchor span{color:#c9c9c2}
+.mem-cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.mem-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:17px 30px;font-weight:900;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .2s,box-shadow .2s,background .2s}
+.mem-cta.red{background:linear-gradient(180deg,#f6121d,#c40812);color:#fff;box-shadow:0 18px 44px rgba(229,9,20,.45)}
+.mem-cta.red:hover{transform:translateY(-2px);box-shadow:0 24px 54px rgba(229,9,20,.55)}
+.mem-cta.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28);backdrop-filter:blur(10px)}
+.mem-cta:focus-visible,.mem-card a:focus-visible,.mem-faq summary:focus-visible,.mem-tool button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mem-trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;color:#e8e8e2;font-weight:750;font-size:14px}
+.mem-trust span{display:inline-flex;align-items:center;gap:8px}
+.mem-trust svg{color:#ff5964;flex:none}
+.mem-paybar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 4px 0;color:#a9a9a2;font-size:13px;font-weight:750}
+.mem-pay{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#111;border-radius:10px;padding:8px 13px;font-weight:950;letter-spacing:-.02em}
+.mem-pay.paypal{font-style:italic;font-size:17px}.mem-pay.paypal i{font-style:italic;color:#003087}.mem-pay.paypal b{color:#0079c1}
+.mem-pay.visa{color:#1a1f71;font-style:italic;letter-spacing:.06em}
+.mem-pay.mc i,.mem-pay.mc b{width:19px;height:19px;border-radius:50%;display:inline-block}
+.mem-pay.mc i{background:#eb001b}.mem-pay.mc b{background:#f79e1b;margin-left:-13px;opacity:.92}
+.mem-pay.kofi{background:#13c3ff;color:#fff}
+.mem-pay.card{background:#1b1b1f;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.mem-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:34px 0 8px}
+.mem-benefit{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.11);border-radius:24px;padding:24px}
+.mem-benefit .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:rgba(229,9,20,.16);color:#ff5964;margin-bottom:16px}
+.mem-benefit h3{margin:0 0 8px;font-size:18px}.mem-benefit p{margin:0;color:#b9b9b1;line-height:1.55}
+.mem-sec{margin-top:64px}
+.mem-sec-head{text-align:center;max-width:760px;margin:0 auto 34px}
+.mem-sec-head h2{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.03em;line-height:1.05;margin:10px 0 12px}
+.mem-sec-head p{color:#b9b9b1;font-size:17px;line-height:1.6;margin:0}
+.mem-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.mem-card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#17171b,#101013);border:1px solid rgba(255,255,255,.13);border-radius:30px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.mem-card:hover{transform:translateY(-7px);border-color:rgba(255,255,255,.32);box-shadow:0 34px 80px rgba(0,0,0,.55)}
+.mem-card.featured{border:2px solid #e50914;box-shadow:0 30px 80px rgba(229,9,20,.28)}
+.mem-card.current{outline:2px solid #55c98a;outline-offset:3px}
+.mem-cover{position:relative}
+.mem-cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.mem-cover:after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(0deg,rgba(16,16,19,.95),transparent)}
+.mem-badge-pop{position:absolute;z-index:2;top:16px;left:16px;background:#e50914;color:#fff;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:950;letter-spacing:.09em;box-shadow:0 12px 30px rgba(229,9,20,.5)}
+.mem-badge-cur{position:absolute;z-index:2;top:16px;right:16px;background:#123d28;color:#7ee2ae;border:1px solid #2c7a4d;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:900}
+.mem-card-in{padding:26px;display:flex;flex-direction:column;flex:1}
+.mem-plan-name{display:flex;align-items:center;gap:11px;font-size:25px;font-weight:950;letter-spacing:-.02em}
+.mem-plan-name .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.mem-card.plus .ic{background:rgba(229,9,20,.18);color:#ff5964}
+.mem-card.fan .ic{background:rgba(41,128,255,.2);color:#6db3ff}
+.mem-card.pro .ic{background:rgba(255,176,0,.18);color:#ffc44d}
+.mem-tag{color:#b9b9b1;line-height:1.5;margin:12px 0 0;min-height:48px}
+.mem-price{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
+.mem-price b{font-size:48px;letter-spacing:-.04em;line-height:1}
+.mem-price span{color:#a9a9a2;font-weight:750}
+.mem-perday{color:#8f8f87;font-size:14px;margin-bottom:22px}
+.mem-feats{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:13px;color:#e2e2db;line-height:1.45}
+.mem-feats li{display:flex;gap:11px;align-items:flex-start}
+.mem-feats svg{color:#55c98a;flex:none;margin-top:2px}
+.mem-card .mem-cta{margin-top:auto;width:100%}
+.mem-cta.dark{background:#fff;color:#111}
+.mem-cta.outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.mem-fine{text-align:center;color:#8f8f87;font-size:13.5px;line-height:1.6;margin:20px auto 0;max-width:820px}
+.mem-compare-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.12);border-radius:26px;background:#111114}
+.mem-compare{width:100%;border-collapse:collapse;min-width:680px}
+.mem-compare caption{text-align:left;padding:24px 26px 8px;font-size:21px;font-weight:900}
+.mem-compare th,.mem-compare td{padding:17px 22px;text-align:left;border-top:1px solid rgba(255,255,255,.08);vertical-align:middle}
+.mem-compare thead th{border-top:0;font-size:17px}
+.mem-compare td:not(:first-child),.mem-compare th:not(:first-child){text-align:center;width:19%}
+.mem-compare .yes{color:#55c98a}.mem-compare .no{color:#66665f}
+.mem-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mem-step{border:1px solid rgba(255,255,255,.11);border-radius:26px;padding:28px;background:rgba(255,255,255,.035)}
+.mem-step .n{width:44px;height:44px;border-radius:50%;background:#e50914;color:#fff;display:grid;place-items:center;font-weight:950;font-size:19px;margin-bottom:18px}
+.mem-step h3{margin:0 0 9px;font-size:20px}.mem-step p{margin:0;color:#b9b9b1;line-height:1.6}
+.mem-assure{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch}
+.mem-assure-main{border-radius:30px;padding:38px;background:radial-gradient(600px 300px at 100% 0,rgba(229,9,20,.35),transparent 60%),#141417;border:1px solid rgba(255,255,255,.13)}
+.mem-assure-main h2{font-size:clamp(29px,3.6vw,44px);letter-spacing:-.03em;line-height:1.08;margin:12px 0 14px}
+.mem-assure-main p{color:#c6c6be;line-height:1.65;font-size:16.5px}
+.mem-checks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.mem-checks li{display:flex;gap:12px;line-height:1.5;color:#e6e6df}.mem-checks svg{color:#55c98a;flex:none;margin-top:2px}
+.mem-proof{border-radius:30px;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:#111114;display:flex;flex-direction:column}
+.mem-proof img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.mem-proof-in{padding:28px}.mem-proof h3{margin:0 0 10px;font-size:22px}.mem-proof p{color:#b9b9b1;line-height:1.6;margin:0}
+.mem-tools{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mem-tool{border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:30px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.mem-tool .ic{width:50px;height:50px;border-radius:16px;background:rgba(229,9,20,.16);color:#ff5964;display:grid;place-items:center;margin-bottom:18px}
+.mem-tool h3{margin:0 0 9px;font-size:23px}.mem-tool p{color:#b9b9b1;line-height:1.6;margin:0}
+.mem-tool form{display:grid;gap:12px;margin-top:20px}
+.mem-tool input{width:100%;background:#0c0c0e;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:16px;padding:16px 18px;font:inherit}
+.mem-tool input:focus{outline:3px solid rgba(229,9,20,.55);border-color:#e50914}
+.mem-faq{display:grid;gap:12px;max-width:900px;margin:0 auto}
+.mem-faq details{border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#121215;overflow:hidden}
+.mem-faq summary{cursor:pointer;list-style:none;padding:22px 26px;font-weight:900;font-size:17px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.mem-faq summary::-webkit-details-marker{display:none}
+.mem-faq summary:after{content:"+";font-size:28px;color:#ff5964;line-height:1}
+.mem-faq details[open] summary:after{content:"−"}
+.mem-faq .a{padding:0 26px 24px;color:#bdbdb4;line-height:1.65}
+.mem-final{position:relative;overflow:hidden;border-radius:32px;margin-top:70px;padding:58px 34px;text-align:center;border:1px solid rgba(255,255,255,.15);isolation:isolate}
+.mem-final img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.mem-final:after{content:"";position:absolute;inset:0;background:rgba(5,5,7,.78);z-index:-1}
+.mem-final h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.035em;line-height:1.02;margin:14px 0}
+.mem-final p{color:#ddd;line-height:1.6;max-width:680px;margin:0 auto 28px;font-size:17px}
+.mem-sticky{display:none}
+@media(max-width:980px){.mem-benefits{grid-template-columns:1fr 1fr}.mem-plans{grid-template-columns:1fr;max-width:560px;margin:0 auto}.mem-card.featured{order:-1}.mem-steps,.mem-assure,.mem-tools{grid-template-columns:1fr}.mem-hero-in{padding:38px 28px}}
+@media(max-width:640px){.mem-page{padding:82px 14px 150px}.mem-hero h1{font-size:37px;overflow-wrap:break-word}.mem-lead{max-width:100%;font-size:16px}.mem-price-anchor{flex-wrap:wrap;gap:4px 10px}.mem-price-anchor b{font-size:30px}.mem-hero{min-height:560px;border-radius:26px}.mem-hero-bg{object-position:68% 20%}.mem-hero:after{background:linear-gradient(0deg,rgba(5,5,7,.97) 8%,rgba(5,5,7,.72) 58%,rgba(5,5,7,.18))}.mem-hero-in{padding:30px 22px}.mem-logo{height:36px}.mem-cta-row .mem-cta{width:100%}.mem-benefits{grid-template-columns:1fr}.mem-sec{margin-top:48px}.mem-card-in{padding:22px}.mem-assure-main,.mem-tool{padding:26px 22px}.mem-sticky{display:flex;position:fixed;left:14px;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;align-items:center;justify-content:space-between;gap:14px;background:rgba(18,18,21,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:13px 14px 13px 19px;box-shadow:0 24px 60px rgba(0,0,0,.55)}.mem-sticky b{display:block}.mem-sticky span{color:#aaa;font-size:13px}.mem-sticky a{background:#e50914;color:#fff;text-decoration:none;font-weight:950;border-radius:999px;padding:13px 20px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.mem-card,.mem-cta{transition:none}.mem-card:hover,.mem-cta.red:hover{transform:none}}
+</style>
+
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -4139,7 +4254,204 @@ function profilesGridHTML(){
     <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button>${!p.is_main&&!p.is_kids?`<button class="danger" data-action="profile-delete" data-id="${p.id}">Eliminar</button>`:""}</div></div>`).join("")}
   ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">${lic("plus",30)}</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
 }
+
+const memIcon=(n,s=22)=>{const P={
+ shield:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
+ crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z"/><path d="M5 20h14"/>',
+ star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1Z"/>',
+ zap:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/>',
+ gift:'<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8H7.5a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8Zm0 0h4.5a2.5 2.5 0 1 0 0-5C14 3 12 8 12 8Z"/>',
+ ticket:'<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+ coffee:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/><path d="M7 2v2M11 2v2"/>',
+ devices:'<rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h6"/><rect x="17" y="9" width="5" height="11" rx="1.5"/>',
+ badge:'<circle cx="12" cy="10" r="6"/><path d="m9.5 10 2 2 3.5-4"/><path d="m8.5 15-2 7 5.5-3 5.5 3-2-7"/>',
+ vote:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/>',
+ heart:'<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4Z"/>',
+ refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/>',
+ sparkles:'<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>'
+};return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]||""}</svg>`;};
+function membershipHTML(){
+  const user=state.user, pro=vrekTier==="pro"||isAdminAccount();
+  const plans=[
+   {id:"plus",name:"VREK+",price:1,img:"/assets/vrek-plus.jpg",icon:"zap",tag:"Lo esencial para ver todo limpio, sin interrupciones.",feats:["Sin anuncios en web, iOS, PC y Android","Todos tus perfiles, sin anuncios","Apoyas directamente el proyecto","Cancela cuando quieras"]},
+   {id:"fan",name:"VREK Fan",price:3,img:"/assets/vrek-fan.jpg",icon:"star",tag:"Para quien vive en VREK y quiere que se note.",feats:["Todo lo de VREK+","Insignia Fan en tu perfil","Tu nombre en los créditos de apoyo","Apoyo mayor al desarrollo"],featured:true},
+   {id:"pro",name:"VREK Pro",price:5,img:"/assets/vrek-pro.jpg",icon:"crown",tag:"Lo primero, antes que nadie. Y tu voto cuenta.",feats:["Todo lo de VREK Fan","Betas antes que nadie","Voto en la próxima función","Insignia Pro en tu perfil"]}
+  ];
+  const yes=`<span class="yes" aria-label="Incluido">${memIcon("check",21)}</span>`;
+  const no=`<span class="no" aria-label="No incluido">${memIcon("x",18)}</span>`;
+  const cmp=[["Sin anuncios en todas las plataformas",1,1,1],["Insignia en tu perfil",0,1,1],["Nombre en créditos de apoyo",0,1,1],["Betas antes que nadie",0,0,1],["Voto en la próxima función",0,0,1],["Cancela cuando quieras",1,1,1]];
+  const faq=[
+   ["¿Cómo se activa mi membresía?","Paga en Ko-fi con el mismo correo de tu cuenta VREK y se activa sola, sin anuncios, en web, iOS, PC y Android. Si pagaste con otro correo, reclámala abajo con el ID de transacción de tu recibo."],
+   ["¿Qué métodos de pago aceptan?","PayPal y tarjeta, a través de Ko-fi. VREK nunca ve ni guarda los datos de tu tarjeta."],
+   ["¿Puedo cancelar cuando quiera?","Sí. Cancelas desde Ko-fi cuando quieras y conservas tu membresía hasta que termine el periodo ya pagado. Sin permanencia ni letra pequeña."],
+   ["¿Los anuncios desaparecen en todos lados?","Sí: web, iOS, PC y Android, en todos los perfiles de tu cuenta. El modo Niños nunca tiene anuncios, con o sin membresía."],
+   ["¿Y si pago y no se activa?","Revisa que el correo de Ko-fi sea el mismo de VREK. Si pagaste con otro, usa el reclamo de esta página. Si aún así no se activa, abre un ticket de soporte y te lo resolvemos: no pierdes tu pago."],
+   ["¿Para qué sirve mi dinero?","Para mantener VREK vivo: servidor, desarrollo y nuevas funciones. Por eso Fan y Pro salen en los créditos de apoyo."]
+  ];
+  const ctaPlan=pl=>!user?`<a class="mem-cta ${pl.featured?"red":"dark"}" href="/cuenta/registro">Crear cuenta y unirme ${memIcon("zap",19)}</a>`
+    :`<a class="mem-cta ${pl.featured?"red":"dark"}" href="https://ko-fi.com/vrekapp/tiers" target="_blank" rel="noopener">${vrekTier===pl.id?"Gestionar en Ko-fi":"Quiero "+pl.name} ${memIcon("zap",19)}</a>`;
+  setTimeout(()=>{if(!user)return;loadPlusExtras();
+    const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();render();}};
+    const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada 💛");await loadPremium();render();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};
+  },0);
+  return `<main class="mem-page">
+  <section class="mem-hero" aria-labelledby="mem-h1">
+    <img class="mem-hero-bg" src="/assets/vrek-pro.jpg" alt="" fetchpriority="high">
+    <div class="mem-hero-in">
+      <img class="mem-logo" src="/assets/logo.png?v=2" alt="VREK">
+      <span class="mem-kicker">${memIcon("sparkles",16)} Membresías VREK</span>
+      <h1 id="mem-h1">Tu cine.<br><em>Sin anuncios.</em><br>Sin interrupciones.</h1>
+      <p class="mem-lead">Películas, series, anime, novelas y WWE en web, iOS, PC y Android — limpios, como debe ser. Y apoyas directamente que VREK siga creciendo.</p>
+      ${user&&vrekTier?`<p class="mem-lead" style="margin-top:16px">Tu nivel actual: ${tierBadge()}</p>`:""}
+      <div class="mem-price-anchor"><b>desde US$1</b><span>/mes · menos de 4 centavos al día</span></div>
+      <div class="mem-cta-row">
+        <a class="mem-cta red" href="#planes">Ver planes ${memIcon("zap",20)}</a>
+        <a class="mem-cta ghost" href="#como-funciona">Cómo funciona</a>
+      </div>
+      <div class="mem-trust">
+        <span>${memIcon("shield",19)} Pago seguro en Ko-fi</span>
+        <span>${memIcon("lock",19)} Nunca guardamos tu tarjeta</span>
+        <span>${memIcon("refresh",19)} Cancela cuando quieras</span>
+        <span>${memIcon("devices",19)} Web · iOS · PC · Android</span>
+      </div>
+    </div>
+  </section>
+  <div class="mem-paybar" aria-label="Métodos de pago aceptados">
+    <span>Paga con</span>
+    <span class="mem-pay paypal"><i>Pay</i><b>Pal</b></span>
+    <span class="mem-pay visa">VISA</span>
+    <span class="mem-pay mc" aria-label="Mastercard"><i></i><b></b></span>
+    <span class="mem-pay card">${memIcon("card",18)} Tarjeta</span>
+    <span class="mem-pay kofi">${memIcon("coffee",18)} Ko-fi</span>
+    <span>· Precios en dólares (US$), sin cargos escondidos</span>
+  </div>
+
+  <section class="mem-benefits" aria-label="Beneficios">
+    ${[["ban","Cero anuncios","Ni en Inicio, ni en Buscar, ni en ningún perfil. Tu pantalla, limpia."],
+       ["devices","En todos lados","Web, iPhone, PC y Android con la misma cuenta. Se activa en todo a la vez."],
+       ["badge","Que se note","Insignia Fan o Pro en tu perfil y tu nombre en los créditos de apoyo."],
+       ["crown","Antes que nadie","Con Pro pruebas las betas primero y votas la próxima función."]]
+      .map(([i,t,d])=>`<article class="mem-benefit"><div class="ic">${memIcon(i,25)}</div><h3>${t}</h3><p>${d}</p></article>`).join("")}
+  </section>
+
+  <section class="mem-sec" id="planes" aria-labelledby="mem-planes">
+    <div class="mem-sec-head">
+      <span class="mem-kicker">${memIcon("crown",16)} Elige tu nivel</span>
+      <h2 id="mem-planes">Tres formas de apoyar.<br>Una sola experiencia: sin anuncios.</h2>
+      <p>Todos los niveles quitan los anuncios en todas las plataformas. Sube de nivel cuando quieras.</p>
+    </div>
+    <div class="mem-plans">
+    ${plans.map(pl=>`<article class="mem-card ${pl.id} ${pl.featured?"featured":""} ${vrekTier===pl.id?"current":""}" aria-label="Plan ${pl.name}, ${pl.price} dólares al mes">
+      <div class="mem-cover"><img src="${pl.img}" alt="Portada ${pl.name}" loading="lazy">
+      ${pl.featured?'<span class="mem-badge-pop">EL FAVORITO</span>':""}
+      ${vrekTier===pl.id?'<span class="mem-badge-cur">Tu nivel actual</span>':""}</div>
+      <div class="mem-card-in">
+        <div class="mem-plan-name"><span class="ic">${memIcon(pl.icon,23)}</span>${pl.name}</div>
+        <p class="mem-tag">${pl.tag}</p>
+        <div class="mem-price"><b>US$${pl.price}</b><span>/mes</span></div>
+        <div class="mem-perday">≈ ${pl.price===1?"3":pl.price===3?"10":"17"} centavos al día · cancela cuando quieras</div>
+        <ul class="mem-feats">${pl.feats.map(f=>`<li>${memIcon("check",20)}<span>${f}</span></li>`).join("")}</ul>
+        ${ctaPlan(pl)}
+      </div></article>`).join("")}
+    </div>
+    <p class="mem-fine">El pago se hace en Ko-fi con PayPal o tarjeta. Usa el <b>mismo correo</b> de tu cuenta VREK${user?` (${esc(user.email||"")})`:""} y tu membresía se activa sola en segundos. ¿Pagaste con otro correo? Puedes reclamarla más abajo.</p>
+  </section>
+
+  <section class="mem-sec" aria-labelledby="mem-cmp">
+    <div class="mem-sec-head"><span class="mem-kicker">${memIcon("check",16)} Comparativa</span>
+    <h2 id="mem-cmp">Todo claro, sin letra pequeña</h2></div>
+    <div class="mem-compare-wrap"><table class="mem-compare">
+      <caption>Qué incluye cada membresía</caption>
+      <thead><tr><th scope="col">Beneficio</th><th scope="col">VREK+<br>US$1/mes</th><th scope="col">Fan<br>US$3/mes</th><th scope="col">Pro<br>US$5/mes</th></tr></thead>
+      <tbody>${cmp.map(r=>`<tr><th scope="row" style="font-weight:650">${r[0]}</th><td>${r[1]?yes:no}</td><td>${r[2]?yes:no}</td><td>${r[3]?yes:no}</td></tr>`).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="mem-sec" id="como-funciona" aria-labelledby="mem-how">
+    <div class="mem-sec-head"><span class="mem-kicker">${memIcon("zap",16)} Así de fácil</span>
+    <h2 id="mem-how">En menos de un minuto</h2></div>
+    <div class="mem-steps">
+      <article class="mem-step"><div class="n">1</div><h3>Elige tu nivel</h3><p>VREK+, Fan o Pro. Todos quitan los anuncios; Fan y Pro suman insignia, créditos, betas y voto.</p></article>
+      <article class="mem-step"><div class="n">2</div><h3>Paga en Ko-fi</h3><p>Con PayPal o tarjeta, usando el mismo correo de tu cuenta VREK. Pago seguro: nunca vemos tu tarjeta.</p></article>
+      <article class="mem-step"><div class="n">3</div><h3>Disfruta sin anuncios</h3><p>Se activa solo en web, iOS, PC y Android. Si pagaste con otro correo, reclámalo aquí abajo.</p></article>
+    </div>
+  </section>
+
+  <section class="mem-sec mem-assure" aria-labelledby="mem-safe">
+    <div class="mem-assure-main">
+      <span class="mem-kicker">${memIcon("shield",16)} Confianza y seguridad</span>
+      <h2 id="mem-safe">Tu pago está protegido.<br>Tu membresía, garantizada.</h2>
+      <p>El cobro lo procesa Ko-fi con PayPal o tarjeta. Si pagas y tu membresía no se activa, te lo resolvemos por soporte: no pierdes tu dinero ni tu nivel.</p>
+      <ul class="mem-checks">
+        <li>${memIcon("lock",20)}<span><b>Sin guardar tarjetas:</b> VREK nunca ve ni almacena los datos de tu pago.</span></li>
+        <li>${memIcon("refresh",20)}<span><b>Cancela cuando quieras</b> desde Ko-fi, sin permanencia. Conservas el periodo ya pagado.</span></li>
+        <li>${memIcon("mail",20)}<span><b>Activación por tu correo:</b> mismo correo en Ko-fi y VREK, y se enciende solo.</span></li>
+        <li>${memIcon("heart",20)}<span><b>Apoyo directo:</b> tu membresía paga servidor y desarrollo de VREK, sin intermediarios raros.</span></li>
+      </ul>
+    </div>
+    <article class="mem-proof">
+      <img src="/assets/vrek-fan.jpg" alt="Portada VREK Fan" loading="lazy">
+      <div class="mem-proof-in">
+        <h3>${memIcon("badge",22)} Los que apoyan, se ven</h3>
+        <p>Fan y Pro llevan su insignia en el perfil y su nombre en los créditos de apoyo de VREK. Sin cifras inventadas: la comunidad real, reconocida de verdad.</p>
+        ${user?`<div class="list-rows" id="support-credits" style="margin-top:18px"><div class="list-row"><div class="grow"><b>Cargando créditos…</b></div></div></div>`:`<p style="margin-top:16px"><a class="mem-cta dark" href="/cuenta/registro">Crear cuenta gratis</a></p>`}
+      </div>
+    </article>
+  </section>
+
+  <section class="mem-sec" aria-label="Código de regalo y reclamo">
+    <div class="mem-tools">
+      <article class="mem-tool"><div class="ic">${memIcon("gift",26)}</div>
+        <h3>¿Tienes un código de regalo?</h3>
+        <p>${user?"Escríbelo aquí y tu membresía se activa al instante, sin pagar nada.":"Crea tu cuenta gratis y canjea tu código aquí mismo, al instante."}</p>
+        ${user?`<form id="redeem-code-form"><label for="redeem-code" style="font-weight:800">Tu código</label><input id="redeem-code" name="code" required placeholder="VREK-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off"><button class="mem-cta red" type="submit">${memIcon("ticket",20)} Canjear código</button></form>`
+              :`<p style="margin-top:20px"><a class="mem-cta red" href="/cuenta/registro">Crear cuenta y canjear</a></p>`}
+      </article>
+      <article class="mem-tool"><div class="ic">${memIcon("mail",26)}</div>
+        <h3>¿Pagaste con otro correo?</h3>
+        <p>${user?"Reclama tu membresía con el correo pagador y el ID de transacción de tu recibo de Ko-fi.":"Inicia sesión con tu cuenta VREK y reclama tu pago de Ko-fi con el ID de tu recibo."}</p>
+        ${user?`<form id="claim-premium-form"><label for="claim-payer" style="font-weight:800">Correo con el que pagaste</label><input id="claim-payer" name="payer" type="email" required placeholder="correo@ejemplo.com"><label for="claim-tx" style="font-weight:800">ID de transacción Ko-fi</label><input id="claim-tx" name="tx" required placeholder="ID de tu recibo"><button class="mem-cta ghost" type="submit" style="color:#fff">${memIcon("shield",20)} Reclamar mi membresía</button></form>`
+              :`<p style="margin-top:20px"><a class="mem-cta ghost" href="/cuenta" style="color:#fff">Iniciar sesión</a></p>`}
+      </article>
+    </div>
+  </section>
+
+  ${user&&pro?`<section class="mem-sec"><div class="mem-tool">
+    <div class="ic">${memIcon("crown",26)}</div><h3>VREK Pro: betas y voto</h3>
+    <p>Prueba las betas antes que nadie y vota la próxima función de VREK.</p>
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.71.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-1.1.202-portable.zip" style="text-decoration:none">Beta PC</a></div>
+    <div class="list-rows" style="margin-top:16px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">${memIcon("vote",17)} Votar</button></div>`).join("")}</div>
+    <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div>
+  </div></section>`:""}
+
+  <section class="mem-sec" aria-labelledby="mem-faq">
+    <div class="mem-sec-head"><span class="mem-kicker">${memIcon("sparkles",16)} Preguntas frecuentes</span>
+    <h2 id="mem-faq">Todo lo que quieres saber</h2></div>
+    <div class="mem-faq">${faq.map(([q,a])=>`<details><summary>${q}</summary><div class="a">${a}</div></details>`).join("")}</div>
+  </section>
+
+  <section class="mem-final">
+    <img class="bg" src="/assets/vrek-plus.jpg" alt="" loading="lazy">
+    <img class="mem-logo" src="/assets/logo.png?v=2" alt="VREK" style="margin:0 auto 20px">
+    <h2>Desde US$1 al mes.<br>Cero anuncios para siempre*</h2>
+    <p>*Mientras tu membresía esté activa. Cancela cuando quieras y el modo Niños nunca tiene anuncios.</p>
+    <a class="mem-cta red" href="#planes">Quiero mi membresía ${memIcon("zap",20)}</a>
+    <div class="mem-trust" style="justify-content:center">
+      <span>${memIcon("shield",18)} Pago seguro Ko-fi</span><span>${memIcon("card",18)} PayPal y tarjeta</span><span>${memIcon("refresh",18)} Cancela cuando quieras</span>
+    </div>
+  </section>
+  <div class="mem-sticky"><div><b>VREK+ desde US$1/mes</b><span>Sin anuncios en todo</span></div><a href="#planes">Ver planes</a></div>
+  </main>`;
+}
+
 function configPageHTML(slug){
+  if(slug==="plus")return membershipHTML();
   if(!state.user&&slug==="plus"){
     return `<div class="app-page config-page"><section class="membership-hero"><span class="membership-kicker">MEMBRESÍAS VREK</span><h2>Sin anuncios.<br>Apoya el proyecto.</h2><p>Elige tu nivel y disfruta VREK limpio en web, iOS, PC y Android.</p><div class="pay-chips"><span class="pay-chip">PayPal</span><span class="pay-chip">Tarjeta</span><span class="pay-chip">Pago seguro en Ko-fi</span></div></section><div class="tier-grid">${[["VREK+","1","/assets/vrek-plus.jpg",["Sin anuncios en web, iOS, PC y Android","Apoyas directamente el proyecto"]],["VREK Fan","3","/assets/vrek-fan.jpg",["Todo VREK+","Insignia Fan en tu perfil","Tu nombre en créditos de apoyo"]],["VREK Pro","5","/assets/vrek-pro.jpg",["Todo VREK Fan","Betas antes que nadie","Voto de la próxima función"]]].map(([name,price,img,feats],i)=>`<article class="tier-card ${i===1?"popular":""}"><img src="${img}" alt="Portada ${name}"><div class="tc">${i===1?'<span class="tier-pop">EL FAVORITO</span>':""}<h4>${name}</h4><div class="price">US$${price}<small>/mes</small></div><ul>${feats.map(f=>`<li><span class="tier-check">✓</span> ${f}</li>`).join("")}</ul><a class="btn ${i===0?"red":""}" href="/cuenta/registro">Crear cuenta y unirme</a></div></article>`).join("")}</div><div class="member-tools"><section class="member-tool"><h3>¿Tienes un código de regalo?</h3><p class="config-sub">Crea tu cuenta gratis y canjéalo en Membresías.</p><a class="btn red" href="/cuenta/registro" style="text-decoration:none">Crear cuenta</a></section><section class="member-tool"><h3>¿Ya pagaste en Ko-fi?</h3><p class="config-sub">Entra con el mismo correo y se activa solo. Si pagaste con otro, reclámalo dentro.</p><a class="btn ghost" href="/cuenta" style="text-decoration:none">Iniciar sesión</a></section></div></div>`;
   }
