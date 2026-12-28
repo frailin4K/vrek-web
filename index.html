@@ -11,7 +11,8 @@ document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);})();
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style id="vrek-press-css">html{-webkit-tap-highlight-color:transparent}button,a,[role=button],[data-action],[data-app-action],input[type=submit],input[type=button],label,summary{touch-action:manipulation}.vrek-press{transform:scale(.94)!important;filter:brightness(1.35)!important;transition:transform .03s ease-out,filter .03s ease-out!important}.vrek-press-soft{transform:scale(.985)!important;filter:brightness(1.18)!important;transition:transform .03s ease-out,filter .03s ease-out!important}@media(prefers-reduced-motion:reduce){.vrek-press,.vrek-press-soft{transform:none!important}}</style>
+<style id="vrek-press-css">html{-webkit-tap-highlight-color:transparent}button,a,[role=button],[data-action],[data-app-action],input[type=submit],input[type=button],label,summary{touch-action:manipulation}.vrek-press{transform:scale(.94)!important;filter:brightness(1.35)!important;transition:transform .03s ease-out,filter .03s ease-out!important}.vrek-press-soft{transform:scale(.985)!important;filter:brightness(1.18)!important;transition:transform .03s ease-out,filter .03s ease-out!important}@media(prefers-reduced-motion:reduce){.vrek-press,.vrek-press-soft{transform:none!important}}.tier-badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#E50914;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}.tier-badge.fan{background:#ff7a18}.tier-badge.pro{background:linear-gradient(90deg,#E50914,#ff7a18)}
+</style>
 <script id="vrek-press-js">(()=>{const SEL='button,a,[role="button"],[data-action],[data-app-action],input[type="submit"],input[type="button"],label,summary';let cur=null,t0=0;
 function release(now){if(!cur)return;const el=cur;cur=null;const wait=now?0:Math.max(0,120-(performance.now()-t0));setTimeout(()=>el.classList.remove("vrek-press","vrek-press-soft"),wait);}
 function press(el){if(!el||el.disabled)return;release(true);cur=el;t0=performance.now();el.classList.add(el.offsetWidth>200?"vrek-press-soft":"vrek-press");}
@@ -2192,8 +2193,11 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 /* Cuentas admin: sin «Hablar con VOREK» ni chat directo de usuario. */
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
-let vrekPremium=null;
-async function loadPremium(){if(!state.user){vrekPremium=false;return;}try{const{data}=await sb.rpc("is_vrek_premium");vrekPremium=!!data;if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}}
+let vrekPremium=null,vrekTier="";
+async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";return;}try{const{data}=await sb.rpc("my_vrek_tier");vrekTier=data||"";vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}}
+const tierBadge=()=>vrekTier==="pro"?'<span class="tier-badge pro">VREK Pro</span>':vrekTier==="fan"?'<span class="tier-badge fan">VREK Fan</span>':vrekTier==="plus"?'<span class="tier-badge">VREK+</span>':"";
+async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.display_name)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
+ const v=$("#pro-vote-results");if(v){try{const{data}=await sb.rpc("vrek_pro_vote_results");v.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.choice)}</b></div><b>${x.votes}</b></div>`).join(""):"";}catch{}}}
 const noAds=()=>isAdminAccount()||vrekPremium===true;
 /* Solo notificaciones importantes: seguridad/acceso, ticket cerrado o
    escalado, actualización obligatoria y mensaje directo de VOREK a un
@@ -3774,6 +3778,7 @@ document.addEventListener("click",async e=>{
         await sendChat(kind,failed.content,null,{file:failed.imageFile||null,imagePath:failed.imagePath||null,imageUrl:failed.imageUrl||null});}
     }
     else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
+    else if(a==="pro-vote"){const{data,error}=await sb.rpc("cast_vrek_pro_vote",{p_choice:el.dataset.choice});if(error||!data)toast("Solo VREK Pro puede votar.",true);else{toast("Voto guardado: "+el.dataset.choice);loadPlusExtras();}}
     else if(a==="signout"){if(profile()?.is_kids){await openKidsProfilePicker();}else await sb.auth.signOut();}
     else if(a==="kids-exit"){e.preventDefault();await openKidsProfilePicker();}
     else if(a==="kids-stay"){sessionStorage.removeItem("vrek-pick-profile");sessionStorage.removeItem("vrek-kids-exit-ok");vrekGo("app");renderApp();}
@@ -4113,6 +4118,7 @@ const CONFIG_CATS=[
  ["vorek","Hablar con VOREK","Chat directo con VOREK, en tiempo real","message"],
  ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
+ ["plus","VREK+ / Fan / Pro","Sin anuncios, insignia, créditos, betas y voto","heart"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
@@ -4129,7 +4135,7 @@ function configHomeHTML(){
    <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
 }
 function profilesGridHTML(){
-  return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
+  return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}${p.is_main?tierBadge():""}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
     <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button>${!p.is_main&&!p.is_kids?`<button class="danger" data-action="profile-delete" data-id="${p.id}">Eliminar</button>`:""}</div></div>`).join("")}
   ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">${lic("plus",30)}</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
 }
@@ -4164,6 +4170,22 @@ function configPageHTML(slug){
   else if(slug==="vorek")return isAdminAccount()?configHomeHTML():chatHTML("direct");
   else if(slug==="soporte")return chatHTML("support");
   else if(slug==="ayuda")inner=privacyHTML();
+  else if(slug==="plus"){
+    const pro=vrekTier==="pro"||isAdminAccount();
+    inner=`<div class="panel"><div class="section-head"><div><h3>Tu nivel ${tierBadge()||"— gratis"}</h3><p>Todos los niveles quitan los anuncios y apoyan el proyecto. Paga en Ko-fi con el mismo correo de tu cuenta VREK.</p></div></div>
+    <div class="list-rows">
+     <div class="list-row"><div class="grow"><b>VREK+ · US$1/mes</b><span>Sin anuncios</span></div></div>
+     <div class="list-row"><div class="grow"><b>VREK Fan · US$3/mes</b><span>Sin anuncios, insignia Fan y tu nombre en créditos de apoyo</span></div></div>
+     <div class="list-row"><div class="grow"><b>VREK Pro · US$5/mes</b><span>Todo Fan, betas antes y voto de la próxima función</span></div></div>
+    </div>
+    <div class="row-actions" style="margin-top:18px"><a class="btn red" href="https://ko-fi.com/vrekapp/tiers" target="_blank" rel="noopener" style="text-decoration:none">Ver membresías en Ko-fi</a></div></div>
+    <div class="panel" style="margin-top:16px"><h3>Créditos de apoyo</h3><div class="list-rows" id="support-credits"><div class="list-row"><div class="grow"><b>Cargando…</b></div></div></div></div>
+    ${pro?`<div class="panel" style="margin-top:16px"><h3>VREK Pro: betas y voto</h3><p class="config-sub">Prueba las betas antes que nadie y vota la próxima función.</p>
+     <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-1.1.201-portable.zip" style="text-decoration:none">Beta PC</a></div>
+     <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
+     <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
+    setTimeout(loadPlusExtras,0);
+  }
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
     <div class="list-rows" id="config-versions"><div class="list-row"><div class="grow"><b>Versiones</b><span>Consultando…</span></div></div></div>
