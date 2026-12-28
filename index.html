@@ -2931,21 +2931,25 @@ async function ensureProfiles(){
   const isAuto=p=>isGuestProfile(p)||(!p.is_kids&&emailName&&norm(p.name)===emailName);
   let real=data.filter(p=>!isGuestProfile(p));
   const realAdults=real.filter(p=>!p.is_kids&&!isAuto(p));
+  // Destino de la fusión: el principal marcado, no simplemente el más antiguo.
+  const mainAdult=realAdults.find(p=>p.is_main)||realAdults[0];
   // Si una versión anterior creó un perfil automático con el nombre del
   // correo (o un Invitado en la nube) y ya hay un adulto real, ese extra
   // se elimina de la nube: solo queda el perfil principal real.
   if(realAdults.length){
-    const extras=data.filter(p=>isAuto(p)&&p.id!==realAdults[0].id);
+    // Un perfil con PIN o marcado principal es de la persona aunque se
+    // llame como su correo: jamás se borra por el nombre.
+    const extras=data.filter(p=>isAuto(p)&&p.id!==mainAdult.id&&!p.is_main&&!p.has_pin);
     for(const extra of extras){
       for(const [table,keys] of [["library_items",["tmdb_id","type","kind"]],["watch_history",["tmdb_id","type","season","episode"]],["watch_progress",["tmdb_id","type","season","episode"]],["search_history",["query"]]]){
         const r=await sb.from(table).select("*").eq("profile_id",extra.id);
         for(const row of r.data||[]){const {id,created_at,...rest}=row;
-          await sb.from(table).upsert({...rest,user_id:state.user.id,profile_id:realAdults[0].id},{onConflict:`user_id,profile_id,${keys.join(",")}`,ignoreDuplicates:true}).then(()=>{},()=>{});}
+          await sb.from(table).upsert({...rest,user_id:state.user.id,profile_id:mainAdult.id},{onConflict:`user_id,profile_id,${keys.join(",")}`,ignoreDuplicates:true}).then(()=>{},()=>{});}
       }
       await sb.from("profiles").delete().eq("id",extra.id).then(()=>{},()=>{});
     }
     if(extras.length)data=data.filter(p=>!extras.some(e=>e.id===p.id));
-    real=data.filter(p=>!isAuto(p));
+    real=data.filter(p=>!isAuto(p)||p.is_main||p.has_pin);
   }else{
     // Único adulto con nombre de correo: es el principal, renombrado.
     const only=real.find(p=>!p.is_kids&&norm(p.name)===emailName);
@@ -2958,8 +2962,8 @@ async function ensureProfiles(){
     real=r.data||[];
   }
   // Principal real: el marcado principal; si el marcado era Invitado, el adulto real más antiguo.
-  const main=real.find(p=>!p.is_kids)||real[0];
-  // Un solo principal en la base: el adulto real más antiguo.
+  const main=real.find(p=>p.is_main&&!p.is_kids)||real.find(p=>!p.is_kids)||real[0];
+  // Un solo principal en la base: el marcado; si ninguno, el adulto más antiguo.
   if(main)for(const p of real){
     const should=p.id===main.id;
     if(Boolean(p.is_main)!==should){p.is_main=should;
@@ -3123,7 +3127,7 @@ function mediaCard(item,kind){
 function empty(msg){return `<div class="empty">${esc(msg)}</div>`;}
 function accountSection(){
   const p=profile(),s=state.section;
-  if(state.loading&&!state.profiles.length)return `<div class="panel">${empty("Cargando tu cuenta…")}</div>`;
+  if(!state.profiles.length)return `<div class="panel">${empty("Cargando tu cuenta…")}</div>`;
   if(s==="resumen"){
     const recent=[...state.history].slice(0,6);
     return `<div class="grid3">
@@ -3133,7 +3137,7 @@ function accountSection(){
       <div class="stat-card"><b>${state.progress.filter(x=>!x.completed).length}</b><span>Por continuar</span></div>
       <div class="stat-card"><b>${state.profiles.length}/5</b><span>Perfiles</span></div>
       <div class="stat-card"><b>${state.searches.length}</b><span>Búsquedas</span></div></div>
-      <div class="panel section-card"><div class="section-head"><div><h3>Actividad reciente de ${esc(p.name)}</h3><p>Última sincronización: ${state.lastSync?fmtDate(state.lastSync):"ahora"}</p></div><button class="btn ghost smallbtn" data-action="refresh">Actualizar</button></div>
+      <div class="panel section-card"><div class="section-head"><div><h3>Actividad reciente de ${esc(p?.name||"tu perfil")}</h3><p>Última sincronización: ${state.lastSync?fmtDate(state.lastSync):"ahora"}</p></div><button class="btn ghost smallbtn" data-action="refresh">Actualizar</button></div>
       ${recent.length?`<div class="media-grid">${recent.map(x=>mediaCard(x,"history")).join("")}</div>`:empty("Todavía no hay actividad en este perfil.")}</div>
       ${customListsHTML()}`;
   }
@@ -3145,17 +3149,17 @@ function accountSection(){
   }
   if(s==="lista"||s==="favoritos"){
     const kind=s==="lista"?"list":"favorite",items=state.library.filter(x=>x.kind===kind);
-    return `<div class="panel"><div class="section-head"><div><h3>${s==="lista"?"Mi lista":"Favoritos"} de ${esc(p.name)}</h3><p>Quita o mueve títulos; se sincroniza al instante.</p></div></div>
+    return `<div class="panel"><div class="section-head"><div><h3>${s==="lista"?"Mi lista":"Favoritos"} de ${esc(p?.name||"tu perfil")}</h3><p>Quita o mueve títulos; se sincroniza al instante.</p></div></div>
     ${items.length?`<div class="media-grid">${items.map(x=>mediaCard(x,"library")).join("")}</div>`:empty("No hay títulos aquí todavía.")}</div>${s==="lista"?customListsHTML():""}`;
   }
   if(s==="historial"||s==="continuar"){
     const items=s==="historial"?state.history:state.progress;
-    return `<div class="panel"><div class="section-head"><div><h3>${s==="historial"?"Historial":"Continuar viendo"} de ${esc(p.name)}</h3><p>${s==="historial"?"Lo visto y su progreso por episodio.":"Tu progreso guardado para seguir donde ibas."}</p></div>
+    return `<div class="panel"><div class="section-head"><div><h3>${s==="historial"?"Historial":"Continuar viendo"} de ${esc(p?.name||"tu perfil")}</h3><p>${s==="historial"?"Lo visto y su progreso por episodio.":"Tu progreso guardado para seguir donde ibas."}</p></div>
     ${items.length?`<button class="btn danger smallbtn" data-action="clear-table" data-table="${s==="historial"?"watch_history":"watch_progress"}">Borrar todo</button>`:""}</div>
     ${items.length?`<div class="media-grid">${items.map(x=>mediaCard(x,s==="historial"?"history":"progress")).join("")}</div>`:empty("Nada por aquí todavía.")}</div>`;
   }
   if(s==="busquedas"){
-    return `<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(p.name)}</h3><p>Solo de este perfil.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
+    return `<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(p?.name||"tu perfil")}</h3><p>Solo de este perfil.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
     ${state.searches.length?`<div class="list-rows">${state.searches.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.query)}</b><span>${x.search_count} vez/veces · ${fmtDate(x.last_searched_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="search_history" data-id="${x.id}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin búsquedas guardadas.")}</div>`;
   }
   if(s==="ajustes")return settingsHTML();
@@ -3167,7 +3171,7 @@ function accountSection(){
 }
 function customListsHTML(){
   const lists=state.extras.lists||[],ratings=Object.entries(state.extras.ratings||{}),reminders=state.extras.reminders||[];
-  return `<div class="panel section-card"><div class="section-head"><div><h3>Mis listas, estrellas y recordatorios</h3><p>Extras sincronizados de ${esc(profile().name)}.</p></div><button class="btn ghost smallbtn" data-action="custom-list-new">Nueva lista</button></div>
+  return `<div class="panel section-card"><div class="section-head"><div><h3>Mis listas, estrellas y recordatorios</h3><p>Extras sincronizados de ${esc(profile()?.name||"tu perfil")}.</p></div><button class="btn ghost smallbtn" data-action="custom-list-new">Nueva lista</button></div>
   ${lists.length?`<div class="list-rows">${lists.map(l=>`<div class="list-row"><div class="grow"><b>${esc(l.name)}</b><span>${(l.items||[]).length} título(s): ${esc((l.items||[]).join(", ")||"vacía")}</span></div><div class="row-actions"><button data-action="custom-list-rename" data-id="${esc(l.id)}">Renombrar</button><button class="danger" data-action="custom-list-delete" data-id="${esc(l.id)}">Eliminar</button></div></div>`).join("")}</div>`:empty("Sin listas personalizadas.")}
   <div class="grid2" style="margin-top:16px"><div><h3 style="margin-bottom:10px">Tus estrellas</h3>${ratings.length?`<div class="list-rows">${ratings.map(([k,v])=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b><span class="rate-row">${[1,2,3,4,5].map(n=>lic("star",15,n<=v)).join("")}</span></div><div class="row-actions"><button class="danger" data-action="rating-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin calificaciones.")}</div>
   <div><h3 style="margin-bottom:10px">Recordatorios</h3>${reminders.length?`<div class="list-rows">${reminders.map(k=>`<div class="list-row"><div class="grow"><b>${esc(k)}</b></div><div class="row-actions"><button class="danger" data-action="reminder-remove" data-key="${esc(k)}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin recordatorios.")}</div></div></div>`;
@@ -3182,7 +3186,7 @@ const SETTING_GROUPS=[
 function settingsHTML(onlyGroup=""){
   const cur={...DEFAULT_SETTINGS,...state.settings};
   const groups=onlyGroup?SETTING_GROUPS.filter(([t])=>t===onlyGroup):SETTING_GROUPS;
-  return `<form id="settings-form"><div class="panel">${onlyGroup?"":`<div class="section-head"><div><h3>Ajustes de ${esc(profile().name)}</h3><p>Los mismos ajustes de la app, por perfil.</p></div><button class="btn red smallbtn">Guardar ajustes</button></div>`}
+  return `<form id="settings-form"><div class="panel">${onlyGroup?"":`<div class="section-head"><div><h3>Ajustes de ${esc(profile()?.name||"tu perfil")}</h3><p>Los mismos ajustes de la app, por perfil.</p></div><button class="btn red smallbtn">Guardar ajustes</button></div>`}
   ${groups.map(([title,fields])=>`${onlyGroup?"":`<h3 style="margin:24px 0 12px">${title}</h3>`}<div class="settings-grid">${fields.map(([key,label,type,opts])=>{
     if(type==="bool")return `<div class="setting"><div><b>${label}</b><p>${cur[key]?"Activado":"Desactivado"}</p></div><label class="switch"><input type="checkbox" name="${key}" ${cur[key]?"checked":""}><i></i></label></div>`;
     if(type==="select")return `<div class="setting"><div><b>${label}</b></div><select class="input" name="${key}">${opts.map(([v,l])=>`<option value="${v}" ${cur[key]===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
@@ -3580,7 +3584,7 @@ async function loadChat(kind,force=false){
     if(kind==="support")await ensureSupportTouch(force);
     const chatQuery=cols=>{
       let q=sb.from("support_messages").select(cols)
-        .eq("user_id",state.user.id).eq("kind",kind).order("created_at",{ascending:true}).limit(200);
+        .eq("user_id",state.user.id).eq("kind",kind).order("created_at",{ascending:false}).limit(200);
       if(kind==="support"&&c.conversationId)q=q.eq("conversation_id",c.conversationId);
       return q;
     };
@@ -3591,11 +3595,11 @@ async function loadChat(kind,force=false){
       // DB aún sin columnas nuevas: soporte cae al historial clásico; directo queda vacío.
       console.warn("support_messages",error);
       if(kind==="support"){
-        const legacy=await sb.from("support_messages").select("id,role,content,created_at").eq("user_id",state.user.id).eq("kind","support").order("created_at",{ascending:true}).limit(80);
+        const legacy=await sb.from("support_messages").select("id,role,content,created_at").eq("user_id",state.user.id).eq("kind","support").order("created_at",{ascending:false}).limit(80);
         data=legacy.data||[];
       }else data=[];
     }
-    const rows=(data||[]).filter(r=>{
+    const rows=(data||[]).slice().reverse().filter(r=>{
       if(kind!=="support"||!c.conversationId||!r.conversation_id)return true;
       return String(r.conversation_id)===String(c.conversationId);
     });
@@ -4217,7 +4221,7 @@ const CATS=[
  ["anime","Anime","Su propio apartado","anime"],
  ["novelas","Novelas","Capítulo a capítulo","novel"],
  ["wwe","WWE","Eventos y luchas","wwe"]];
-const appState={catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36,detailKey:null,detail:null,detailUnavailable:null};
+const appState={heroIdx:0,catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36,detailKey:null,detail:null,detailUnavailable:null};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 const imgSize=(u,kind)=>{if(!u)return u;u=String(u);
   if(u.includes("image.tmdb.org/t/p/"))return u.replace(/\/t\/p\/[^/]+\//,"/t/p/"+(kind==="hero"?"w1280":kind==="logo"?"w500":"w342")+"/");
@@ -4467,6 +4471,7 @@ function heroHTML(x,idx=0,total=1){
    <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
+window.__vrekHeroHTML=heroHTML;window.__vrekAppState=appState;
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/comunidad","Comunidad","users"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
   const p=profile(),kids=isKidsMode();
@@ -5079,7 +5084,7 @@ function communityHTML(){
   const ta=$("#comm-form textarea"),cnt=$("#comm-count");
   if(ta){const upd=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight+2,220)+"px";
     if(cnt){cnt.textContent=(600-ta.value.length)+"";cnt.classList.toggle("over",ta.value.length>560);}};
-   ta.oninput=upd;upd();
+   ta.oninput=()=>{commState.draft=ta.value;upd();};upd();
    ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();ta.form.requestSubmit();}};}
   const f=$("#comm-form");
   if(f)f.onsubmit=async e=>{e.preventDefault();
@@ -5093,7 +5098,7 @@ function communityHTML(){
      p_reply_to_id:commState.replyTo?.id??null,
      p_profile_id:p&&p.id!=="guest"&&!p.is_kids?p.id:null,
      p_image_path:imagePath});
-    inp.value="";commState.replyTo=null;
+    inp.value="";commState.draft="";commState.replyTo=null;
     if(commState.pendingImage?.url)URL.revokeObjectURL(commState.pendingImage.url);
     commState.pendingImage=null;commState.savedView=false;
     commState.msgs=null;await commLoadMessages();renderApp();}
@@ -5164,7 +5169,7 @@ function communityHTML(){
  else if(commState.access?.blocked)main=lockBox("lock","Tu acceso está pausado","Si crees que es un error, escríbenos por Soporte y lo revisamos contigo.",`<a class="mem-cta red" href="/app/config/soporte">Ir a Soporte</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else if(!canRead)main=lockBox("lock",ch.min==="pro"?'Este canal es <span class="pro-name">solo Pro</span>':"Este canal es para Fan y Pro",ch.min==="pro"?"El canal privado Pro es donde se habla de betas y de lo que viene, con el nombre dorado animado. Sube a VREK Pro y entra directo.":"Con VREK Fan entras a la comunidad básica: Feed, Palomitas y demás secciones, con tu insignia Fan en cada publicación.",`<a class="mem-cta red" href="/app/membresias">${ch.min==="pro"?"Quiero VREK Pro":"Quiero VREK Fan"}</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else main=`<section class="comm-composer-card"><form class="comm-composer" id="comm-form">${me?avatarHTML(me):`<div class="avatar">${lic("user",24)}</div>`}
-   <div class="grow"><textarea name="body" maxlength="600" rows="1" placeholder="¿Qué tienes en mente, ${esc((me?.name||"").split(" ")[0]||"cineasta")}?" aria-label="Tu publicación"></textarea>
+   <div class="grow"><textarea name="body" maxlength="600" rows="1" placeholder="¿Qué tienes en mente, ${esc((me?.name||"").split(" ")[0]||"cineasta")}?" aria-label="Tu publicación">${esc(commState.draft||"")}</textarea>
    <div class="comm-reply-bar" id="comm-reply-bar" hidden></div>
    ${commState.pendingImage?`<div class="comm-pending"><img src="${esc(commState.pendingImage.url)}" alt=""><div style="min-width:0"><b>${esc(commState.pendingImage.file.name)}</b><span>Se sube al publicar</span></div><button type="button" class="link-btn" data-comm-image-remove style="margin-left:auto">Quitar</button></div>`:""}
    </div>
@@ -5234,8 +5239,8 @@ function membershipHTML(){
   const ctaPlan=pl=>!user?`<a class="mem-cta ${pl.featured?"red":"dark"}" href="/cuenta/registro">Crear cuenta y unirme ${memIcon("zap",19)}</a>`
     :`<a class="mem-cta ${pl.featured?"red":"dark"}" href="https://ko-fi.com/vrekapp/tiers" target="_blank" rel="noopener">${vrekTier===pl.id?"Gestionar en Ko-fi":"Quiero "+pl.name} ${memIcon("zap",19)}</a>`;
   setTimeout(()=>{if(!user)return;loadPlusExtras();
-    const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();render();}};
-    const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada 💛");await loadPremium();render();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};
+    const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};
+    const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada 💛");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};
   },0);
   return `<main class="mem-page">
   <section class="mem-hero" aria-labelledby="mem-h1">
@@ -5437,7 +5442,7 @@ function configPageHTML(slug){
      <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-1.1.201-portable.zip" style="text-decoration:none">Beta PC</a></div>
      <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
      <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
-    setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();render();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();render();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
+    setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
   }
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
@@ -5612,7 +5617,9 @@ async function renderApp(){
     </div>`;
   }
   else if(page==="detalle"){
-    const base=findItem(parts[1],parts[2]);
+    // Enlace directo/compartido: si no está en el catálogo ya cargado,
+    // se verifica igual contra el servidor en vez de decir «No encontrado».
+    const base=findItem(parts[1],parts[2])||(parts[1]&&parts[2]?{type:parts[1],id:parts[2],title:"",verified:false}:null);
     if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;}
     else{
       const key=base.type+":"+base.id;
@@ -5760,6 +5767,7 @@ async function ensureHeroLogo(x){
     if(el){const img=document.createElement("img");img.className="hero-logo";img.src=logo;img.alt=x.title;el.replaceWith(img);}
   }catch{}
 }
+window.__vrekEnsureHeroLogo=ensureHeroLogo;
 async function loadDetail(base){
   const key=base.type+":"+base.id;
   try{
@@ -5852,12 +5860,14 @@ document.addEventListener("click",async e=>{
       else{await navigator.clipboard.writeText(url);toast("Enlace copiado");}
     }
     else if(a==="rate"){
+      if(!state.user){vrekGo("cuenta");return;}
       const stars=Number(el.dataset.stars),title=el.dataset.title;
       const box=el.parentElement;if(box){const kids=[...box.children];const was=kids.filter(b=>b.classList.contains("on")).length===stars;kids.forEach(b=>b.classList.toggle("on",!was&&Number(b.dataset.stars)<=stars));}
       await saveExtras(x=>{if(x.ratings[title]===stars)delete x.ratings[title];else x.ratings[title]=stars;});
       renderApp();
     }
     else if(a==="new-list"){
+      if(!state.user){vrekGo("cuenta");return;}
       promptDialog("Nueva lista","Nombre","",async name=>{
         await saveExtras(x=>x.lists.push({id:"l"+Date.now(),name,cover:null,items:[el.dataset.title]}));
         renderApp();
@@ -5865,6 +5875,7 @@ document.addEventListener("click",async e=>{
     }
     else if(a==="search-chip"){appState.query=el.dataset.q;appState.remoteQuery="";renderApp();searchRemote(el.dataset.q);}
     else if(a==="toggle-list"){
+      if(!state.user){vrekGo("cuenta");return;}
       const x=findItem(el.dataset.type,el.dataset.id);if(!x||!profile())return;
       const kind=el.dataset.kind;
       el.classList.toggle("on"); /* respuesta visual inmediata, sin esperar al servidor */
@@ -6297,15 +6308,16 @@ initAuth().catch(e=>{console.error(e);setView();});
   function armHero(ms){
     stopHero();heroRemaining=ms;heroDeadline=Date.now()+ms;
     if(heroPaused||reduced||heroList().length<2)return;
-    heroTimer=setTimeout(function(){goHero(((typeof appState!=="undefined"?appState.heroIdx||0:0)+1)%heroList().length);},ms);
+    heroTimer=setTimeout(function(){goHero((((window.__vrekAppState||{}).heroIdx||0)+1)%heroList().length);},ms);
   }
   function goHero(idx){
     var list=heroList();if(!list.length)return;
     idx=((idx%list.length)+list.length)%list.length;
-    if(typeof appState!=="undefined")appState.heroIdx=idx;
+    if(window.__vrekAppState)window.__vrekAppState.heroIdx=idx;
     var old=document.querySelector(".app-hero");if(!old)return;
-    try{ensureHeroLogo(list[idx]);}catch(e){}
-    var tmp=document.createElement("div");tmp.innerHTML=heroHTML(list[idx],idx,list.length);
+    try{window.__vrekEnsureHeroLogo&&window.__vrekEnsureHeroLogo(list[idx]);}catch(e){}
+    if(!window.__vrekHeroHTML)return;
+    var tmp=document.createElement("div");tmp.innerHTML=window.__vrekHeroHTML(list[idx],idx,list.length);
     var fresh=tmp.firstElementChild;if(!fresh)return;
     old.replaceWith(fresh);currentHeroEl=fresh;
     bindHero(fresh);armHero(HERO_MS);
