@@ -1803,7 +1803,7 @@ body.kids-mode .ep-row{text-align:left!important}
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<script>window.__vrekBootT=setTimeout(()=>{const b=document.getElementById('boot-splash');if(b)b.remove();},20000);</script>
+<script>window.__vrekBootT=setTimeout(()=>{const b=document.getElementById('boot-splash');if(b)b.remove();},8000);</script>
 <div class="bg"></div>
 
 <!-- Reproductor embebido estilo Netflix (oculto hasta que se da Reproducir) -->
@@ -2063,7 +2063,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       } catch (e) {} finally { enviando = false; }
     }
     latido();
-    setInterval(latido, 30000);
+    setInterval(latido, 45000);
     // Avisar al momento cuando el reproductor se abre o se cierra.
     try {
       const modal = document.querySelector("#va-player-modal");
@@ -3685,7 +3685,7 @@ async function fetchCatalogOnce(force=false){
     // Única fuente del catálogo web: Edge Function `catalogo`, que aplica la misma
     // regla de disponibilidad que VREK PC (feeds + /public/exists de VideoAPI).
     // Sin fallback a TVMaze ni a TMDB: lo que no se verifica, no se muestra.
-    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}});
+    const {data,error}=await Promise.race([sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("catalogo_timeout")),15000))]);
     if(error)throw error;
     items=(data?.items||[]).map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified);
   }catch(e){console.error("catálogo no verificado:",e);items=[];}
@@ -4339,11 +4339,11 @@ document.addEventListener("click",async e=>{
 });
 
 async function initAuth(){
-  const {data}=await sb.auth.getSession();state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
+  const {data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
   if(!state.user&&(vrekRoute().startsWith("app")||(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)))sessionStorage.setItem("vrek-guest","1");
   if(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)vrekGo("app");
   updateNav();setView();
-  if(state.user){await loadAccount(false);await loadDev().catch(()=>{});setupRealtime();loadNotifications();setView();}
+  if(state.user){loadAccount(false).then(()=>loadDev().catch(()=>{})).catch(()=>{});setupRealtime();loadNotifications();setView();}
   sb.auth.onAuthStateChange(async(event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
     if(changed){
