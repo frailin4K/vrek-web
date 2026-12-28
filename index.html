@@ -4486,7 +4486,7 @@ const CONFIG_CATS=[
  ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
  ["plus","VREK+ / Fan / Pro","Temas, avatares, portada, comunidad y dorado Pro","heart"],
- ["comunidad","Comunidad","General y Recomendaciones (Fan) · canal privado (Pro)","users"],
+ ["comunidad","Comunidad","Feed, Palomitas y demás secciones (Fan) · canal privado (Pro)","users"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
@@ -4548,9 +4548,14 @@ const COMM_EMOJIS=["❤️","👍","😂","🔥"];
    No son datos de la comunidad ni mensajes: los canales reales salen de
    community_list_channels() en cuanto hay acceso. */
 const COMM_LOCKED=[
- {id:"general",slug:"general",name:"General",desc:"Habla de lo que estás viendo",min:"fan",icon:"#",canAccess:false},
- {id:"recomendaciones",slug:"recomendaciones",name:"Recomendaciones",desc:"Pide y deja joyas para ver",min:"fan",icon:"★",canAccess:false},
- {id:"pro",slug:"pro",name:"Canal Pro",desc:"Privado · solo VREK Pro",min:"pro",icon:"♛",canAccess:false}];
+ {id:"feed",slug:"feed",name:"Feed",desc:"Todo lo que se mueve en la comunidad",min:"fan",icon:"#",canAccess:false},
+ {id:"palomitas",slug:"palomitas",name:"Palomitas",desc:"Qué estás viendo ahora mismo",min:"fan",icon:"#",canAccess:false},
+ {id:"joyas-ocultas",slug:"joyas-ocultas",name:"Joyas Ocultas",desc:"Pide y deja joyas para ver",min:"fan",icon:"★",canAccess:false},
+ {id:"sin-spoilers",slug:"sin-spoilers",name:"Sin Spoilers",desc:"Habla sin arruinarle la peli a nadie",min:"fan",icon:"#",canAccess:false},
+ {id:"teorias-locas",slug:"teorias-locas",name:"Teorías Locas",desc:"Teorías, finales y locuras de fans",min:"fan",icon:"#",canAccess:false},
+ {id:"estrenos-calientes",slug:"estrenos-calientes",name:"Estrenos Calientes",desc:"Lo nuevo que acaba de salir",min:"fan",icon:"#",canAccess:false},
+ {id:"el-debate",slug:"el-debate",name:"El Debate",desc:"Debate con respeto: ¿cuál es mejor?",min:"fan",icon:"#",canAccess:false},
+ {id:"pro",slug:"pro",name:"Sala Pro",desc:"Privado · solo VREK Pro",min:"pro",icon:"♛",canAccess:false}];
 let commState={uid:null,access:null,channels:null,channelId:null,msgs:null,
  error:"",msgError:"",loading:false,loadingMore:false,hasMore:false,
  replyTo:null,sending:false,gen:0};
@@ -4864,15 +4869,8 @@ function communityHTML(){
    <span class="handle">${user?esc(commHandle(me?.name||"miembro")):"Fan y Pro de la casa"}</span></div></div>
    <div class="comm-stats"><div><b>${postCount}</b><span>Posts</span></div><div><b>${channels.length}</b><span>Canales</span></div><div><b>${pro?"Pro":effTier==="fan"?"Fan":effTier==="plus"?"Plus":"Gratis"}</b><span>Nivel</span></div></div>
   </section>
-  <nav class="comm-card comm-menu" aria-label="Secciones VREK">
-   <a class="on" href="/app/comunidad">${lic("home",20)} La Sala</a>
-   <a href="/app/comunidad">${lic("clapper",20)} Palomitas</a>
-   ${(()=>{const rc=channels.find(c=>c.slug?.includes("recomend"));return rc?`<button type="button" data-comm-chan="${esc(rc.id)}">${lic("gem",20)} Joyas Ocultas</button>`:`<a href="/app/comunidad">${lic("gem",20)} Joyas Ocultas</a>`;})()}
-   <a href="/app/comunidad">${lic("eyeOff",20)} Sin Spoilers</a>
-   <a href="/app/comunidad">${lic("ghost",20)} Teorías Locas</a>
-   <a href="/app/calendario">${lic("flame",20)} Estrenos Calientes</a>
-   <a href="/app/comunidad">${lic("swords",20)} El Debate</a>
-   ${(()=>{const pc=channels.find(c=>c.min==="pro");return pc?`<button type="button" data-comm-chan="${esc(pc.id)}">${lic("crown",20)} Sala Pro</button>`:`<a href="/app/membresias">${lic("crown",20)} Sala Pro</a>`;})()}
+  <nav class="comm-card comm-menu" aria-label="Secciones de la comunidad">
+   ${[["feed","home","Feed"],["palomitas","clapper","Palomitas"],["joyas-ocultas","gem","Joyas Ocultas"],["sin-spoilers","eyeOff","Sin Spoilers"],["teorias-locas","ghost","Teorías Locas"],["estrenos-calientes","flame","Estrenos Calientes"],["el-debate","swords","El Debate"],["pro","crown","Sala Pro"]].map(([id,ic,nm])=>`<button type="button" class="${String(ch.id)===id?"on":""}" data-comm-chan="${id}" aria-current="${String(ch.id)===id}">${lic(ic,20)} ${nm}</button>`).join("")}
    <h4>Canales que sigues</h4>
    ${channels.map(chanBtn).join("")}
   </nav>
@@ -4891,10 +4889,10 @@ function communityHTML(){
    <a class="comm-event" href="/app/membresias">${lic("calendar",19)}<span><b>Estrenos y novedades</b><span>Lo nuevo en VREK, cada semana</span></span></a>
    <a class="comm-event" href="/app/comunidad">${lic("zap",19)}<span><b>Betas anticipadas Pro</b><span>PC y Android antes que nadie</span></span></a>
    <a class="comm-event" href="/app/membresias">${lic("star",19)}<span><b>Voto de la próxima función</b><span>Solo VREK Pro decide</span></span></a>
-   <a class="comm-event" href="/app/comunidad">${lic("gift",19)}<span><b>Comunidad Fan y Pro</b><span>General, Recomendaciones y canal privado</span></span></a>
+   <a class="comm-event" href="/app/comunidad">${lic("gift",19)}<span><b>Comunidad Fan y Pro</b><span>Todas las secciones y Sala Pro</span></span></a>
   </section>
   ${pro?"":`<section class="comm-upgrade"><h3>${effTier==="fan"?'Brilla como <span class="pro-name">Pro</span>':"Entra a la comunidad"}</h3>
-   <p>${effTier==="fan"?"Nombre dorado animado, canal privado, betas y voto en lo que viene.":"Con Fan publicas en General y Recomendaciones. Con Pro, además, nombre dorado y canal privado."}</p>
+   <p>${effTier==="fan"?"Nombre dorado animado, canal privado, betas y voto en lo que viene.":"Con Fan publicas en Feed, Palomitas y demás secciones. Con Pro, además, nombre dorado y canal privado."}</p>
    <a class="mem-cta red" href="/app/membresias">${effTier==="fan"?"Quiero VREK Pro":"Ver membresías"} ${lic("zap",17)}</a></section>`}
  </aside>`;
  const storyPeople=authors.slice(0,7);
@@ -4908,11 +4906,11 @@ function communityHTML(){
    <span class="comm-live" id="comm-status">${commState.msgs===null&&canRead?"Cargando…":"<i></i>En vivo"}</span></div>`;
  const lockBox=(icon,title,body,ctas)=>`<div class="comm-empty"><div class="big">${lic(icon,36)}</div><h2>${title}</h2><p>${body}</p><div class="mem-cta-row" style="justify-content:center">${ctas}</div></div>`;
  let main;
- if(!user)main=lockBox("users","La comunidad es de la casa","Crea tu cuenta gratis y súmate con VREK Fan para publicar en General y Recomendaciones. Con Pro entras además al canal privado, con tu nombre dorado animado.",`<a class="mem-cta red" href="/cuenta/registro">Crear cuenta</a><a class="mem-cta ghost" href="/app/membresias" style="color:#fff">Ver membresías</a>`);
+ if(!user)main=lockBox("users","La comunidad es de la casa","Crea tu cuenta gratis y súmate con VREK Fan para publicar en Feed, Palomitas y demás secciones. Con Pro entras además al canal privado, con tu nombre dorado animado.",`<a class="mem-cta red" href="/cuenta/registro">Crear cuenta</a><a class="mem-cta ghost" href="/app/membresias" style="color:#fff">Ver membresías</a>`);
  else if(commState.error)main=lockBox("users","No pudimos abrir la comunidad",esc(commState.error),`<button type="button" class="mem-cta red" data-comm-retry>Reintentar</button><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else if(commState.channels===null)main=`<div class="comm-skel" aria-label="Abriendo la comunidad">${[0,1,2].map(()=>`<div class="sk"><i class="av"></i><div class="lines"><i style="width:38%;height:15px"></i><i style="width:92%;height:14px"></i><i style="width:64%;height:14px"></i></div></div>`).join("")}</div>`;
  else if(commState.access?.blocked)main=lockBox("lock","Tu acceso está pausado","Si crees que es un error, escríbenos por Soporte y lo revisamos contigo.",`<a class="mem-cta red" href="/app/config/soporte">Ir a Soporte</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
- else if(!canRead)main=lockBox("lock",ch.min==="pro"?'Este canal es <span class="pro-name">solo Pro</span>':"Este canal es para Fan y Pro",ch.min==="pro"?"El canal privado Pro es donde se habla de betas y de lo que viene, con el nombre dorado animado. Sube a VREK Pro y entra directo.":"Con VREK Fan entras a la comunidad básica: General y Recomendaciones, con tu insignia Fan en cada publicación.",`<a class="mem-cta red" href="/app/membresias">${ch.min==="pro"?"Quiero VREK Pro":"Quiero VREK Fan"}</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
+ else if(!canRead)main=lockBox("lock",ch.min==="pro"?'Este canal es <span class="pro-name">solo Pro</span>':"Este canal es para Fan y Pro",ch.min==="pro"?"El canal privado Pro es donde se habla de betas y de lo que viene, con el nombre dorado animado. Sube a VREK Pro y entra directo.":"Con VREK Fan entras a la comunidad básica: Feed, Palomitas y demás secciones, con tu insignia Fan en cada publicación.",`<a class="mem-cta red" href="/app/membresias">${ch.min==="pro"?"Quiero VREK Pro":"Quiero VREK Fan"}</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else main=`<section class="comm-composer-card"><form class="comm-composer" id="comm-form">${me?avatarHTML(me):`<div class="avatar">${lic("user",24)}</div>`}
    <div class="grow"><textarea name="body" maxlength="600" required rows="1" placeholder="¿Qué tienes en mente, ${esc((me?.name||"").split(" ")[0]||"cineasta")}?" aria-label="Tu publicación"></textarea>
    <div class="comm-reply-bar" id="comm-reply-bar" hidden></div></div>
@@ -4950,7 +4948,7 @@ function plusStudioHTML(){
    <p class="plus-note">Se aplica en tu próximo Inicio${plus?' · <a href="/app" style="color:var(--vrek-accent2);font-weight:900">verlo ahora →</a>':""}.</p></article>
  </div>
  <div class="plus-studio" style="grid-template-columns:1fr 1fr">
-  <article class="plus-card ${hasTier("fan")?"":"locked"}"><div class="ic">${memIcon("heart",24)}</div><h3>Comunidad Fan ${lock("fan")}</h3><p>Con Fan entras a la comunidad básica: canales General y Recomendaciones, con tu insignia en cada mensaje.</p>
+  <article class="plus-card ${hasTier("fan")?"":"locked"}"><div class="ic">${memIcon("heart",24)}</div><h3>Comunidad Fan ${lock("fan")}</h3><p>Con Fan entras a la comunidad básica: canales Feed, Palomitas y demás secciones, con tu insignia en cada mensaje.</p>
    <a class="mem-cta ${hasTier("fan")?"red":"ghost"}" href="/app/comunidad" ${hasTier("fan")?"":'style="color:#fff"'}>${hasTier("fan")?"Entrar a la comunidad":"Conocer la comunidad"}</a></article>
   <article class="plus-card ${pro?"":"locked"}"><div class="ic">${memIcon("crown",24)}</div><h3><span class="pro-name">Nombre dorado Pro</span> ${lock("pro")}</h3><p>Tu nombre brilla dorado y animado en tu perfil, la comunidad y los créditos. Más canal privado Pro, betas y voto.</p>
    <p style="font-size:22px;margin:0 0 16px"><span class="pro-name">${esc(profile()?.name||"Tu nombre")}</span> <span class="tier-badge pro">VREK Pro</span></p>
@@ -4962,12 +4960,12 @@ function membershipHTML(){
   const user=state.user, pro=vrekTier==="pro"||isAdminAccount();
   const plans=[
    {id:"plus",name:"VREK+",price:1,img:"/assets/vrek-plus.jpg",icon:"zap",tag:"Lo esencial para ver todo limpio, sin interrupciones.",feats:["Sin anuncios en web, iOS, PC y Android","Temas de colores para toda la web","Avatares exclusivos Plus","Portada de Inicio a tu gusto","Cancela cuando quieras"]},
-   {id:"fan",name:"VREK Fan",price:3,img:"/assets/vrek-fan.jpg",icon:"star",tag:"Para quien vive en VREK y quiere que se note.",feats:["Todo lo de VREK+","Comunidad básica: General y Recomendaciones","Insignia Fan en tu perfil y mensajes","Tu nombre en los créditos de apoyo"],featured:true},
+   {id:"fan",name:"VREK Fan",price:3,img:"/assets/vrek-fan.jpg",icon:"star",tag:"Para quien vive en VREK y quiere que se note.",feats:["Todo lo de VREK+","Comunidad básica: Feed, Palomitas y demás secciones","Insignia Fan en tu perfil y mensajes","Tu nombre en los créditos de apoyo"],featured:true},
    {id:"pro",name:"VREK Pro",price:5,img:"/assets/vrek-pro.jpg",icon:"crown",tag:"Lo primero, antes que nadie. Y tu voto cuenta.",feats:["Todo lo de VREK Fan","Nombre dorado animado en toda VREK","Canal privado Pro + tema y avatar Oro","Betas antes que nadie y voto"]}
   ];
   const yes=`<span class="yes" aria-label="Incluido">${memIcon("check",21)}</span>`;
   const no=`<span class="no" aria-label="No incluido">${memIcon("x",18)}</span>`;
-  const cmp=[["Sin anuncios en todas las plataformas",1,1,1],["Temas, avatares Plus y portada a tu gusto",1,1,1],["Comunidad básica (General y Recomendaciones)",0,1,1],["Insignia en tu perfil y mensajes",0,1,1],["Nombre en créditos de apoyo",0,1,1],["Nombre dorado animado + canal privado Pro",0,0,1],["Tema y avatar Oro exclusivos",0,0,1],["Betas antes que nadie y voto",0,0,1],["Cancela cuando quieras",1,1,1]];
+  const cmp=[["Sin anuncios en todas las plataformas",1,1,1],["Temas, avatares Plus y portada a tu gusto",1,1,1],["Comunidad básica (Feed, Palomitas y demás secciones)",0,1,1],["Insignia en tu perfil y mensajes",0,1,1],["Nombre en créditos de apoyo",0,1,1],["Nombre dorado animado + canal privado Pro",0,0,1],["Tema y avatar Oro exclusivos",0,0,1],["Betas antes que nadie y voto",0,0,1],["Cancela cuando quieras",1,1,1]];
   const faq=[
    ["¿Cómo se activa mi membresía?","Paga en Ko-fi con el mismo correo de tu cuenta VREK y se activa sola, sin anuncios, en web, iOS, PC y Android. Si pagaste con otro correo, reclámala abajo con el ID de transacción de tu recibo."],
    ["¿Qué métodos de pago aceptan?","PayPal y tarjeta, a través de Ko-fi. VREK nunca ve ni guarda los datos de tu tarjeta."],
