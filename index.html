@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="es">
 <head>
+<meta name="vrek-build" content="2026.12.28-0427"><meta http-equiv="Cache-Control" content="no-store">
+<script>/* Auto-actualización: si hay versión nueva, recarga sola una vez (sesión intacta). */
+(()=>{const B="2026.12.28-0427";window.__vrekBuild=B;
+const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
+document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);
+const check=async()=>{try{const r=await fetch("/index.html?__check="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text();const m=t.match(/name="vrek-build" content="([^"]+)"/);if(m&&m[1]!==B&&sessionStorage.getItem("vrek-upd")!==m[1]){sessionStorage.setItem("vrek-upd",m[1]);const u=new URL(location.href);u.searchParams.set("v",m[1]);location.replace(u.toString());}}catch(e){}};
+setTimeout(check,2500);setInterval(check,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style id="vrek-press-css">html{-webkit-tap-highlight-color:transparent}button,a,[role=button],[data-action],[data-app-action],input[type=submit],input[type=button],label,summary{touch-action:manipulation}.vrek-press{transform:scale(.94)!important;filter:brightness(1.35)!important;transition:transform .03s ease-out,filter .03s ease-out!important}.vrek-press-soft{transform:scale(.985)!important;filter:brightness(1.18)!important;transition:transform .03s ease-out,filter .03s ease-out!important}@media(prefers-reduced-motion:reduce){.vrek-press,.vrek-press-soft{transform:none!important}}</style>
