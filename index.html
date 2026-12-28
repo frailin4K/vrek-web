@@ -1989,7 +1989,7 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-rail{position:sticky;top:88px;display:grid;gap:18px;max-height:calc(100vh - 104px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;min-width:0}.comm-rail>*{min-width:0;max-width:100%;width:100%}
 .comm-rail::-webkit-scrollbar{display:none}
 .comm-card,.comm-profile,.comm-stories,.comm-composer-card,.comm-post,.comm-empty{background:#1b1b21;border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
-.comm-card{padding:18px;animation:commIn .55s both}.comm-page .comm-rail .comm-card,.comm-page .comm-profile{padding:18px}.comm-page .comm-menu{padding:14px 12px}#view-app .comm-page .comm-card,#view-app .comm-page .comm-profile{padding:18px}#view-app .comm-page .comm-menu{padding:14px 12px}#view-app .comm-page .comm-stories{padding:18px 20px}#view-app .comm-page .comm-composer-card{padding:16px 18px 12px}#view-app .comm-page .comm-upgrade{padding:20px}#view-app .comm-page .comm-center{padding:0}
+.comm-card{padding:18px;animation:commIn .55s both}.comm-page .comm-rail .comm-card,.comm-page .comm-profile{padding:18px}.comm-page .comm-menu{padding:14px 12px}#view-app .comm-page .comm-card,#view-app .comm-page .comm-profile{padding:18px}#view-app .comm-page .comm-menu{padding:14px 12px}#view-app .comm-page .comm-stories{padding:24px 20px 20px}#view-app .comm-page .comm-composer-card{padding:16px 18px 12px}#view-app .comm-page .comm-upgrade{padding:20px}#view-app .comm-page .comm-center{padding:0}
 .comm-card h3{margin:0 0 12px;font-size:16.5px;display:flex;align-items:center;gap:8px}
 .comm-card h3 .more{margin-left:auto;color:#8e8e96}
 /* Izquierda: perfil + menú + canales */
@@ -2016,13 +2016,13 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-foot{color:#77777f;font-size:12px;line-height:1.7;padding:0 8px}
 /* Centro: historias */
 .comm-center{display:grid;gap:18px;min-width:0}
-.comm-stories{display:flex;gap:22px;padding:20px 24px;overflow-x:auto;scrollbar-width:none;animation:commIn .5s both;justify-content:flex-start;align-items:flex-start;text-align:center}
+.comm-stories{display:flex;gap:22px;padding:24px 24px 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;animation:commIn .5s both;justify-content:flex-start;align-items:flex-start;text-align:center}
 .comm-stories::-webkit-scrollbar{display:none}
 .comm-story{flex:0 0 auto;width:78px;text-align:center;background:none;border:0;color:#e8e8e2;font:inherit;cursor:pointer;padding:0}
 .comm-story .ring{width:72px;height:72px;margin:0 auto!important;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#e50914,#ff7a18,#ffd60a,#0a84ff,#e50914);display:grid;place-items:center;transition:transform .2s}
 .comm-story:hover .ring{transform:scale(1.06) rotate(-2deg)}
 .comm-story .ring .in{width:100%;height:100%;margin:0!important;border-radius:50%;overflow:hidden;border:3px solid #1b1b21;display:flex;align-items:center;justify-content:center;background:#2a2a31;color:#fff;line-height:0}.comm-story .ring .in>svg,.comm-story .ring .in>img{display:block;margin:auto;flex:0 0 auto}.comm-story .ring .in>.avatar{width:100%;height:100%;margin:0;display:flex;align-items:center;justify-content:center}.comm-story .ring .in>.avatar>svg,.comm-story .ring .in>.avatar>img{display:block;margin:auto}
-.comm-story .ring img{border-radius:50%}
+.comm-story .ring img{border-radius:50%}.comm-story .ring img.pro-img{object-position:82% center}
 .comm-story.me .ring{background:#33333b;position:relative}
 .comm-story .plus{position:absolute;right:1px;bottom:3px;z-index:2;width:24px;height:24px;margin:0!important;border-radius:50%;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid #1b1b21;line-height:0}.comm-story .plus>svg{display:block;margin:auto}
 .comm-story>span:last-child{display:block;margin-top:8px;font-size:12.5px;color:#c9c9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;width:100%}
@@ -2146,8 +2146,8 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
  .comm-page{height:100dvh;overflow:hidden;padding:76px 0 0;box-sizing:border-box}
  .comm-shell{height:100%;box-sizing:border-box;padding-top:24px;padding-bottom:24px}
  .comm-layout{height:100%;min-height:0}
- .comm-rail{position:static;top:auto;height:100%;max-height:none;overflow:hidden;align-content:start;gap:14px}
- .comm-center{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-content:start;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+ .comm-rail{position:static;top:auto;height:100%;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;align-content:start;gap:14px;padding-bottom:6px}.comm-rail::-webkit-scrollbar{display:none}
+ .comm-center{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-content:start;padding:6px 4px 28px 0;scroll-padding-top:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
  .comm-center::-webkit-scrollbar{width:6px}.comm-center::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}.comm-center::-webkit-scrollbar-track{background:transparent}
  .comm-rail .comm-card,.comm-rail .comm-profile{padding:15px}.comm-rail .comm-menu{padding:11px 10px}.comm-menu a,.comm-menu button{padding:9px 12px}.comm-menu h4{margin-top:13px}.comm-stats{margin-top:13px}.comm-event{padding:9px 2px}.comm-upgrade{padding:16px}
 }
@@ -4902,7 +4902,7 @@ function communityHTML(){
    <button type="button" class="comm-story me" data-comm-story-me><span class="ring"><span class="in">${user&&me?avatarHTML(me):lic("user",30)}</span><span class="plus">${lic("plus",15)}</span></span><span>Tu historia</span></button>
    ${storyPeople.length?storyPeople.map(m=>`<button type="button" class="comm-story" data-comm-story="${esc(m.name)}"><span class="ring"><span class="in">${commAvatar(m)}</span></span><span>${esc(m.name.split(" ")[0])}</span></button>`).join("")
     :channels.map(c=>`<button type="button" class="comm-story" data-comm-chan="${esc(c.id)}"><span class="ring"><span class="in">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",30)}</span></span><span>${esc(c.name)}</span></button>`).join("")}
-   <button type="button" class="comm-story" data-comm-chan="${esc(channels[channels.length-1].id)}"><span class="ring"><span class="in"><img src="/assets/vrek-pro.jpg" alt=""></span></span><span>Pro</span></button>
+   <button type="button" class="comm-story" data-comm-chan="${esc(channels[channels.length-1].id)}"><span class="ring"><span class="in"><img class="pro-img" src="/assets/vrek-pro.jpg" alt=""></span></span><span>Pro</span></button>
   </section>`;
  const tabs=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="comm-tabs" role="tablist">${channels.map(c=>`<button type="button" role="tab" aria-selected="${String(c.id)===String(ch.id)}" class="comm-tab ${String(c.id)===String(ch.id)?"on":""}" data-comm-chan="${esc(c.id)}">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",16)}${esc(c.name)}</button>`).join("")}</div>
    <span class="comm-live" id="comm-status">${commState.msgs===null&&canRead?"Cargando…":"<i></i>En vivo"}</span></div>`;
