@@ -2125,6 +2125,29 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
 .comm-event span{color:#8e8e96;font-size:12.5px;min-width:0}
 .comm-upgrade{background:linear-gradient(150deg,rgba(255,190,0,.18),rgba(229,9,20,.13) 60%,#1b1b21);border:1px solid rgba(255,200,40,.32);border-radius:18px;padding:20px;animation:commIn .55s .14s both}
 .comm-upgrade h3{margin:0 0 8px;font-size:19px}.comm-upgrade p{color:#e3e3dc;line-height:1.55;font-size:14.5px;margin:0 0 16px}
+.comm-act.save.on{color:#ffd60a}.comm-act.save.on .lic{fill:#ffd60a}
+.comm-menu .sep{height:1px;background:rgba(255,255,255,.08);margin:8px 6px}
+.comm-menu button.on{background:linear-gradient(90deg,#e50914,#b00610);color:#fff;box-shadow:0 10px 24px rgba(229,9,20,.35)}
+.comm-pending{display:flex;gap:12px;align-items:center;margin-top:12px;background:#232329;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
+.comm-pending img{width:84px;height:60px;object-fit:cover;border-radius:10px}
+.comm-pending b{font-size:13.5px;display:block}.comm-pending span{color:#8e8e96;font-size:12.5px}
+.comm-media.one img{height:auto;max-height:520px;cursor:zoom-in}
+.comm-comments{margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:grid;gap:12px}
+.comm-comment{display:flex;gap:10px}.comm-comment .avatar{width:34px;height:34px}
+.comm-comment .bubble{background:#232329;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.5;min-width:0}
+.comm-comment .bubble b{display:block;font-size:13px}
+.comm-person{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.comm-person .unread{margin-left:auto;background:#e50914;color:#fff;font-size:11px;font-weight:950;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+.comm-empty-mini{color:#8e8e96;font-size:13.5px;line-height:1.6;padding:8px 2px}
+.comm-event .go{margin-left:auto;flex:0 0 auto;background:rgba(229,9,20,.15);color:#ff8a92;border:1px solid rgba(229,9,20,.4);border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
+.comm-event .go.on{background:#e50914;color:#fff}
+.comm-sort select{background:#1b1b21;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px;font-weight:800}
+.comm-story .ring.vrek{background:conic-gradient(from 210deg,#e50914,#ff5964,#e50914)}
+.comm-dm-list{display:grid;gap:10px;max-height:46vh;overflow-y:auto;padding:4px 2px}
+.comm-dm{max-width:82%;padding:10px 14px;border-radius:16px;background:#232329;line-height:1.5;font-size:14.5px;justify-self:start;word-break:break-word}
+.comm-dm.me{background:#e50914;color:#fff;justify-self:end}
+.comm-dm small{display:block;opacity:.65;font-size:11px;margin-top:4px}
+.comm-story-view img{width:100%;max-height:56vh;object-fit:cover;border-radius:16px;display:block;background:#232329}
 @media(max-width:1240px){.comm-layout{grid-template-columns:238px minmax(0,1fr)}.comm-rail.right{display:none}}
 @media(max-width:860px){
  .comm-page{padding:64px 0 96px}
@@ -4554,7 +4577,8 @@ const COMM_LOCKED=[
  {id:"pro",slug:"pro",name:"Sala Pro",desc:"Privado · solo VREK Pro",min:"pro",icon:"♛",canAccess:false}];
 let commState={uid:null,access:null,channels:null,channelId:null,msgs:null,
  error:"",msgError:"",loading:false,loadingMore:false,hasMore:false,
- replyTo:null,sending:false,gen:0};
+ replyTo:null,sending:false,gen:0,stories:null,threads:null,events:null,
+ savedView:false,pendingImage:null,sort:"recent",msgTab:"principal",openComments:new Set()};
 const commRows=(data,keys)=>{if(Array.isArray(data))return data;
  if(data&&typeof data==="object"){for(const k of keys)if(Array.isArray(data[k]))return data[k];
   return [data];}return[];};
@@ -4624,6 +4648,8 @@ function commNormMsg(m){
   replyName:String(m.reply_to_name||m.reply_author_name||""),
   replyBody:String(m.reply_to_body||m.reply_body||""),
   mine:commBool(m,["is_mine","mine","is_own"])??(m.user_id?m.user_id===state.user?.id:false),
+  userId:m.user_id||null,imagePath:deleted?null:(m.image_path||null),
+  saved:!!m.saved,replyCount:Number(m.reply_count)||0,
   reactions:deleted?[]:commNormReactions(m)};}
 const commAvatar=m=>/^https?:\/\//i.test(m.avatar)
  ?`<div class="avatar"><img src="${esc(m.avatar)}" alt=""></div>`
@@ -4634,8 +4660,14 @@ async function commLoad(){
  const uid=state.user?.id;if(!uid||commState.loading)return;
  commState.uid=uid;commState.loading=true;commState.error="";const gen=++commState.gen;
  try{
-  const[accessData,channelsData]=await Promise.all([
-   commRpc("community_my_access"),commRpc("community_list_channels")]);
+  const[accessData,channelsData,storiesData,threadsData,eventsData]=await Promise.all([
+   commRpc("community_my_access"),commRpc("community_list_channels"),
+   commRpc("community_list_stories").catch(()=>[]),
+   commRpc("community_dm_threads").catch(()=>[]),
+   commRpc("community_list_events").catch(()=>[])]);
+  commState.stories=commRows(storiesData,["stories"]);
+  commState.threads=commRows(threadsData,["threads"]);
+  commState.events=commRows(eventsData,["events"]);
   if(gen!==commState.gen||state.user?.id!==uid)return;
   commState.access=commNormAccess(accessData);
   commState.channels=commRows(channelsData,["channels"]).map(commNormChannel)
@@ -4680,53 +4712,216 @@ const commAgo=at=>{if(!at)return"";const d=(Date.now()-new Date(at))/1e3;if(!(d>
  if(d<604800)return Math.floor(d/86400)+" d";
  return new Date(at).toLocaleDateString("es-DO",{day:"numeric",month:"short"});};
 const commHandle=name=>"@"+String(name||"miembro").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"").slice(0,18);
-const COMM_MEDIA=[["/assets/vrek-fan.jpg","/assets/vrek-plus.jpg"],["/assets/vrek-pro.jpg","/assets/vrek-membresias-hero-azul.jpg"],["/assets/inicio.jpg","/assets/categoria.jpg"],["/assets/app-pc.jpg","/assets/app-android.jpg"]];
+const commImgCache=new Map();
+async function commResolveImages(){
+ if(!state.user)return;
+ const paths=[...new Set([...document.querySelectorAll("[data-comm-img]")].map(el=>el.dataset.commImg).filter(Boolean))];
+ const need=paths.filter(x=>!commImgCache.has(x));
+ if(need.length){try{
+   const{data,error}=await sb.storage.from("community-images").createSignedUrls(need,3600);
+   if(error)throw error;
+   for(const r of data||[])if(r?.signedUrl&&r.path)commImgCache.set(r.path,r.signedUrl);
+  }catch(e){console.warn("community-images",e);}}
+ document.querySelectorAll("[data-comm-img]").forEach(el=>{
+  const u=commImgCache.get(el.dataset.commImg);if(u&&el.src!==u)el.src=u;});}
+async function commUploadImage(file){
+ if(!state.user)throw new Error("Inicia sesión para subir imágenes.");
+ const bad=chatImageError(file);if(bad)throw new Error(bad);
+ const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,10);
+ const path=`${state.user.id}/${Date.now()}-${id}.${CHAT_IMG_EXT[file.type]}`;
+ const{error}=await sb.storage.from("community-images").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+ if(error)throw error;return path;}
+async function commRefreshSide(){
+ const[st,th,ev]=await Promise.all([
+  commRpc("community_list_stories").catch(()=>commState.stories||[]),
+  commRpc("community_dm_threads").catch(()=>commState.threads||[]),
+  commRpc("community_list_events").catch(()=>commState.events||[])]);
+ commState.stories=commRows(st,["stories"]);commState.threads=commRows(th,["threads"]);
+ commState.events=commRows(ev,["events"]);
+ if(document.querySelector(".comm-page"))renderApp();}
+function commStoryDialog(){
+ if(!state.user){toast("Crea tu cuenta y súmate con VREK Fan para subir historias.",true);return;}
+ if(tierRank(commEffTier())<tierRank("fan")&&!isAdminAccount()){
+  openDialog(`<h2 style="font-size:27px">Historias Fan y Pro</h2><p class="muted" style="margin:12px 0 22px;line-height:1.6">Con VREK Fan subes tu historia por 24 horas y ves las de la comunidad.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" data-action="dialog-close">Ahora no</button><a class="btn red" href="/app/membresias">Ver membresías</a></div>`);return;}
+ openDialog(`<h2 style="font-size:27px">Tu historia</h2>
+  <p class="muted" style="margin:10px 0 16px">Se ve por 24 horas para la comunidad Fan y Pro.</p>
+  <form id="comm-story-form"><div class="field"><label for="comm-story-body">Texto</label>
+  <input class="input" id="comm-story-body" name="body" maxlength="300" autocomplete="off" placeholder="¿Qué estás viendo?"></div>
+  <div class="field" style="margin-top:12px"><label for="comm-story-file">Imagen (opcional)</label>
+  <input class="input" id="comm-story-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+  <button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button>
+  <button class="btn red" type="submit">Subir historia</button></div></form>`);
+ $("#comm-story-form").onsubmit=async e=>{e.preventDefault();
+  const body=String(new FormData(e.target).get("body")||"").trim();
+  const file=e.target.querySelector('input[type=file]').files[0]||null;
+  if(!body&&!file){toast("Escribe algo o elige una imagen.",true);return;}
+  const btn=e.submitter;busy(btn);
+  try{const imagePath=file?await commUploadImage(file):null;
+   const p=profile();
+   await commRpc("community_post_story",{p_body:body,p_image_path:imagePath,
+    p_profile_id:p&&p.id!=="guest"&&!p.is_kids?p.id:null});
+   closeDialog();toast("Historia subida. Se ve por 24 horas.");
+   await commRefreshSide();}
+  catch(err){fail(err);}finally{busy(btn,false);}};}
+function commStoryView(userId){
+ const list=(commState.stories||[]).filter(x=>String(x.user_id)===String(userId));
+ if(!list.length)return;
+ const first=list[0],isVrek=first.author_tier==="admin";
+ openDialog(`<div class="comm-story-view"><h2 style="font-size:24px">${isVrek?"VREK":esc(first.author_display_name)}</h2>
+  <div style="display:grid;gap:18px;margin-top:14px">${list.map(x=>`<article>
+   ${x.image_path?`<img data-comm-img="${esc(x.image_path)}" alt="">`:""}
+   ${x.body?`<p style="line-height:1.6;margin:10px 0 0">${esc(x.body)}</p>`:""}
+   <p class="muted" style="font-size:12.5px;margin-top:6px">hace ${esc(commAgo(x.created_at))}${x.is_own?` · <button type="button" class="link-btn" data-comm-story-del="${esc(x.id)}">Borrar</button>`:""}</p>
+  </article>`).join("")}</div>
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn red" data-action="dialog-close">Cerrar</button></div></div>`);
+ commResolveImages();
+ document.querySelectorAll("[data-comm-story-del]").forEach(b=>b.onclick=async()=>{
+  try{await commRpc("community_delete_story",{p_story_id:b.dataset.commStoryDel});
+   closeDialog();toast("Historia borrada.");await commRefreshSide();}
+  catch(err){fail(err);}});}
+async function commDmDialog(userId,name,avatar){
+ if(!state.user)return;
+ openDialog(`<h2 style="font-size:24px">${esc(name||"Mensaje")}</h2>
+  <div class="comm-dm-list" id="comm-dm-list"><p class="muted">Cargando…</p></div>
+  <form id="comm-dm-form" style="display:flex;gap:10px;margin-top:14px">
+   <input class="input" name="body" maxlength="1000" required autocomplete="off" placeholder="Escribe un mensaje…" style="flex:1">
+   <button class="btn red" type="submit">Enviar</button></form>`);
+ const paint=rows=>{const box=$("#comm-dm-list");if(!box)return;
+  box.innerHTML=rows.length?rows.map(d=>`<div class="comm-dm${d.mine?" me":""}">${esc(d.body)}<small>${esc(commAgo(d.created_at))}</small></div>`).join("")
+   :`<p class="muted">Todavía no se han escrito. Salúdalo.</p>`;
+  box.scrollTop=box.scrollHeight;};
+ try{paint(commRows(await commRpc("community_dm_messages",{p_user:userId}),["messages"]));}
+ catch(err){const box=$("#comm-dm-list");if(box)box.innerHTML=`<p class="muted">${esc(err?.message||"No se pudieron cargar los mensajes.")}</p>`;}
+ const f=$("#comm-dm-form");if(!f)return;
+ f.onsubmit=async e=>{e.preventDefault();
+  const inp=f.querySelector("input"),body=inp.value.trim();if(!body)return;
+  const btn=e.submitter;busy(btn);
+  try{await commRpc("community_dm_send",{p_to_user:userId,p_body:body});
+   inp.value="";paint(commRows(await commRpc("community_dm_messages",{p_user:userId}),["messages"]));
+   commState.threads=commRows(await commRpc("community_dm_threads").catch(()=>commState.threads||[]),["threads"]);}
+  catch(err){fail(err);}finally{busy(btn,false);inp.focus();}};}
+function commEventDialog(){
+ openDialog(`<h2 style="font-size:27px">Crear evento</h2>
+  <p class="muted" style="margin:10px 0 16px">Para la comunidad Fan y Pro: maratón, debate, estreno…</p>
+  <form id="comm-event-form">
+  <div class="field"><label for="comm-event-title">Título</label>
+  <input class="input" id="comm-event-title" name="title" required minlength="3" maxlength="90" placeholder="Ej.: Maratón de terror el viernes"></div>
+  <div class="field" style="margin-top:12px"><label for="comm-event-desc">Descripción</label>
+  <input class="input" id="comm-event-desc" name="description" maxlength="300" placeholder="Qué, dónde y a qué hora"></div>
+  <div class="field" style="margin-top:12px"><label for="comm-event-when">Fecha y hora</label>
+  <input class="input" id="comm-event-when" name="when" type="datetime-local" required></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+  <button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button>
+  <button class="btn red" type="submit">Crear evento</button></div></form>`);
+ $("#comm-event-form").onsubmit=async e=>{e.preventDefault();
+  const fd=new FormData(e.target),btn=e.submitter;busy(btn);
+  try{await commRpc("community_create_event",{p_title:String(fd.get("title")||"").trim(),
+    p_description:String(fd.get("description")||"").trim(),
+    p_starts_at:new Date(fd.get("when")).toISOString()});
+   closeDialog();toast("Evento creado.");await commRefreshSide();}
+  catch(err){fail(err);}finally{busy(btn,false);}};}
+function commPostMenu(m){
+ const mine=m.mine||isAdminAccount();
+ openDialog(`<h2 style="font-size:24px">Publicación de ${esc(m.name)}</h2>
+  <div style="display:grid;gap:10px;margin-top:16px">
+  <button type="button" class="btn ghost" data-comm-menu-share>Compartir</button>
+  <button type="button" class="btn ghost" data-comm-menu-save>${m.saved?"Quitar de guardados":"Guardar"}</button>
+  ${m.mine?`<button type="button" class="btn ghost" data-comm-menu-edit>Editar</button>
+  <button type="button" class="btn ghost" data-comm-menu-delete>Eliminar</button>`:""}
+  ${m.mine?"":`<button type="button" class="btn ghost" data-comm-menu-report>Reportar</button>`}
+  <button type="button" class="btn red" data-action="dialog-close">Cerrar</button></div>`);
+ const q=sel=>document.querySelector(sel);
+ if(q("[data-comm-menu-share]"))q("[data-comm-menu-share]").onclick=()=>{closeDialog();commShare(m);};
+ if(q("[data-comm-menu-save]"))q("[data-comm-menu-save]").onclick=()=>{closeDialog();commToggleSave(m);};
+ if(q("[data-comm-menu-report]"))q("[data-comm-menu-report]").onclick=()=>commReport(m.id);
+ if(q("[data-comm-menu-edit]"))q("[data-comm-menu-edit]").onclick=()=>{
+  openDialog(`<h2 style="font-size:24px">Editar publicación</h2>
+   <form id="comm-edit-form"><div class="field"><label for="comm-edit-body">Texto</label>
+   <textarea class="input" id="comm-edit-body" name="body" rows="4" maxlength="2000" required>${esc(m.body)}</textarea></div>
+   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+   <button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button>
+   <button class="btn red" type="submit">Guardar</button></div></form>`);
+  $("#comm-edit-form").onsubmit=async e=>{e.preventDefault();
+   const body=String(new FormData(e.target).get("body")||"").trim();if(!body)return;
+   try{await commRpc("community_edit_message",{p_message_id:m.id,p_body:body});
+    m.body=body;closeDialog();commPaintMsgs(false);toast("Publicación editada.");}
+   catch(err){fail(err);}};};
+ if(q("[data-comm-menu-delete]"))q("[data-comm-menu-delete]").onclick=async()=>{
+  try{await commRpc("community_delete_message",{p_message_id:m.id});
+   commState.msgs=(commState.msgs||[]).filter(x=>String(x.id)!==String(m.id));
+   closeDialog();commPaintMsgs(false);toast("Publicación eliminada.");}
+  catch(err){fail(err);}};}
+function commShare(m){
+ const url=location.origin+"/app/comunidad#post-"+m.id;
+ const text=m.name+" en la Comunidad VREK: "+(m.body||"📷");
+ if(navigator.share)navigator.share({title:"Comunidad VREK",text,url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text+" "+url)
+  .then(()=>toast("Copiado para compartir."),()=>toast(url));}
+async function commToggleSave(m){
+ const before=m.saved;m.saved=!m.saved;commPaintMsgs(false);
+ try{const data=await commRpc("community_toggle_save",{p_message_id:m.id});
+  const row=commRows(data,[])[0];if(row&&typeof row.saved==="boolean")m.saved=row.saved;
+  commPaintMsgs(false);toast(m.saved?"Guardado. Lo ves en Guardados.":"Quitado de guardados.");
+  if(commState.savedView&&!m.saved)commLoadSaved();}
+ catch(e){m.saved=before;commPaintMsgs(false);toast(e?.message||"No se pudo guardar.",true);}}
+async function commLoadSaved(){
+ try{commState.msgs=commRows(await commRpc("community_list_saved"),["messages"])
+   .map(commNormMsg).reverse();commState.msgError="";}
+ catch(e){commState.msgs=[];commState.msgError=e?.message||"No se pudieron cargar tus guardados.";}
+ commPaintMsgs(false);}
 function commMsgsHTML(){
  const ch=(commState.channels||[]).find(c=>String(c.id)===String(commState.channelId));
  const welcome=`<article class="comm-post" style="--i:0"><div class="comm-post-head"><div class="avatar"><img src="/assets/logo.png" alt=""></div>
-  <div class="grow"><div class="comm-who"><b>VREK</b><span class="comm-verified">${lic("badgeCheck",17,true)}</span><span class="comm-handle">@vrek · Fijado</span></div></div>
-  <button type="button" class="more" aria-label="Más">${lic("more",20)}</button></div>
+  <div class="grow"><div class="comm-who"><b>VREK</b><span class="comm-verified">${lic("badgeCheck",17,true)}</span><span class="comm-handle">@vrek · Fijado</span></div></div></div>
   <div class="comm-txt">${ch?.min==="pro"?"Bienvenido al canal privado Pro. Aquí se habla de betas, votos y lo que viene antes que nadie.":ch?.slug?.includes("recomend")?"Deja una recomendación que valga la pena y pide la próxima joya para ver hoy.":"Este es el punto de encuentro Fan y Pro de VREK. Cuenta qué estás viendo, sin spoilers feos."}</div>
-  <div class="comm-media"><img src="/assets/vrek-fan.jpg" alt="" loading="lazy"><img src="/assets/vrek-membresias-hero-azul.jpg" alt="" loading="lazy"></div>
-  <div class="comm-actions"><span class="comm-act">${lic("heart",18)} Me gusta</span><span class="comm-act">${lic("message",18)} Comentar</span><span class="comm-act">${lic("share",17)} Compartir</span><span class="comm-act save">${lic("bookmark",18)}</span></div></article>`;
+  <div class="comm-media"><img src="/assets/vrek-fan.jpg" alt="" loading="lazy"><img src="/assets/vrek-membresias-hero-azul.jpg" alt="" loading="lazy"></div></article>`;
  if(commState.msgs===null)return welcome+`<div class="comm-skel" aria-label="Cargando publicaciones">${[0,1,2].map(()=>`<div class="sk"><i class="av"></i><div class="lines"><i style="width:38%;height:15px"></i><i style="width:92%;height:14px"></i><i style="width:64%;height:14px"></i></div></div>`).join("")}</div>`;
  const byId=new Map(commState.msgs.map(m=>[String(m.id),m]));
  const replies=new Map();for(const m of commState.msgs)if(m.replyToId)replies.set(String(m.replyToId),(replies.get(String(m.replyToId))||0)+1);
  const more=commState.hasMore?`<button type="button" class="comm-loadmore" data-comm-more ${commState.loadingMore?"disabled":""}>${commState.loadingMore?"Cargando…":"Ver publicaciones anteriores"}</button>`:"";
  const err=commState.msgError?`<div class="comm-error">${esc(commState.msgError)} <button type="button" class="link-btn" data-comm-refresh>Reintentar</button></div>`:"";
- if(!commState.msgs.length)return welcome+err+`<div class="comm-empty"><div class="big">${lic("message",36)}</div><h2>Todavía no hay publicaciones</h2><p>Este canal está esperando su primera joya. Escribe arriba qué estás viendo y arranca la conversación.</p></div>`;
+ if(!commState.msgs.length)return (commState.savedView?"":welcome)+err+`<div class="comm-empty"><div class="big">${lic(commState.savedView?"bookmark":"message",36)}</div><h2>${commState.savedView?"Nada guardado todavía":"Todavía no hay publicaciones"}</h2><p>${commState.savedView?"Toca el marcador en cualquier publicación y queda aquí para ti.":"Este canal está esperando su primera joya. Escribe arriba qué estás viendo y arranca la conversación."}</p></div>`;
  const heart="❤️",flame="🔥";
- const rows=[...commState.msgs].reverse().map((m,i)=>{
+ let ordered=[...commState.msgs].reverse();
+ if(commState.sort==="likes")ordered.sort((a,b)=>
+  b.reactions.reduce((n,r)=>n+r.count,0)-a.reactions.reduce((n,r)=>n+r.count,0));
+ if(commState.sort==="comments")ordered.sort((a,b)=>(b.replyCount||0)-(a.replyCount||0));
+ const rows=ordered.map((m,i)=>{
   const parent=m.replyToId?byId.get(String(m.replyToId)):null;
   const quote=(parent||m.replyBody)?`<div class="comm-quote"><b>${esc(parent?.name||m.replyName||"Mensaje")}</b>${esc(parent?.body||m.replyBody)}</div>`:"";
   const rOf=e=>m.reactions.find(x=>x.emoji===e);
   const h=rOf(heart),f=rOf(flame);
   const extra=m.reactions.filter(r=>![heart,flame].includes(r.emoji)).map(r=>
    `<button type="button" class="comm-act${r.reacted?" on":""}" data-comm-react="${esc(m.id)}" data-emoji="${esc(r.emoji)}" aria-pressed="${r.reacted}">${esc(r.emoji)}${r.count?`<b>${r.count}</b>`:""}</button>`).join("");
-  const media=COMM_MEDIA[i%COMM_MEDIA.length];
   const actions=m.deleted?"":`<div class="comm-actions">
    <button type="button" class="comm-act heart${h?.reacted?" on":""}" data-comm-react="${esc(m.id)}" data-emoji="${heart}" aria-pressed="${!!h?.reacted}">${lic("heart",18,!!h?.reacted)}${h?.count?h.count+" ":""}Me gusta</button>
-   <button type="button" class="comm-act reply" data-comm-reply="${esc(m.id)}">${lic("message",18)}${replies.get(String(m.id))?replies.get(String(m.id))+" ":""}Comentar</button>
+   <button type="button" class="comm-act reply" data-comm-reply="${esc(m.id)}">${lic("message",18)}${(m.replyCount||replies.get(String(m.id))||0)?(m.replyCount||replies.get(String(m.id)))+" ":""}Comentar</button>
    <button type="button" class="comm-act share" data-comm-share="${esc(m.id)}">${lic("share",17)}Compartir</button>
    <button type="button" class="comm-act flame${f?.reacted?" on":""}" data-comm-react="${esc(m.id)}" data-emoji="${flame}" aria-pressed="${!!f?.reacted}" aria-label="Está duro">${lic("flame",18,!!f?.reacted)}${f?.count?`<b>${f.count}</b>`:""}</button>
    ${extra}
+   <button type="button" class="comm-act" data-comm-emoji-pick="${esc(m.id)}" aria-label="Más reacciones">${lic("smile",18)}</button>
    ${m.mine?"":`<button type="button" class="comm-act danger" data-comm-report="${esc(m.id)}" aria-label="Reportar">${lic("flag",16)}</button>`}
-   <span class="comm-act save" aria-hidden="true">${lic("bookmark",18)}</span>
+   <button type="button" class="comm-act save${m.saved?" on":""}" data-comm-save="${esc(m.id)}" aria-pressed="${!!m.saved}" aria-label="${m.saved?"Quitar de guardados":"Guardar"}">${lic("bookmark",18,!!m.saved)}</button>
   </div>`;
   const verified=m.tier?`<span class="comm-verified ${m.tier==="pro"?"pro":""}" title="${m.tier==="pro"?"VREK Pro":"VREK Fan"}">${lic("badgeCheck",17,true)}</span>`:"";
   const when=m.at?new Date(m.at).toLocaleDateString("es-DO",{day:"numeric",month:"short"})+" · "+commAgo(m.at):"";
   return`<article class="comm-post ${m.tier||""}" style="--i:${Math.min(i+1,10)}" data-comm-msg="${esc(m.id)}">
    <div class="comm-post-head">${commAvatar(m)}<div class="grow">
     <div class="comm-who"><b>${displayNameHTML(m.name,m.tier||"fan")}</b>${verified}${tierBadgeFor(m.tier)}${m.mine?'<span class="comm-you">Tú</span>':""}<span class="comm-handle">${esc(commHandle(m.name))}${when?" · "+esc(when):""}</span></div>
-   </div><button type="button" class="more" aria-label="Más">${lic("more",20)}</button></div>
-   ${quote}<div class="comm-txt">${esc(m.body)}</div>
-   ${m.deleted?"":`<div class="comm-media"><img src="${media[0]}" alt="" loading="lazy"><img src="${media[1]}" alt="" loading="lazy"></div>`}
-   ${actions}</article>`;}).join("");
- return welcome+err+rows+more;}
+   </div><button type="button" class="more" data-comm-menu="${esc(m.id)}" aria-label="Opciones de la publicación">${lic("more",20)}</button></div>
+   ${quote}${m.body?`<div class="comm-txt">${esc(m.body)}</div>`:""}
+   ${!m.deleted&&m.imagePath?`<div class="comm-media one"><img data-comm-img="${esc(m.imagePath)}" data-comm-zoom="${esc(m.imagePath)}" alt="Imagen de la publicación" loading="lazy"></div>`:""}
+   ${actions}
+   ${commState.openComments.has(String(m.id))?`<div class="comm-comments">
+     ${commState.msgs.filter(x=>String(x.replyToId)===String(m.id)).map(x=>`<div class="comm-comment">${commAvatar(x)}<div class="bubble"><b>${esc(x.name)}</b>${esc(x.body)}${x.imagePath?`<div class="comm-media one" style="margin-top:8px"><img data-comm-img="${esc(x.imagePath)}" alt="" loading="lazy"></div>`:""}</div></div>`).join("")||`<p class="comm-empty-mini">Sin comentarios cargados aquí todavía. Sé el primero con Comentar.</p>`}
+    </div>`:""}
+   </article>`;}).join("");
+ return (commState.savedView?"":welcome)+err+rows+(commState.savedView?"":more);}
 function commPaintMsgs(scrollBottom=false,keepBeforeId=null){
  const box=$("#comm-msgs");if(!box)return;
  const prevH=box.scrollHeight,prevTop=box.scrollTop;
- box.innerHTML=commMsgsHTML();
+ box.innerHTML=commMsgsHTML();commResolveImages();
  const st=$("#comm-status");
  if(st){st.innerHTML=commState.msgError?"Sin conexión":"";
   st.classList.toggle("local",!!commState.msgError);}
@@ -4773,19 +4968,26 @@ function communityHTML(){
  if(commState.uid!==(user?.id||null)){ /* otra cuenta en este equipo: nada heredado */
   commState={uid:user?.id||null,access:null,channels:null,channelId:null,msgs:null,
    error:"",msgError:"",loading:false,loadingMore:false,hasMore:false,
-   replyTo:null,sending:false,gen:commState.gen+1};}
+   replyTo:null,sending:false,gen:commState.gen+1,stories:null,threads:null,events:null,
+   savedView:false,pendingImage:null,sort:"recent",msgTab:"principal",openComments:new Set()};}
  const channels=user&&commState.channels?.length?commState.channels:COMM_LOCKED;
  const ch=channels.find(c=>String(c.id)===String(commState.channelId))||channels[0];
  const canRead=user&&commState.channels?.length?commCanAccess(ch):false;
  const effTier=commEffTier(),pro=tierRank(effTier)>=tierRank("pro")||isAdminAccount();
  setTimeout(()=>{
   if(user&&commState.channels===null&&!commState.loading)commLoad();
+  else if(user&&commState.savedView&&commState.msgs===null&&!commState.loading)commLoadSaved();
   else if(user&&canRead&&commState.msgs===null&&!commState.loading)commLoadMessages();
+  commResolveImages();
   document.querySelector(".comm-center")?.scrollTo(0,0);
   document.querySelectorAll("[data-comm-chan]").forEach(b=>b.onclick=()=>{
    if(String(commState.channelId)===String(b.dataset.commChan))return;
-   commState.channelId=b.dataset.commChan;commState.msgs=null;
+   commState.channelId=b.dataset.commChan;commState.msgs=null;commState.savedView=false;
    commState.hasMore=false;commState.replyTo=null;commState.msgError="";renderApp();});
+  const savedBtn=$("[data-comm-saved]");
+  if(savedBtn)savedBtn.onclick=()=>{commState.savedView=true;commState.msgs=null;renderApp();};
+  const sortSel=$("#comm-sort");
+  if(sortSel)sortSel.onchange=()=>{commState.sort=sortSel.value;commPaintMsgs(false);};
   const retry=$("[data-comm-retry]");
   if(retry)retry.onclick=()=>{commState.channels=null;commState.error="";renderApp();};
   const box=$("#comm-msgs");
@@ -4795,13 +4997,32 @@ function communityHTML(){
     if(react){commToggleReaction(react.dataset.commReact,react.dataset.emoji);return;}
     const reply=e.target.closest("[data-comm-reply]");
     if(reply){const m=(commState.msgs||[]).find(x=>String(x.id)===String(reply.dataset.commReply));
-     if(m){commState.replyTo={id:m.id,name:m.name,body:m.body};commPaintReply();
+     if(m){const k=String(m.id);
+      if(commState.openComments.has(k))commState.openComments.delete(k);
+      else commState.openComments.add(k);
+      commState.replyTo={id:m.id,name:m.name,body:m.body||"📷"};
+      commPaintMsgs(false);commPaintReply();
       $("#comm-form textarea")?.focus();}return;}
     const share=e.target.closest("[data-comm-share]");
     if(share){const m=(commState.msgs||[]).find(x=>String(x.id)===String(share.dataset.commShare));
-     const text=m?m.name+" en la Comunidad VREK: "+m.body:"Comunidad VREK";
-     if(navigator.share)navigator.share({title:"Comunidad VREK",text,url:location.href}).catch(()=>{});
-     else if(navigator.clipboard)navigator.clipboard.writeText(text+" "+location.href).then(()=>toast("Copiado para compartir."),()=>{});
+     if(m)commShare(m);return;}
+    const save=e.target.closest("[data-comm-save]");
+    if(save){const m=(commState.msgs||[]).find(x=>String(x.id)===String(save.dataset.commSave));
+     if(m)commToggleSave(m);return;}
+    const menu=e.target.closest("[data-comm-menu]");
+    if(menu){const m=(commState.msgs||[]).find(x=>String(x.id)===String(menu.dataset.commMenu));
+     if(m)commPostMenu(m);return;}
+    const pick=e.target.closest("[data-comm-emoji-pick]");
+    if(pick){const id=pick.dataset.commEmojiPick;
+     openDialog(`<h2 style="font-size:24px">Reaccionar</h2><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      ${COMM_EMOJIS.map(x=>`<button type="button" class="btn ghost" data-comm-pick-emoji="${x}" style="font-size:22px;padding:12px 18px">${x}</button>`).join("")}
+      </div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn red" data-action="dialog-close">Cerrar</button></div>`);
+     document.querySelectorAll("[data-comm-pick-emoji]").forEach(b=>b.onclick=()=>{
+      closeDialog();commToggleReaction(id,b.dataset.commPickEmoji);});return;}
+    const zoom=e.target.closest("[data-comm-zoom]");
+    if(zoom){const u=commImgCache.get(zoom.dataset.commZoom);
+     if(u)openDialog(`<img src="${esc(u)}" alt="" style="width:100%;border-radius:16px;display:block">
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn red" data-action="dialog-close">Cerrar</button></div>`);
      return;}
     const report=e.target.closest("[data-comm-report]");
     if(report){commReport(report.dataset.commReport);return;}
@@ -4817,20 +5038,44 @@ function communityHTML(){
    ta2.value=(ta2.value?ta2.value.replace(/\s+$/,"")+" ":"")+b.dataset.commTool;
    ta2.dispatchEvent(new Event("input"));ta2.focus();});
   const storyMe=$("[data-comm-story-me]");
-  if(storyMe)storyMe.onclick=()=>{const ta2=$("#comm-form textarea");
-   if(ta2){ta2.scrollIntoView({behavior:"smooth",block:"center"});ta2.focus();}
-   else toast("Súmate con VREK Fan para publicar tu historia.");};
-  document.querySelectorAll("[data-comm-story]").forEach(b=>b.onclick=()=>{
-   const ta2=$("#comm-form textarea");
-   if(ta2){ta2.value="@"+b.dataset.commStory.split(" ")[0]+" ";ta2.dispatchEvent(new Event("input"));ta2.focus();}});
+  if(storyMe)storyMe.onclick=()=>commStoryDialog();
+  document.querySelectorAll("[data-comm-story]").forEach(b=>b.onclick=()=>commStoryView(b.dataset.commStory));
+  document.querySelectorAll("[data-comm-dm]").forEach(b=>b.onclick=()=>
+   commDmDialog(b.dataset.commDm,b.dataset.commDmName,b.dataset.commDmAvatar));
+  const newDm=$("[data-comm-new-dm]");
+  if(newDm)newDm.onclick=()=>{
+   const people=[...new Map((commState.msgs||[]).filter(m=>m.userId&&!m.mine)
+     .map(m=>[m.userId,m])).values()];
+   openDialog(`<h2 style="font-size:24px">Nuevo mensaje</h2>
+    <div style="display:grid;gap:8px;margin-top:14px">${people.length?people.map(m=>
+     `<button type="button" class="btn ghost" data-comm-dm="${esc(m.userId)}" data-comm-dm-name="${esc(m.name)}" style="justify-content:flex-start">${esc(m.name)}</button>`).join("")
+     :`<p class="muted">Cuando haya publicaciones de otras personas aquí, podrás escribirles.</p>`}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn red" data-action="dialog-close">Cerrar</button></div>`);
+   document.querySelectorAll("[data-comm-dm]").forEach(b=>b.onclick=()=>
+    commDmDialog(b.dataset.commDm,b.dataset.commDmName));};
+  const newEvent=$("[data-comm-new-event]");
+  if(newEvent)newEvent.onclick=()=>commEventDialog();
+  document.querySelectorAll("[data-comm-rsvp]").forEach(b=>b.onclick=async()=>{
+   try{await commRpc("community_toggle_rsvp",{p_event_id:b.dataset.commRsvp});
+    await commRefreshSide();}
+   catch(err){fail(err);}});
+  const imgBtn=$("[data-comm-image-btn]"),imgInput=$("#comm-image-input");
+  if(imgBtn&&imgInput){imgBtn.onclick=()=>imgInput.click();
+   imgInput.onchange=()=>{const file=imgInput.files[0];if(!file)return;
+    const bad=chatImageError(file);if(bad){toast(bad,true);imgInput.value="";return;}
+    if(commState.pendingImage?.url)URL.revokeObjectURL(commState.pendingImage.url);
+    commState.pendingImage={file,url:URL.createObjectURL(file)};renderApp();};}
+  const imgRemove=$("[data-comm-image-remove]");
+  if(imgRemove)imgRemove.onclick=()=>{if(commState.pendingImage?.url)URL.revokeObjectURL(commState.pendingImage.url);
+   commState.pendingImage=null;renderApp();};
   const msgSearch=$("#comm-msg-search");
   if(msgSearch)msgSearch.oninput=()=>{const q=msgSearch.value.trim().toLowerCase();
    document.querySelectorAll("#comm-people .comm-person").forEach(el=>{
     el.style.display=!q||el.dataset.person.includes(q)?"":"none";});};
   document.querySelectorAll("[data-msg-tab]").forEach(b=>b.onclick=()=>{
-   document.querySelectorAll("[data-msg-tab]").forEach(x=>x.classList.toggle("on",x===b));});
+   commState.msgTab=b.dataset.msgTab;renderApp();});
   const viewAll=$("[data-comm-viewall]");
-  if(viewAll)viewAll.onclick=()=>{const q=$("#comm-msg-search");if(q){q.value="";q.dispatchEvent(new Event("input"));q.focus();}};
+  if(viewAll)viewAll.onclick=()=>{commState.msgTab="general";renderApp();};
   const ta=$("#comm-form textarea"),cnt=$("#comm-count");
   if(ta){const upd=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight+2,220)+"px";
     if(cnt){cnt.textContent=(600-ta.value.length)+"";cnt.classList.toggle("over",ta.value.length>560);}};
@@ -4839,59 +5084,78 @@ function communityHTML(){
   const f=$("#comm-form");
   if(f)f.onsubmit=async e=>{e.preventDefault();
    const inp=f.querySelector("textarea"),body=inp.value.trim();
-   if(!body||commState.sending)return;
+   if((!body&&!commState.pendingImage)||commState.sending)return;
    const p=profile();
    commState.sending=true;const btn=f.querySelector("button[type=submit]");busy(btn);
-   try{await commRpc("community_post_message",{
+   try{const imagePath=commState.pendingImage?await commUploadImage(commState.pendingImage.file):null;
+    await commRpc("community_post_message",{
      p_channel_id:commState.channelId,p_body:body,
      p_reply_to_id:commState.replyTo?.id??null,
-     p_profile_id:p&&p.id!=="guest"&&!p.is_kids?p.id:null});
-    inp.value="";commState.replyTo=null;commPaintReply();
-    commState.msgs=null;await commLoadMessages();}
+     p_profile_id:p&&p.id!=="guest"&&!p.is_kids?p.id:null,
+     p_image_path:imagePath});
+    inp.value="";commState.replyTo=null;
+    if(commState.pendingImage?.url)URL.revokeObjectURL(commState.pendingImage.url);
+    commState.pendingImage=null;commState.savedView=false;
+    commState.msgs=null;await commLoadMessages();renderApp();}
    catch(err){toast(err?.message||"No se pudo enviar tu mensaje. Queda escrito para que reintentes.",true);}
    finally{commState.sending=false;busy(btn,false);inp.focus();}};},0);
  const me=profile();
  const authors=[];const seenA=new Set();
- for(const m of (commState.msgs||[])){const k=m.name.toLowerCase();if(!seenA.has(k)){seenA.add(k);authors.push(m);}}
- const postCount=commState.msgs?commState.msgs.length:0;
+ for(const m of (commState.msgs||[])){const k=m.userId||m.name.toLowerCase();if(!seenA.has(k)){seenA.add(k);authors.push(m);}}
+ const postCount=(commState.msgs||[]).filter(m=>m.mine).length;
+ const savedCount=(commState.msgs||[]).filter(m=>m.saved).length;
  const left=`<aside class="comm-rail left">
   <section class="comm-profile"><div class="row">${user&&me?avatarHTML(me):`<div class="avatar">${lic("users",26)}</div>`}
    <div style="min-width:0"><b>${user?displayNameHTML(me?.name||"Miembro",effTier||""):"Comunidad VREK"}${user&&effTier?`<span class="comm-verified ${effTier==="pro"?"pro":""}">${lic("badgeCheck",16,true)}</span>`:""}</b>
    <span class="handle">${user?esc(commHandle(me?.name||"miembro")):"Fan y Pro de la casa"}</span></div></div>
-   <div class="comm-stats"><div><b>${postCount}</b><span>Posts</span></div><div><b>${channels.length}</b><span>Canales</span></div><div><b>${pro?"Pro":effTier==="fan"?"Fan":effTier==="plus"?"Plus":"Gratis"}</b><span>Nivel</span></div></div>
+   <div class="comm-stats"><div><b>${postCount}</b><span>Tus posts</span></div><div><b>${savedCount}</b><span>Guardados</span></div><div><b>${pro?"Pro":effTier==="fan"?"Fan":effTier==="plus"?"Plus":"Gratis"}</b><span>Nivel</span></div></div>
   </section>
   <nav class="comm-card comm-menu" aria-label="Secciones de la comunidad">
-   ${[["feed","home","Feed"],["palomitas","clapper","Palomitas"],["joyas-ocultas","gem","Joyas Ocultas"],["sin-spoilers","eyeOff","Sin Spoilers"],["teorias-locas","ghost","Teorías Locas"],["estrenos-calientes","flame","Estrenos Calientes"],["el-debate","swords","El Debate"],["pro","crown","Sala Pro"]].map(([id,ic,nm])=>`<button type="button" class="${String(ch.id)===id?"on":""}" data-comm-chan="${id}" aria-current="${String(ch.id)===id}">${lic(ic,20)} ${nm}</button>`).join("")}
+   ${[["feed","home","Feed"],["palomitas","clapper","Palomitas"],["joyas-ocultas","gem","Joyas Ocultas"],["sin-spoilers","eyeOff","Sin Spoilers"],["teorias-locas","ghost","Teorías Locas"],["estrenos-calientes","flame","Estrenos Calientes"],["el-debate","swords","El Debate"],["pro","crown","Sala Pro"]].map(([id,ic,nm])=>`<button type="button" class="${!commState.savedView&&String(ch.id)===id?"on":""}" data-comm-chan="${id}" aria-current="${!commState.savedView&&String(ch.id)===id}">${lic(ic,20)} ${nm}</button>`).join("")}
+   <div class="sep"></div>
+   <button type="button" class="${commState.savedView?"on":""}" data-comm-saved>${lic("bookmark",20)} Guardados</button>
+   <a href="/app/calendario">${lic("calendar",20)} Estrenos</a>
   </nav>
   <p class="comm-foot">Sin spoilers sin avisar · Respeto siempre<br>Comunidad VREK © 2026</p>
  </aside>`;
- const people=authors.length?authors.slice(0,8).map(m=>`<div class="comm-person" data-person="${esc(m.name.toLowerCase())}">${commAvatar(m)}<div style="min-width:0"><b>${displayNameHTML(m.name,m.tier||"fan")}</b><span>${m.tier==="pro"?"VREK Pro":m.tier==="fan"?"VREK Fan":"Miembro"} · ${esc(commAgo(m.at))}</span></div></div>`).join("")
-  :channels.map(c=>`<div class="comm-person" data-person="${esc(c.name.toLowerCase())}"><div class="avatar">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",20)}</div><div style="min-width:0"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></div></div>`).join("");
+ const threads=commState.threads||[];
+ const threadRow=t=>`<button type="button" class="comm-person" data-person="${esc(String(t.name||"").toLowerCase())}" data-comm-dm="${esc(t.user_id)}" data-comm-dm-name="${esc(t.name||"Miembro")}">${commAvatar({avatar:t.avatar||"ember"})}<div style="min-width:0"><b>${esc(t.name||"Miembro")}</b><span>${esc(String(t.last_body||"").slice(0,42))} · ${esc(commAgo(t.last_at))}</span></div>${t.unread?`<span class="unread">${t.unread}</span>`:""}</button>`;
+ const peopleRows=authors.filter(m=>m.userId&&!m.mine).slice(0,8).map(m=>
+  `<button type="button" class="comm-person" data-person="${esc(m.name.toLowerCase())}" data-comm-dm="${esc(m.userId)}" data-comm-dm-name="${esc(m.name)}">${commAvatar(m)}<div style="min-width:0"><b>${displayNameHTML(m.name,m.tier||"fan")}</b><span>${m.tier==="pro"?"VREK Pro":m.tier==="fan"?"VREK Fan":"Miembro"} · escríbele</span></div></button>`).join("");
+ const msgTab=commState.msgTab||"principal";
+ const people=!user?`<p class="comm-empty-mini">Entra con tu cuenta Fan o Pro para hablar con la comunidad.</p>`
+  :msgTab==="general"?(peopleRows||`<p class="comm-empty-mini">Cuando otras personas publiquen aquí, podrás escribirles.</p>`)
+  :msgTab==="solicitudes"?(threads.filter(t=>t.unread).map(threadRow).join("")||`<p class="comm-empty-mini">Sin mensajes sin leer.</p>`)
+  :(threads.map(threadRow).join("")||peopleRows||`<p class="comm-empty-mini">Todavía no tienes mensajes. Toca el lápiz o escribe a alguien del feed.</p>`);
+ const events=commState.events||[];
+ const eventRows=events.slice(0,5).map(ev=>`<div class="comm-event">${lic("calendar",19)}<span><b>${esc(ev.title)}</b><span>${esc(new Date(ev.starts_at).toLocaleString("es-DO",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))} · ${esc(ev.author_display_name)} · ${ev.going||0} van</span>${ev.description?`<span>${esc(ev.description)}</span>`:""}</span><button type="button" class="go${ev.me_going?" on":""}" data-comm-rsvp="${esc(ev.id)}">${ev.me_going?"Voy ✓":"Voy"}</button></div>`).join("");
  const right=`<aside class="comm-rail right">
-  <section class="comm-card"><h3>Mensajes <span class="more">${lic("pen",18)}</span></h3>
-   <label class="comm-search">${lic("search",17)}<input id="comm-msg-search" type="search" placeholder="Buscar" aria-label="Buscar en mensajes">${lic("sliders",17)}</label>
-   <div class="comm-msg-tabs"><button type="button" class="on" data-msg-tab>Principal</button><button type="button" data-msg-tab>General</button><button type="button" class="req" data-msg-tab>Solicitudes</button></div>
+  <section class="comm-card"><h3>Mensajes <button type="button" class="more" data-comm-new-dm aria-label="Nuevo mensaje" style="background:none;border:0;cursor:pointer;color:#8e8e96">${lic("pen",18)}</button></h3>
+   <label class="comm-search">${lic("search",17)}<input id="comm-msg-search" type="search" placeholder="Buscar" aria-label="Buscar en mensajes"></label>
+   <div class="comm-msg-tabs"><button type="button" class="${msgTab==="principal"?"on":""}" data-msg-tab="principal">Principal</button><button type="button" class="${msgTab==="general"?"on":""}" data-msg-tab="general">General</button><button type="button" class="req ${msgTab==="solicitudes"?"on":""}" data-msg-tab="solicitudes">Solicitudes${threads.some(t=>t.unread)?" · "+threads.reduce((n,t)=>n+(t.unread||0),0):""}</button></div>
    <div id="comm-people">${people}</div>
-   <button type="button" class="comm-viewall" data-comm-viewall>Ver todo</button>
+   <button type="button" class="comm-viewall" data-comm-viewall>Ver personas del feed</button>
   </section>
-  <section class="comm-card"><h3>Eventos <span class="more">${lic("more",18)}</span></h3>
-   <a class="comm-event" href="/app/membresias">${lic("calendar",19)}<span><b>Estrenos y novedades</b><span>Lo nuevo en VREK, cada semana</span></span></a>
-   <a class="comm-event" href="/app/comunidad">${lic("zap",19)}<span><b>Betas anticipadas Pro</b><span>PC y Android antes que nadie</span></span></a>
+  <section class="comm-card"><h3>Eventos <button type="button" class="more" data-comm-new-event aria-label="Crear evento" style="background:none;border:0;cursor:pointer;color:#8e8e96">${lic("plus",18)}</button></h3>
+   ${eventRows||`<p class="comm-empty-mini">Sin eventos próximos. Crea el primero con el +.</p>`}
+   <a class="comm-event" href="/app/calendario">${lic("calendar",19)}<span><b>Próximos estrenos</b><span>Calendario de estrenos y episodios</span></span></a>
    <a class="comm-event" href="/app/membresias">${lic("star",19)}<span><b>Voto de la próxima función</b><span>Solo VREK Pro decide</span></span></a>
-   <a class="comm-event" href="/app/comunidad">${lic("gift",19)}<span><b>Comunidad Fan y Pro</b><span>Todas las secciones y Sala Pro</span></span></a>
   </section>
   ${pro?"":`<section class="comm-upgrade"><h3>${effTier==="fan"?'Brilla como <span class="pro-name">Pro</span>':"Entra a la comunidad"}</h3>
    <p>${effTier==="fan"?"Nombre dorado animado, canal privado, betas y voto en lo que viene.":"Con Fan publicas en Feed, Palomitas y demás secciones. Con Pro, además, nombre dorado y canal privado."}</p>
    <a class="mem-cta red" href="/app/membresias">${effTier==="fan"?"Quiero VREK Pro":"Ver membresías"} ${lic("zap",17)}</a></section>`}
  </aside>`;
- const storyPeople=authors.slice(0,7);
+ const storyGroups=[];const seenStory=new Set();
+ for(const x of (commState.stories||[])){
+  const k=String(x.user_id);if(seenStory.has(k))continue;seenStory.add(k);storyGroups.push(x);}
+ storyGroups.sort((a,b)=>(b.author_tier==="admin")-(a.author_tier==="admin"));
  const stories=`<section class="comm-stories" aria-label="Historias">
    <button type="button" class="comm-story me" data-comm-story-me><span class="ring"><span class="in">${user&&me?avatarHTML(me):lic("user",30)}</span><span class="plus">${lic("plus",15)}</span></span><span>Tu historia</span></button>
-   ${storyPeople.length?storyPeople.map(m=>`<button type="button" class="comm-story" data-comm-story="${esc(m.name)}"><span class="ring"><span class="in">${commAvatar(m)}</span></span><span>${esc(m.name.split(" ")[0])}</span></button>`).join("")
-    :channels.map(c=>`<button type="button" class="comm-story" data-comm-chan="${esc(c.id)}"><span class="ring"><span class="in">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",30)}</span></span><span>${esc(c.name)}</span></button>`).join("")}
-   <button type="button" class="comm-story" data-comm-chan="${esc(channels[channels.length-1].id)}"><span class="ring"><span class="in"><img class="pro-img" src="/assets/vrek-pro.jpg" alt=""></span></span><span>Pro</span></button>
+   ${storyGroups.map(x=>x.author_tier==="admin"
+     ?`<button type="button" class="comm-story" data-comm-story="${esc(x.user_id)}"><span class="ring vrek"><span class="in"><img src="/assets/logo.png" alt=""></span></span><span>VREK</span></button>`
+     :`<button type="button" class="comm-story" data-comm-story="${esc(x.user_id)}"><span class="ring"><span class="in">${commAvatar({avatar:x.author_avatar||"ember"})}</span></span><span>${esc(String(x.author_display_name||"Miembro").split(" ")[0])}</span></button>`).join("")}
   </section>`;
- const tabs=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="comm-tabs" role="tablist">${channels.map(c=>`<button type="button" role="tab" aria-selected="${String(c.id)===String(ch.id)}" class="comm-tab ${String(c.id)===String(ch.id)?"on":""}" data-comm-chan="${esc(c.id)}">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",16)}${esc(c.name)}</button>`).join("")}</div></div>`;
+ const tabs=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="comm-tabs" role="tablist">${channels.map(c=>`<button type="button" role="tab" aria-selected="${String(c.id)===String(ch.id)}" class="comm-tab ${!commState.savedView&&String(c.id)===String(ch.id)?"on":""}" data-comm-chan="${esc(c.id)}">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",16)}${esc(c.name)}</button>`).join("")}</div></div>`;
  const lockBox=(icon,title,body,ctas)=>`<div class="comm-empty"><div class="big">${lic(icon,36)}</div><h2>${title}</h2><p>${body}</p><div class="mem-cta-row" style="justify-content:center">${ctas}</div></div>`;
  let main;
  if(!user)main=lockBox("users","La comunidad es de la casa","Crea tu cuenta gratis y súmate con VREK Fan para publicar en Feed, Palomitas y demás secciones. Con Pro entras además al canal privado, con tu nombre dorado animado.",`<a class="mem-cta red" href="/cuenta/registro">Crear cuenta</a><a class="mem-cta ghost" href="/app/membresias" style="color:#fff">Ver membresías</a>`);
@@ -4900,18 +5164,23 @@ function communityHTML(){
  else if(commState.access?.blocked)main=lockBox("lock","Tu acceso está pausado","Si crees que es un error, escríbenos por Soporte y lo revisamos contigo.",`<a class="mem-cta red" href="/app/config/soporte">Ir a Soporte</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else if(!canRead)main=lockBox("lock",ch.min==="pro"?'Este canal es <span class="pro-name">solo Pro</span>':"Este canal es para Fan y Pro",ch.min==="pro"?"El canal privado Pro es donde se habla de betas y de lo que viene, con el nombre dorado animado. Sube a VREK Pro y entra directo.":"Con VREK Fan entras a la comunidad básica: Feed, Palomitas y demás secciones, con tu insignia Fan en cada publicación.",`<a class="mem-cta red" href="/app/membresias">${ch.min==="pro"?"Quiero VREK Pro":"Quiero VREK Fan"}</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a>`);
  else main=`<section class="comm-composer-card"><form class="comm-composer" id="comm-form">${me?avatarHTML(me):`<div class="avatar">${lic("user",24)}</div>`}
-   <div class="grow"><textarea name="body" maxlength="600" required rows="1" placeholder="¿Qué tienes en mente, ${esc((me?.name||"").split(" ")[0]||"cineasta")}?" aria-label="Tu publicación"></textarea>
-   <div class="comm-reply-bar" id="comm-reply-bar" hidden></div></div>
+   <div class="grow"><textarea name="body" maxlength="600" rows="1" placeholder="¿Qué tienes en mente, ${esc((me?.name||"").split(" ")[0]||"cineasta")}?" aria-label="Tu publicación"></textarea>
+   <div class="comm-reply-bar" id="comm-reply-bar" hidden></div>
+   ${commState.pendingImage?`<div class="comm-pending"><img src="${esc(commState.pendingImage.url)}" alt=""><div style="min-width:0"><b>${esc(commState.pendingImage.file.name)}</b><span>Se sube al publicar</span></div><button type="button" class="link-btn" data-comm-image-remove style="margin-left:auto">Quitar</button></div>`:""}
+   </div>
    <button class="comm-share-btn" type="submit">Publicar</button></form>
    <div class="comm-tools">
-    <button type="button" class="comm-tool" data-comm-tool="🎬 "><span class="c-blue">${lic("image",18)}</span>Imagen/Video</button>
-    <button type="button" class="comm-tool" data-comm-tool="🍿 "><span class="c-orange">${lic("paperclip",18)}</span>Adjunto</button>
+    <button type="button" class="comm-tool" data-comm-image-btn><span class="c-blue">${lic("image",18)}</span>Imagen</button>
+    <input type="file" id="comm-image-input" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
     <button type="button" class="comm-tool" data-comm-tool="#cine "><span class="c-green">${lic("hash",18)}</span>Hashtag</button>
     <button type="button" class="comm-tool" data-comm-tool="@"><span class="c-violet">${lic("atSign",18)}</span>Mención</button>
     <span class="comm-count" id="comm-count">600</span>
-    <span class="comm-tool pub">${lic("globe",17)} ${esc(ch.name)} ${lic("chevD",15)}</span>
+    <span class="comm-tool pub">${lic("hash",17)} ${esc(commState.savedView?"Guardados":ch.name)}</span>
    </div></section>
-  <div class="comm-sort"><span>Ordenar por:</span><b>Recientes</b>${lic("chevD",15)}</div>
+  <div class="comm-sort"><label for="comm-sort">Ordenar por:</label>
+   <select id="comm-sort"><option value="recent" ${commState.sort==="recent"?"selected":""}>Recientes</option>
+   <option value="likes" ${commState.sort==="likes"?"selected":""}>Más reacciones</option>
+   <option value="comments" ${commState.sort==="comments"?"selected":""}>Más comentados</option></select></div>
   <div class="comm-msgs" id="comm-msgs">${commMsgsHTML()}</div>`;
  const center=`<section class="comm-center">${stories}${tabs}${main}</section>`;
  return `<main class="comm-page"><div class="comm-shell"><div class="comm-layout">${left}${center}${right}</div></div></main>`;
