@@ -4865,15 +4865,14 @@ function communityHTML(){
    <div class="comm-stats"><div><b>${postCount}</b><span>Posts</span></div><div><b>${channels.length}</b><span>Canales</span></div><div><b>${pro?"Pro":effTier==="fan"?"Fan":effTier==="plus"?"Plus":"Gratis"}</b><span>Nivel</span></div></div>
   </section>
   <nav class="comm-card comm-menu" aria-label="Secciones VREK">
-   <a class="on" href="/app/comunidad">${lic("home",20)} Feed</a>
-   <a href="/app/categoria/peliculas">${lic("clapper",20)} Películas</a>
-   <a href="/app/categoria/series">${lic("tv",20)} Series</a>
-   <a href="/app/categoria/anime">${lic("sparkles",20)} Anime</a>
-   <a href="/app/categoria/novelas">${lic("book",20)} Novelas</a>
-   <a href="/app/categoria/wwe">${lic("trophy",20)} WWE</a>
-   ${(()=>{const rc=channels.find(c=>c.slug?.includes("recomend"));return rc?`<button type="button" data-comm-chan="${esc(rc.id)}">${lic("star",20)} Recomendaciones</button>`:`<a href="/app/comunidad">${lic("star",20)} Recomendaciones</a>`;})()}
-   <a href="/app/calendario">${lic("calendar",20)} Estrenos</a>
-   <a href="/app/mi-lista">${lic("bookmark",20)} Mi lista</a>
+   <a class="on" href="/app/comunidad">${lic("home",20)} La Sala</a>
+   <a href="/app/comunidad">${lic("clapper",20)} Palomitas</a>
+   ${(()=>{const rc=channels.find(c=>c.slug?.includes("recomend"));return rc?`<button type="button" data-comm-chan="${esc(rc.id)}">${lic("gem",20)} Joyas Ocultas</button>`:`<a href="/app/comunidad">${lic("gem",20)} Joyas Ocultas</a>`;})()}
+   <a href="/app/comunidad">${lic("eyeOff",20)} Sin Spoilers</a>
+   <a href="/app/comunidad">${lic("ghost",20)} Teorías Locas</a>
+   <a href="/app/calendario">${lic("flame",20)} Estrenos Calientes</a>
+   <a href="/app/comunidad">${lic("swords",20)} El Debate</a>
+   ${(()=>{const pc=channels.find(c=>c.min==="pro");return pc?`<button type="button" data-comm-chan="${esc(pc.id)}">${lic("crown",20)} Sala Pro</button>`:`<a href="/app/membresias">${lic("crown",20)} Sala Pro</a>`;})()}
    <h4>Canales que sigues</h4>
    ${channels.map(chanBtn).join("")}
   </nav>
