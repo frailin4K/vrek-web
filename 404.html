@@ -2171,6 +2171,53 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
  .comm-rail .comm-card,.comm-rail .comm-profile{padding:15px}.comm-rail .comm-menu{padding:11px 10px}.comm-menu a,.comm-menu button{padding:9px 12px}.comm-stats{margin-top:13px}.comm-event{padding:9px 2px}.comm-upgrade{padding:16px}
 }
 
+/* ===== Anuncio ocasional: apoyar VREK / pagar servidores ===== */
+html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
+#support-prompt{width:min(1140px,calc(100vw - 48px));height:min(660px,calc(100dvh - 48px));max-width:none;max-height:none;margin:auto;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:34px;background:#101010;color:#fff;overflow:hidden;box-shadow:0 45px 120px rgba(0,0,0,.82)}
+#support-prompt::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#support-prompt[open]{animation:supportPromptIn .38s cubic-bezier(.2,.9,.25,1) both}
+@keyframes supportPromptIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.support-prompt-shell{position:relative;display:grid;grid-template-columns:1.08fr .92fr;height:100%}
+.support-prompt-copy{padding:42px 58px;background:radial-gradient(circle at 0 0,rgba(229,9,20,.24),transparent 42%),#101010}
+.support-prompt-logo{width:150px;height:auto;display:block;background:transparent!important}
+.support-prompt-eyebrow{margin-top:26px;color:#ff454d;font-size:15px;font-weight:900;letter-spacing:2.6px}
+.support-prompt-copy h2{margin-top:12px;font-size:50px;line-height:1.02;letter-spacing:-2.2px;outline:none}
+.support-prompt-body{margin-top:18px;color:#c9c9c9;font-size:21px;line-height:1.55}
+.support-prompt-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.support-prompt-chip{padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);font-size:15px;font-weight:800}
+.support-prompt-chip b{color:#ff454d}
+.support-prompt-actions{display:flex;align-items:center;gap:16px;margin-top:24px}
+.support-prompt-cta,.support-prompt-later{border-radius:999px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none}
+.support-prompt-cta{background:#e50914;color:#fff;padding:17px 30px;font-size:18px;box-shadow:0 14px 34px rgba(229,9,20,.35)}
+.support-prompt-later{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;padding:16px 26px;font-size:17px}
+.support-prompt-cta:hover{background:#f6121d}.support-prompt-later:hover{background:rgba(255,255,255,.1)}
+.support-prompt-cta:focus-visible,.support-prompt-later:focus-visible,.support-prompt-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.support-prompt-note{margin-top:18px;color:#8f8f8f;font-size:14px;font-weight:600}
+.support-prompt-media{position:relative;overflow:hidden;background:#300005}
+.support-prompt-media img{width:100%;height:100%;object-fit:cover;object-position:76% center;display:block}
+.support-prompt-media:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#101010 0,transparent 22%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 45%)}
+.support-prompt-close{position:absolute;z-index:2;right:24px;top:24px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font:inherit;font-size:27px;font-weight:500;line-height:1;cursor:pointer}
+@media(max-width:700px){
+ #support-prompt{position:fixed;inset:auto 14px calc(14px + env(safe-area-inset-bottom)) 14px;width:auto;height:auto;max-height:calc(100dvh - 28px);margin:0;border-radius:34px;overflow-y:auto}
+ #support-prompt[open]{animation:supportPromptSheetIn .38s cubic-bezier(.2,.9,.25,1) both}
+ @keyframes supportPromptSheetIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+ .support-prompt-shell{display:flex;flex-direction:column;height:auto}
+ .support-prompt-media{order:-1}
+ .support-prompt-media{height:230px}
+ .support-prompt-media:after{background:linear-gradient(0deg,#101010,transparent 48%)}
+ .support-prompt-copy{padding:6px 28px 24px}
+ .support-prompt-logo{width:110px}
+ .support-prompt-eyebrow{margin-top:18px}
+ .support-prompt-copy h2{font-size:36px;line-height:1.05;letter-spacing:-1.4px;margin-top:12px}
+ .support-prompt-body{margin-top:13px;font-size:16px;line-height:1.5}
+ .support-prompt-chips{margin-top:16px}
+ .support-prompt-actions{display:block;margin-top:20px}
+ .support-prompt-cta,.support-prompt-later{display:block;width:100%;text-align:center}
+ .support-prompt-cta{padding:17px}.support-prompt-later{margin-top:11px;padding:15px}
+ .support-prompt-note{text-align:center;margin-top:17px}
+ .support-prompt-close{right:14px;top:14px}
+}
+@media(prefers-reduced-motion:reduce){#support-prompt[open]{animation:none}}
 
 </style>
 </head>
@@ -2257,6 +2304,29 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
   </div>
 </section>
 <dialog id="vrek-dialog"><div class="dialog-body" id="dialog-body"></div></dialog>
+<dialog id="support-prompt" aria-labelledby="support-prompt-title" aria-describedby="support-prompt-body">
+  <div class="support-prompt-shell">
+    <button type="button" class="support-prompt-close" data-support-prompt-close aria-label="Cerrar anuncio de apoyo">×</button>
+    <div class="support-prompt-copy">
+      <img class="support-prompt-logo" src="/assets/logo.png?v=2" alt="VREK">
+      <p class="support-prompt-eyebrow">APOYA EL PROYECTO</p>
+      <h2 id="support-prompt-title" tabindex="-1">Ayúdanos a mantener VREK en línea</h2>
+      <p class="support-prompt-body" id="support-prompt-body">Tu apoyo ayuda a pagar los servidores, el dominio y seguir mejorando VREK para todos.</p>
+      <div class="support-prompt-chips" aria-label="Beneficios de la membresía">
+        <span class="support-prompt-chip"><b aria-hidden="true">✓</b> Sin anuncios</span>
+        <span class="support-prompt-chip"><b aria-hidden="true">✓</b> Desde US$1/mes</span>
+        <span class="support-prompt-chip"><b aria-hidden="true">✓</b> Cancela cuando quieras</span>
+      </div>
+      <div class="support-prompt-actions">
+        <a class="support-prompt-cta" href="/app/membresias" data-support-prompt-cta>Quiero apoyar</a>
+        <button type="button" class="support-prompt-later" data-support-prompt-close>Ahora no</button>
+      </div>
+      <p class="support-prompt-note">Solo aparece de vez en cuando. Nunca a miembros.</p>
+    </div>
+    <div class="support-prompt-media" aria-hidden="true"><img src="/assets/vrek-plus.jpg" alt="" decoding="async"></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" hidden aria-hidden="true"></div>
 <div id="notif-root"></div>
 <script src="/assets/supabase.js"></script>
@@ -5914,6 +5984,100 @@ document.addEventListener("click",async e=>{
     }
   }catch(err){fail(err);}
 });
+
+
+/* Anuncio ocasional de apoyo: tras 40 s navegando en zonas tranquilas de
+   la app. Nunca a miembros/admins/Niños ni sobre otro modal importante. */
+const SUPPORT_PROMPT_KEY="vrek-support-prompt-next-at";
+const SUPPORT_PROMPT_SECONDS=40;
+let supportPromptElapsed=0,supportPromptLastTick=Date.now(),supportPromptShown=false;
+let supportPromptTier={uid:null,known:false,member:false,checking:false,retryAt:0};
+let supportPromptReturnFocus=null;
+function supportPromptSnooze(days){
+  try{localStorage.setItem(SUPPORT_PROMPT_KEY,String(Date.now()+days*86400000));}catch{}
+}
+function supportPromptDue(){
+  try{return Date.now()>=(Number(localStorage.getItem(SUPPORT_PROMPT_KEY))||0);}catch{return true;}
+}
+function supportPromptRouteAllowed(){
+  return ["app","app/inicio","app/explorar","app/buscar","app/mi-lista","app/favoritos","app/calendario"].includes(vrekRoute());
+}
+function supportPromptBlocked(){
+  if(document.querySelector("#boot-splash,.pick-wrap,.kids-gate,#vrek-install-hint,.notif-panel"))return true;
+  if(document.querySelector("#va-player-modal.open"))return true;
+  return [...document.querySelectorAll("dialog[open]")].some(d=>d.id!=="support-prompt");
+}
+function supportPromptCheckTier(){
+  const uid=state.user?.id||null;
+  if(!uid)return true;
+  if(supportPromptTier.uid!==uid)supportPromptTier={uid,known:false,member:false,checking:false,retryAt:0};
+  if(vrekTier||vrekPremium===true){supportPromptTier.known=true;supportPromptTier.member=true;}
+  if(supportPromptTier.known)return !supportPromptTier.member;
+  if(!supportPromptTier.checking&&Date.now()>=supportPromptTier.retryAt){
+    supportPromptTier.checking=true;
+    sb.rpc("my_vrek_tier").then(({data,error})=>{
+      if(supportPromptTier.uid!==uid)return;
+      if(error){supportPromptTier.retryAt=Date.now()+60000;}
+      else{supportPromptTier.known=true;supportPromptTier.member=!!data;}
+    }).catch(()=>{if(supportPromptTier.uid===uid)supportPromptTier.retryAt=Date.now()+60000;})
+      .finally(()=>{if(supportPromptTier.uid===uid)supportPromptTier.checking=false;});
+  }
+  return false; // sin confirmar nivel no se muestra: cero parpadeo a miembros
+}
+function supportPromptEligible(){
+  if(supportPromptShown||document.hidden||!state.authChecked)return false;
+  if(document.body.dataset.view!=="app"||!supportPromptRouteAllowed()||!supportPromptDue())return false;
+  if(isAdminAccount()||profile()?.is_kids||document.body.classList.contains("kids-mode"))return false;
+  if(state.user&&!profile())return false;
+  if(supportPromptBlocked())return false;
+  return supportPromptCheckTier();
+}
+function closeSupportPrompt(days){
+  const d=$("#support-prompt");if(!d)return;
+  if(days)supportPromptSnooze(days);
+  if(d.open)d.close();else d.removeAttribute("open");
+  document.documentElement.classList.remove("support-prompt-open");
+  document.body.classList.remove("support-prompt-open");
+  if(supportPromptReturnFocus?.isConnected)supportPromptReturnFocus.focus({preventScroll:true});
+  supportPromptReturnFocus=null;
+}
+function openSupportPrompt(){
+  const d=$("#support-prompt");if(!d||d.open||!supportPromptEligible())return;
+  supportPromptShown=true;
+  supportPromptReturnFocus=document.activeElement;
+  document.documentElement.classList.add("support-prompt-open");
+  document.body.classList.add("support-prompt-open");
+  if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
+  $("#support-prompt-title")?.focus({preventScroll:true});
+}
+function supportPromptTick(){
+  const now=Date.now(),delta=Math.min(2000,Math.max(0,now-supportPromptLastTick));
+  supportPromptLastTick=now;
+  if(!supportPromptEligible())return;
+  supportPromptElapsed+=delta/1000;
+  if(supportPromptElapsed>=SUPPORT_PROMPT_SECONDS)openSupportPrompt();
+}
+setInterval(supportPromptTick,1000);
+document.addEventListener("visibilitychange",()=>{supportPromptLastTick=Date.now();});
+window.addEventListener("popstate",()=>{
+  const d=$("#support-prompt");
+  if(d?.open&&!supportPromptRouteAllowed())closeSupportPrompt(0);
+});
+(()=>{
+  const d=$("#support-prompt");if(!d)return;
+  d.querySelectorAll("[data-support-prompt-close]").forEach(b=>b.addEventListener("click",()=>closeSupportPrompt(7)));
+  d.querySelector("[data-support-prompt-cta]")?.addEventListener("click",()=>closeSupportPrompt(14));
+  d.addEventListener("cancel",e=>{e.preventDefault();closeSupportPrompt(7);});
+  d.addEventListener("click",e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSupportPrompt(7);
+  });
+  d.addEventListener("close",()=>{
+    document.documentElement.classList.remove("support-prompt-open");
+    document.body.classList.remove("support-prompt-open");
+  });
+})();
 
 async function initAuth(){
   const {data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
