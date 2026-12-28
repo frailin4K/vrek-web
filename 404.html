@@ -2,11 +2,9 @@
 <html lang="es">
 <head>
 <meta name="vrek-build" content="2026.12.28-0545"><meta http-equiv="Cache-Control" content="no-store">
-<script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
-(()=>{const B="2026.12.28-0545";window.__vrekBuild=B;
-try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
-const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
-document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);})();
+<script>/* Sin versión visible ni comprobador: se actualiza solo cuando el usuario recarga. */
+(()=>{window.__vrekBuild="2026.12.28-0545";
+try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}})();
 </script>
 
 <meta charset="utf-8">
@@ -1946,6 +1944,88 @@ body.kids-mode .ep-row{text-align:left!important}
 @media(prefers-reduced-motion:reduce){.mem-card,.mem-cta{transition:none}.mem-card:hover,.mem-cta.red:hover{transform:none}}
 </style>
 
+
+<style id="vrek-plus-community-css">
+/* ===== Beneficios Plus / Fan / Pro + Comunidad ===== */
+:root{--vrek-accent:#E50914;--vrek-accent2:#ff5964;--vrek-tint:rgba(229,9,20,.14)}
+body[data-vrek-theme="oceano"]{--vrek-accent:#0a84ff;--vrek-accent2:#64d2ff;--vrek-tint:rgba(10,132,255,.16)}
+body[data-vrek-theme="violeta"]{--vrek-accent:#8b5cf6;--vrek-accent2:#c4b5fd;--vrek-tint:rgba(139,92,246,.18)}
+body[data-vrek-theme="esmeralda"]{--vrek-accent:#00a86b;--vrek-accent2:#34d399;--vrek-tint:rgba(0,168,107,.16)}
+body[data-vrek-theme="rosa"]{--vrek-accent:#ec4899;--vrek-accent2:#f9a8d4;--vrek-tint:rgba(236,72,153,.16)}
+body[data-vrek-theme="dorado"]{--vrek-accent:#c9920a;--vrek-accent2:#ffd60a;--vrek-tint:rgba(255,190,0,.16)}
+body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .app-main{background:radial-gradient(900px 420px at 85% -80px,var(--vrek-tint),transparent 65%)}
+body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .btn.red,body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .app-btn.red,body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .detail-watch,body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .mem-cta.red{background:linear-gradient(180deg,var(--vrek-accent2),var(--vrek-accent))!important;box-shadow:0 14px 36px var(--vrek-tint)}
+body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .app-nav a.on,body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .app-bottom a.on{color:var(--vrek-accent2)}
+body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .hero-dot.on .hero-dot-fill,body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .chip-btn.on{background:var(--vrek-accent)!important}
+body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.pro){background:var(--vrek-accent)}
+/* Nombre Pro: dorado animado */
+.pro-name{background:linear-gradient(100deg,#8a5a00,#d4a017 22%,#ffe98a 42%,#fff6c9 50%,#ffe98a 58%,#d4a017 78%,#8a5a00);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:vrekGold 2.6s linear infinite;font-weight:900;filter:drop-shadow(0 1px 6px rgba(255,190,0,.35))}
+@keyframes vrekGold{to{background-position:-220% 0}}
+.tier-badge.pro{background:linear-gradient(100deg,#8a5a00,#ffd60a,#8a5a00);background-size:200% 100%;color:#2a1c00;animation:vrekGold 2.6s linear infinite}
+@media(prefers-reduced-motion:reduce){.pro-name,.tier-badge.pro{animation:none}}
+.avatar.plus-avatar{box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 0 5px var(--vrek-accent),0 10px 26px var(--vrek-tint)}
+.avatar.pro-avatar{box-shadow:0 0 0 2px #ffe98a,0 0 0 5px #c9920a,0 0 22px rgba(255,190,0,.55)}
+/* Estudio Plus en Membresías */
+.plus-studio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.plus-card{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.plus-card h3{margin:10px 0 6px;font-size:21px}.plus-card p{color:#c9c9c2;line-height:1.55;margin:0 0 16px}
+.plus-card .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--vrek-tint);color:var(--vrek-accent2)}
+.plus-card.locked .plus-opts{filter:saturate(.55);opacity:.75}
+.plus-lock{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ffd60a}
+.theme-opts,.cover-opts{display:flex;flex-wrap:wrap;gap:10px}
+.theme-opt{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:4px}
+.theme-opt i{width:46px;height:46px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.25);transition:transform .18s}
+.theme-opt:hover i{transform:scale(1.1)}.theme-opt.on i{border-color:#fff;box-shadow:0 0 0 3px var(--vrek-accent)}
+.cover-opt{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:10px 15px;font:inherit;font-weight:800;cursor:pointer}
+.cover-opt.on{background:var(--vrek-accent);border-color:transparent}
+.plus-avatars{display:flex;gap:10px;flex-wrap:wrap}.plus-avatars .avatar{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.plus-note{font-size:13px;color:#a8a8a2;margin-top:20px;line-height:1.5}
+@media(max-width:980px){.plus-studio{grid-template-columns:1fr}}
+/* Comunidad */
+.comm-page{max-width:1240px;margin:0 auto;padding:104px 28px 120px;color:#f5f5f2}
+#view-app .comm-page .comm-hero{padding:44px}.comm-hero{position:relative;overflow:hidden;border-radius:32px;padding:44px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(760px 340px at 88% -20%,rgba(255,122,24,.4),transparent 60%),radial-gradient(560px 300px at 0% 115%,var(--vrek-tint),transparent 60%),linear-gradient(135deg,#1a0d02,#101013 58%)}
+.comm-hero h1{font-size:clamp(36px,5vw,62px);line-height:1.02;letter-spacing:-.03em;margin:10px 0 12px}
+.comm-hero p{color:#d7d7dc;font-size:17px;line-height:1.6;max-width:700px;margin:0}
+.comm-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:18px;align-items:start}
+#view-app .comm-page section.comm-main{padding:20px}#view-app .comm-page section.comm-lock{padding:44px 22px}.comm-side,.comm-main{background:#121214;border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:20px}
+.comm-side h3{margin:2px 0 14px}.comm-chan{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid transparent;color:#fff;border-radius:18px;padding:14px;margin-bottom:10px;font:inherit;cursor:pointer}
+.comm-chan:hover{background:rgba(255,255,255,.08)}.comm-chan.on{border-color:var(--vrek-accent);background:var(--vrek-tint)}
+.comm-chan b{display:block}.comm-chan span{color:#a8a8a2;font-size:13px;line-height:1.4;display:block;margin-top:2px}
+.comm-chan .hash{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-weight:950}
+.comm-chan.pro-chan .hash{background:linear-gradient(145deg,#ffe98a,#c9920a);color:#2a1c00}
+.comm-head{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.09);padding-bottom:16px}
+.comm-head h2{margin:0;font-size:26px}.comm-head p{margin:4px 0 0;color:#a8a8a2}
+.comm-status{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#8ee6a8;border:1px solid rgba(80,220,130,.35);padding:7px 11px;border-radius:999px}
+.comm-status.local{color:#ffd60a;border-color:rgba(255,214,10,.4)}
+.comm-msgs{display:flex;flex-direction:column;gap:16px;padding:20px 2px;max-height:560px;overflow:auto}
+.comm-msg{display:flex;gap:12px}.comm-msg .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;color:#fff;overflow:hidden}
+.comm-msg .avatar img{width:100%;height:100%;object-fit:cover}
+.comm-msg .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.comm-msg time{color:#777;font-size:12px}
+.comm-msg .txt{color:#e8e8e2;line-height:1.55;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.comm-msg.sys{background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.16);border-radius:18px;padding:16px}
+.comm-form{display:flex;gap:10px;border-top:1px solid rgba(255,255,255,.09);padding-top:16px}
+.comm-form input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#fff;padding:15px 19px;font:inherit;outline:none}
+.comm-form input:focus{border-color:var(--vrek-accent)}
+.comm-lock{text-align:center;padding:44px 22px}.comm-lock .big{width:74px;height:74px;margin:0 auto 16px;border-radius:24px;display:grid;place-items:center;background:var(--vrek-tint);color:var(--vrek-accent2)}
+.comm-lock h2{margin:0 0 10px;font-size:30px}.comm-lock p{color:#c9c9c2;line-height:1.6;max-width:520px;margin:0 auto 22px}
+.comm-legend{display:grid;gap:10px;margin-top:16px}.comm-legend div{background:rgba(255,255,255,.04);border-radius:16px;padding:13px 15px;line-height:1.45;color:#c9c9c2}
+.comm-msg .grow{flex:1;min-width:0}
+.comm-you{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--vrek-accent2);border:1px solid var(--vrek-tint);border-radius:999px;padding:2px 8px}
+.comm-quote{border-left:3px solid var(--vrek-accent);background:rgba(255,255,255,.045);border-radius:0 12px 12px 0;padding:8px 12px;margin:7px 0 2px;color:#b9b9b2;font-size:13.5px;line-height:1.45}
+.comm-quote b{color:#fff;margin-right:8px}
+.comm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.comm-act{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);color:#d8d8d2;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.comm-act:hover{border-color:rgba(255,255,255,.38);color:#fff}
+.comm-act.on{background:var(--vrek-tint);border-color:var(--vrek-accent);color:#fff}
+.comm-act.danger{color:#ff9aa2}.comm-act.danger:hover{border-color:rgba(229,9,20,.55);color:#ffb3b8}
+.comm-loadmore{align-self:center;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
+.comm-loadmore:disabled{opacity:.55;cursor:wait}
+.comm-error{border-color:rgba(229,9,20,.45)!important;color:#ffb3b8}
+.comm-reply-bar{display:flex;justify-content:space-between;gap:14px;align-items:center;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:10px 14px;margin-top:14px;color:#c9c9c2;font-size:13.5px}
+.comm-reply-bar[hidden]{display:none}
+.comm-reply-bar+.comm-form{border-top:0;padding-top:12px}
+@media(max-width:900px){.comm-grid{grid-template-columns:1fr}.comm-page{padding:88px 16px 110px}#view-app .comm-page .comm-hero{padding:30px 22px}.comm-form{flex-direction:column}.comm-form .mem-cta{width:100%}}
+</style>
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -2309,10 +2389,30 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
 let vrekPremium=null,vrekTier="";
-async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";return;}try{const{data}=await sb.rpc("my_vrek_tier");vrekTier=data||"";vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}}
+async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}try{const{data}=await sb.rpc("my_vrek_tier");vrekTier=data||"";vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}applyPlusTheme();}
 const tierBadge=()=>vrekTier==="pro"?'<span class="tier-badge pro">VREK Pro</span>':vrekTier==="fan"?'<span class="tier-badge fan">VREK Fan</span>':vrekTier==="plus"?'<span class="tier-badge">VREK+</span>':"";
-async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.display_name)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
+async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${displayNameHTML(x.display_name,x.tier)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
  const v=$("#pro-vote-results");if(v){try{const{data}=await sb.rpc("vrek_pro_vote_results");v.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.choice)}</b></div><b>${x.votes}</b></div>`).join(""):"";}catch{}}}
+
+/* ===== Niveles: Plus(temas/avatares/portada) · Fan(comunidad) · Pro(dorado/canal privado) ===== */
+const TIER_RANK={"":0,plus:1,fan:2,pro:3};
+const tierRank=t=>TIER_RANK[t??vrekTier]||0;
+const hasTier=min=>isAdminAccount()||tierRank()>=tierRank(min);
+const PLUS_THEMES=[["onyx","Ónix","#E50914","#800812",""],["oceano","Océano","#0a84ff","#003a7a","plus"],["violeta","Violeta","#8b5cf6","#3b1470","plus"],["esmeralda","Esmeralda","#00a86b","#00402a","plus"],["rosa","Rosa","#ec4899","#6d0f3a","plus"],["dorado","Dorado Pro","#ffd60a","#8a5a00","pro"]];
+const PLUS_AVATARS=[["plus:neon","Neón","zap","#0a84ff","#001f4d","plus"],["plus:galaxia","Galaxia","star","#8b5cf6","#1e0845","plus"],["plus:esmeralda","Esmeralda","gem","#00a86b","#00301f","plus"],["plus:rosa","Rosa","heart","#ec4899","#570b2e","plus"],["plus:oro","Oro Pro","crown","#ffd60a","#8a5a00","pro"]];
+const plusThemeId=()=>{const id=(typeof state!=="undefined"&&state.extras?.plusTheme)||localStorage.getItem("vrek-plus-theme")||"onyx";const t=PLUS_THEMES.find(x=>x[0]===id);return t&&hasTier(t[4])?id:"onyx";};
+function applyPlusTheme(){try{document.body.dataset.vrekTheme=plusThemeId();}catch{}}
+async function setPlusTheme(id){const t=PLUS_THEMES.find(x=>x[0]===id);if(!t)return;if(!hasTier(t[4])){toast(t[4]==="pro"?"El tema Dorado es solo VREK Pro.":"Los temas son de VREK+ en adelante.",true);vrekGo("app/membresias");return;}
+ localStorage.setItem("vrek-plus-theme",id);document.body.dataset.vrekTheme=id;
+ if(state.user&&profile()){try{const extras={...state.extras,plusTheme:id,updated_at:Date.now()};await saveSettingsObject({...state.settings,extras});}catch{}}
+ toast("Tema "+t[1]+" aplicado");renderApp();}
+const plusCoverMode=()=>hasTier("plus")?((typeof state!=="undefined"&&state.extras?.plusCover)||"auto"):"auto";
+async function setPlusCover(mode){if(!hasTier("plus")){toast("La portada a tu gusto es de VREK+ en adelante.",true);vrekGo("app/membresias");return;}
+ if(state.user&&profile()){try{const extras={...state.extras,plusCover:mode,updated_at:Date.now()};await saveSettingsObject({...state.settings,extras});}catch{}}
+ else if(typeof state!=="undefined")state.extras={...state.extras,plusCover:mode};
+ toast("Portada del Inicio actualizada");renderApp();}
+const displayNameHTML=(name,tier)=>tier==="pro"||(!tier&&hasTier("pro")&&vrekTier==="pro")?`<span class="pro-name">${esc(name)}</span>`:esc(name);
+const tierBadgeFor=t=>t==="pro"?'<span class="tier-badge pro">VREK Pro</span>':t==="fan"?'<span class="tier-badge fan">VREK Fan</span>':t==="plus"?'<span class="tier-badge">VREK+</span>':"";
 const noAds=()=>isAdminAccount()||vrekPremium===true;
 /* Solo notificaciones importantes: seguridad/acceso, ticket cerrado o
    escalado, actualización obligatoria y mensaje directo de VOREK a un
@@ -2565,6 +2665,8 @@ const PHOTO_AVATARS=["00-invitado-incognito","01-frailin-dia","01-ogro-verde","0
 const PROFILE_COLORS=[["red","#E50914","Rojo"],["crimson","#BE0C18","Carmesí"],["ruby","#FF2635","Rubí"],["white","#E4E4E7","Blanco"],["gray","#71717A","Gris"],["carbon","#3F3F46","Carbono"]];
 function avatarHTML(p,cls="avatar"){
   const id=String(p?.avatar||"ember");
+  const pa=PLUS_AVATARS.find(x=>x[0]===id);
+  if(pa)return `<div class="${cls} plus-avatar ${pa[5]==="pro"?"pro-avatar":""}" style="background:linear-gradient(145deg,${pa[3]},${pa[4]})" title="Avatar ${pa[1]}">${lic(pa[2],26)}</div>`;
   if(id.startsWith("foto:"))return `<div class="${cls}"><img src="/assets/avatars/${esc(id.slice(5))}.jpg" alt=""></div>`;
   const a=AVATAR_ICONS.find(x=>x[0]===id)||AVATAR_ICONS[0];
   return `<div class="${cls}" style="background:linear-gradient(145deg,${a[2]},${a[3]})">${lic(a[1],26)}</div>`;
@@ -3770,6 +3872,7 @@ function profileEditor(p=null){
   ${p&&!p.is_main&&!p.is_kids?`<label style="display:flex;gap:11px;align-items:center;color:var(--mut);margin:14px 0"><input type="checkbox" name="is_kids" ${p.is_kids?"checked":""}> Perfil de niños</label>`:""}
   <div class="field"><label>Color e icono</label><div class="color-row">${PROFILE_COLORS.map(([id,hex,label])=>`<button type="button" title="${label}" data-action="profile-color" data-color="${id}" class="${editingColor===id?"on":""}" style="background:${hex}"></button>`).join("")}</div></div>
   <div class="avatar-picker avatar-icons">${AVATAR_ICONS.map(([id,glyph,from,to])=>`<button type="button" data-action="profile-avatar" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</button>`).join("")}</div></div>
+  <div class="field"><label>Avatares Plus ${hasTier("plus")?"":"· con VREK+"}</label><div class="avatar-picker avatar-icons">${PLUS_AVATARS.map(([id,label,glyph,from,to,min])=>{const ok=hasTier(min);return `<button type="button" title="${label}${ok?"":" ("+(min==="pro"?"VREK Pro":"VREK+")+")"}" data-action="${ok?"profile-avatar":"plus-locked"}" data-avatar="${id}" class="${editingAvatar===id?"on":""}" style="background:linear-gradient(145deg,${from},${to});${ok?"":"opacity:.55;filter:saturate(.5)"}">${lic(ok?glyph:"lock",24)}</button>`;}).join("")}</div></div>
   <div class="field"><label>Foto</label><div class="avatar-picker avatar-photos">${PHOTO_AVATARS.map(id=>`<button type="button" data-action="profile-avatar" data-avatar="foto:${id}" class="${editingAvatar==="foto:"+id?"on":""}"><img loading="lazy" decoding="async" src="/assets/avatars/${id}.jpg" alt=""></button>`).join("")}</div></div>
   ${p?`<details class="pin-details"><summary>${p.has_pin?"Cambiar PIN":"Agregar PIN"}</summary><div class="grid2"><div class="field"><label>PIN (4 dígitos)</label><input class="input" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••"></div>
   <div class="field"><label>Contraseña de la cuenta para el PIN</label><input class="input" name="account_password" type="password" autocomplete="current-password"></div></div>
@@ -3904,6 +4007,7 @@ document.addEventListener("click",async e=>{
     else if(a==="profile-pick"){const ok=await selectProfile(el.dataset.id,true);if(ok){sessionStorage.removeItem("vrek-pick-profile");vrekGo("app");renderApp();window.scrollTo({top:0});}}
     else if(a==="profile-new")profileEditor(null);
     else if(a==="profile-edit")profileEditor(state.profiles.find(p=>p.id===el.dataset.id));
+    else if(a==="plus-locked"){toast("Ese avatar es exclusivo de membresía.",true);closeDialog();vrekGo("app/membresias");}
     else if(a==="profile-avatar"){editingAvatar=el.dataset.avatar;$$("[data-action='profile-avatar']").forEach(x=>x.classList.toggle("on",x===el));}
     else if(a==="profile-color"){editingColor=el.dataset.color;$$("[data-action='profile-color']").forEach(x=>x.classList.toggle("on",x===el));}
     else if(a==="dialog-close")closeDialog();
@@ -4196,7 +4300,7 @@ function heroHTML(x,idx=0,total=1){
    <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
-const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/mi-lista","Mi lista","bookmark"]];
+const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/comunidad","Comunidad","users"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
   const p=profile(),kids=isKidsMode();
   document.body.classList.toggle("kids-mode",kids);
@@ -4209,12 +4313,12 @@ function appShell(active,body){
    ${kids?"":`<a class="download-app-btn" style="background:#E50914" href="/app/membresias">${noAds()?"Mi membresía":"VREK+ US$1/mes"}</a><a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    ${kids?`<button type="button" class="app-user" data-action="kids-exit" aria-label="Cambiar de perfil">${avatarHTML(p)}<span class="name">Cambiar</span></button>`
-         :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${esc(p?.name||"Perfil")}</span></a>`}</div></div>
+         :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${displayNameHTML(p?.name||"Perfil")}</span></a>`}</div></div>
   <main class="app-main">${body}</main>
   <nav class="app-bottom">
    <a href="/app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
    <a href="/app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
-   <a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
+   ${kids?`<a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>`:`<a href="/app/comunidad" class="${active==="Comunidad"?"on":""}">${ico('users')}Comunidad</a>`}
    <a href="/app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
    ${kids?`<button type="button" data-action="kids-exit">${ico('users')}Cambiar</button>`
          :`<a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>`}
@@ -4233,7 +4337,8 @@ const CONFIG_CATS=[
  ["vorek","Hablar con VOREK","Chat directo con VOREK, en tiempo real","message"],
  ["soporte","Soporte","Habla con soporte en tiempo real","heart"],
  ["ayuda","Ayuda y opiniones","Ayúdanos a mejorar y cuéntanos qué pasó","heart"],
- ["plus","VREK+ / Fan / Pro","Sin anuncios, insignia, créditos, betas y voto","heart"],
+ ["plus","VREK+ / Fan / Pro","Temas, avatares, portada, comunidad y dorado Pro","heart"],
+ ["comunidad","Comunidad","General y Recomendaciones (Fan) · canal privado (Pro)","users"],
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
@@ -4250,7 +4355,7 @@ function configHomeHTML(){
    <button class="btn ghost config-signout" data-action="signout">Cerrar sesión</button></div>`;
 }
 function profilesGridHTML(){
-  return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${esc(p.name)}${p.is_main?tierBadge():""}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
+  return `<div class="profile-grid">${state.profiles.map(p=>`<div class="profile-big ${p.id===profile()?.id?"on":""}">${avatarHTML(p)}<h3>${p.is_main?displayNameHTML(p.name):esc(p.name)}${p.is_main?tierBadge():""}</h3><p>${p.is_main?"Principal":p.is_kids?"Niños":"Perfil"}${p.has_pin?" · PIN":""}</p>
     <div class="row-actions" style="justify-content:center"><button data-action="profile-select" data-id="${p.id}">Usar</button><button data-action="profile-edit" data-id="${p.id}">Editar</button>${!p.is_main&&!p.is_kids?`<button class="danger" data-action="profile-delete" data-id="${p.id}">Eliminar</button>`:""}</div></div>`).join("")}
   ${state.profiles.length<5?`<div class="profile-big"><div class="avatar" style="background:#1b1b1e">${lic("plus",30)}</div><h3>Nuevo perfil</h3><p>Hasta cinco por cuenta</p><div class="row-actions" style="justify-content:center"><button data-action="profile-new">Crear</button></div></div>`:""}</div>`;
 }
@@ -4276,22 +4381,330 @@ const memIcon=(n,s=22)=>{const P={
  mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/>',
  sparkles:'<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>'
 };return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]||""}</svg>`;};
+
+/* ===== Comunidad Fan / canal privado Pro (RPC reales) =====
+   community_my_access() · community_list_channels()
+   community_list_messages(p_channel_id,p_limit,p_before_id)
+   community_post_message(p_channel_id,p_body,p_reply_to_id,p_profile_id)
+   community_toggle_reaction(p_message_id,p_emoji)
+   community_report_message(p_message_id,p_reason)
+   Verificadas en Supabase: existen y solo responden a cuentas con sesión.
+   Sin fallback local: si una RPC falla se enseña el error con reintento,
+   nunca mensajes guardados en el dispositivo ni usuarios fingidos.
+   Canales solo Fan/Pro: el mínimo efectivo nunca baja de Fan, el canal
+   Pro exige Pro, y manda el acceso que devuelva la RPC (can_access). */
+const COMM_PAGE=50;
+const COMM_EMOJIS=["❤️","👍","😂","🔥"];
+/* Solo para enseñar los candados a quien aún no tiene acceso (invitado o
+   cuenta sin Fan/Pro) cuando la RPC no le devuelve canales visibles.
+   No son datos de la comunidad ni mensajes: los canales reales salen de
+   community_list_channels() en cuanto hay acceso. */
+const COMM_LOCKED=[
+ {id:"general",slug:"general",name:"General",desc:"Habla de lo que estás viendo",min:"fan",icon:"#",canAccess:false},
+ {id:"recomendaciones",slug:"recomendaciones",name:"Recomendaciones",desc:"Pide y deja joyas para ver",min:"fan",icon:"★",canAccess:false},
+ {id:"pro",slug:"pro",name:"Canal Pro",desc:"Privado · solo VREK Pro",min:"pro",icon:"♛",canAccess:false}];
+let commState={uid:null,access:null,channels:null,channelId:null,msgs:null,
+ error:"",msgError:"",loading:false,loadingMore:false,hasMore:false,
+ replyTo:null,sending:false,gen:0};
+const commRows=(data,keys)=>{if(Array.isArray(data))return data;
+ if(data&&typeof data==="object"){for(const k of keys)if(Array.isArray(data[k]))return data[k];
+  return [data];}return[];};
+const commTierOf=v=>{const t=String(v||"").toLowerCase();
+ return t.includes("pro")?"pro":t.includes("fan")?"fan":t.includes("plus")?"plus":"";};
+const commBool=(o,keys)=>{for(const k of keys)if(typeof o?.[k]==="boolean")return o[k];return null;};
+function commNormChannel(c){
+ const slug=String(c.slug||c.id||c.channel_id||"").toLowerCase();
+ let min=commTierOf(c.min_tier||c.required_tier||c.minimum_tier||c.access_tier||c.tier);
+ if(c.is_pro||c.pro_only||slug.includes("pro"))min="pro";
+ if(tierRank(min)<tierRank("fan"))min="fan"; // ningún canal por debajo de Fan
+ let canAccess=commBool(c,["can_access","has_access","accessible","can_read","allowed"]);
+ if(c.locked===true||c.is_locked===true)canAccess=false;
+ return{id:c.id??c.channel_id??c.slug,slug,
+  name:String(c.name||c.title||slug||"Canal"),
+  desc:String(c.description||c.desc||c.topic||""),
+  min,canAccess,
+  icon:String(c.icon||c.emoji||(min==="pro"?"♛":slug.includes("recomend")?"★":"#"))};}
+function commNormAccess(data){
+ const row=commRows(data,["access"])[0];
+ if(typeof data==="boolean")return{tier:"",canFan:data,canPro:false,blocked:false};
+ if(!row||typeof row!=="object")return{tier:"",canFan:null,canPro:null,blocked:false};
+ const tier=commTierOf(row.tier||row.membership_tier||row.level||row.plan);
+ const generic=commBool(row,["can_access","has_access","community_access","allowed"]);
+ return{tier,
+  canFan:commBool(row,["can_fan","fan_access","has_fan","is_fan"])??(tier?tierRank(tier)>=tierRank("fan"):generic),
+  canPro:commBool(row,["can_pro","pro_access","has_pro","is_pro"])??(tier?tier==="pro":null),
+  /* Con nivel Fan/Pro pero acceso denegado = bloqueo (baneo/suspensión):
+     la RPC manda y se cierra todo, no se entra por el nivel local. */
+  blocked:row.banned===true||row.suspended===true||row.blocked===true||
+   (generic===false&&tierRank(tier)>=tierRank("fan"))};}
+const commEffTier=()=>commState.access?.tier||vrekTier||"";
+function commCanAccess(ch){
+ if(!state.user||!ch)return false;
+ if(commState.access?.blocked)return false;
+ if(ch.canAccess!==null&&ch.canAccess!==undefined)return ch.canAccess;
+ if(isAdminAccount())return true;
+ const a=commState.access;
+ if(ch.min==="pro"&&a?.canPro!==null&&a?.canPro!==undefined)return a.canPro;
+ if(ch.min==="fan"&&a?.canFan!==null&&a?.canFan!==undefined)return a.canFan;
+ return tierRank(commEffTier())>=tierRank(ch.min);}
+function commNormReactions(m){
+ const out=new Map();
+ const put=(emoji,count,reacted)=>{emoji=String(emoji||"").trim();if(!emoji)return;
+  out.set(emoji,{emoji,count:Math.max(0,Number(count)||0),reacted:!!reacted});};
+ const raw=m.reactions;
+ if(Array.isArray(raw))for(const r of raw){
+  if(typeof r==="string")put(r,1,false);
+  else if(r&&typeof r==="object")put(r.emoji||r.reaction||r.icon,
+   r.count??r.total??r.n,commBool(r,["reacted","me","mine","has_reacted","my_reaction"]));}
+ else if(raw&&typeof raw==="object")for(const[emoji,v]of Object.entries(raw)){
+  if(v&&typeof v==="object")put(emoji,v.count??v.total,commBool(v,["reacted","me","mine","has_reacted"]));
+  else put(emoji,v,false);}
+ for(const e of(Array.isArray(m.my_reactions)?m.my_reactions:[])){
+  const emoji=typeof e==="string"?e:e?.emoji||e?.reaction;if(!emoji)continue;
+  const cur=out.get(emoji)||{emoji,count:0,reacted:false};cur.reacted=true;out.set(emoji,cur);}
+ return[...out.values()];}
+function commNormMsg(m){
+ const deleted=!!(m.is_deleted||m.deleted_at);
+ return{id:m.id??m.message_id,
+  name:String(m.display_name||m.author_name||m.profile_name||m.name||"Miembro VREK"),
+  tier:commTierOf(m.tier||m.author_tier||m.membership_tier),
+  avatar:String(m.avatar||m.avatar_id||m.profile_avatar||"ember"),
+  body:deleted?"Mensaje eliminado":String(m.body||m.content||m.message||""),
+  at:m.created_at||m.at||"",deleted,
+  replyToId:m.reply_to_id??m.reply_to??null,
+  replyName:String(m.reply_to_name||m.reply_author_name||""),
+  replyBody:String(m.reply_to_body||m.reply_body||""),
+  mine:commBool(m,["is_mine","mine","is_own"])??(m.user_id?m.user_id===state.user?.id:false),
+  reactions:deleted?[]:commNormReactions(m)};}
+const commAvatar=m=>/^https?:\/\//i.test(m.avatar)
+ ?`<div class="avatar"><img src="${esc(m.avatar)}" alt=""></div>`
+ :avatarHTML({avatar:m.avatar||"ember"});
+async function commRpc(name,args){const{data,error}=await sb.rpc(name,args);
+ if(error)throw error;return data;}
+async function commLoad(){
+ const uid=state.user?.id;if(!uid||commState.loading)return;
+ commState.uid=uid;commState.loading=true;commState.error="";const gen=++commState.gen;
+ try{
+  const[accessData,channelsData]=await Promise.all([
+   commRpc("community_my_access"),commRpc("community_list_channels")]);
+  if(gen!==commState.gen||state.user?.id!==uid)return;
+  commState.access=commNormAccess(accessData);
+  commState.channels=commRows(channelsData,["channels"]).map(commNormChannel)
+   .filter(c=>c.id!==undefined&&c.id!==null&&c.id!=="");
+  if(!commState.channels.some(c=>String(c.id)===String(commState.channelId)))
+   commState.channelId=(commState.channels.find(c=>commCanAccess(c))||commState.channels[0])?.id??null;
+  commState.msgs=null;commState.hasMore=false;commState.replyTo=null;
+ }catch(e){if(gen!==commState.gen)return;
+  console.error("community RPC",e);
+  commState.channels=[];commState.access=null;
+  commState.error=e?.message||"No se pudo cargar la comunidad.";}
+ finally{commState.loading=false;}
+ if(document.querySelector(".comm-page"))renderApp();}
+async function commLoadMessages(beforeId=null){
+ const ch=commState.channels?.find(c=>String(c.id)===String(commState.channelId));
+ if(!ch||!commCanAccess(ch))return;
+ if(beforeId)commState.loadingMore=true;
+ const gen=commState.gen,channelId=ch.id;
+ try{
+  const data=await commRpc("community_list_messages",
+   {p_channel_id:channelId,p_limit:COMM_PAGE,p_before_id:beforeId});
+  if(gen!==commState.gen||String(commState.channelId)!==String(channelId))return;
+  let rows=commRows(data,["messages"]).map(commNormMsg).filter(m=>m.id!==undefined&&m.id!==null);
+  /* La RPC pagina hacia atrás con p_before_id: si viene de más nuevo a
+     más viejo se invierte para pintar en orden de conversación. */
+  if(rows.length>1&&rows[0].at&&rows[rows.length-1].at&&
+     new Date(rows[0].at)>new Date(rows[rows.length-1].at))rows=rows.reverse();
+  commState.hasMore=rows.length>=COMM_PAGE;
+  commState.msgError="";
+  if(beforeId){const seen=new Set((commState.msgs||[]).map(m=>String(m.id)));
+   commState.msgs=[...rows.filter(m=>!seen.has(String(m.id))),...(commState.msgs||[])];}
+  else commState.msgs=rows;
+  commPaintMsgs(!beforeId,beforeId);
+ }catch(e){if(gen!==commState.gen)return;
+  console.error("community_list_messages",e);
+  commState.msgError=e?.message||"No se pudieron cargar los mensajes.";
+  if(!beforeId&&commState.msgs===null)commState.msgs=[];
+  commPaintMsgs(false);}
+ finally{commState.loadingMore=false;}}
+function commMsgsHTML(){
+ const ch=(commState.channels||[]).find(c=>String(c.id)===String(commState.channelId));
+ const welcome=`<div class="comm-msg sys"><div><div class="who"><b>VREK</b><span class="tier-badge">Comunidad</span></div><div class="txt">${ch?.min==="pro"?"Bienvenido al canal privado Pro. Aquí se habla de betas, votos y lo que viene antes que nadie.":ch?.slug?.includes("recomend")?"Deja una recomendación que valga la pena y pide la próxima joya para ver hoy.":"Este es el punto de encuentro Fan y Pro de VREK. Cuenta qué estás viendo, sin spoilers feos."}</div></div></div>`;
+ if(commState.msgs===null)return welcome+`<div class="comm-msg sys"><div class="txt">Cargando mensajes…</div></div>`;
+ const byId=new Map(commState.msgs.map(m=>[String(m.id),m]));
+ const more=commState.hasMore?`<button type="button" class="comm-loadmore" data-comm-more ${commState.loadingMore?"disabled":""}>${commState.loadingMore?"Cargando…":"Ver mensajes anteriores"}</button>`:"";
+ const err=commState.msgError?`<div class="comm-msg sys comm-error"><div class="txt">${esc(commState.msgError)} <button type="button" class="link-btn" data-comm-refresh>Reintentar</button></div></div>`:"";
+ if(!commState.msgs.length)return welcome+err+`<div class="comm-msg sys"><div class="txt">Todavía no hay mensajes aquí. Escribe el primero.</div></div>`;
+ const rows=commState.msgs.map(m=>{
+  const parent=m.replyToId?byId.get(String(m.replyToId)):null;
+  const quote=(parent||m.replyBody)?`<div class="comm-quote"><b>${esc(parent?.name||m.replyName||"Mensaje")}</b><span>${esc(parent?.body||m.replyBody)}</span></div>`:"";
+  const reacts=COMM_EMOJIS.map(e=>{const r=m.reactions.find(x=>x.emoji===e);
+   return`<button type="button" class="comm-act comm-react${r?.reacted?" on":""}" data-comm-react="${esc(m.id)}" data-emoji="${esc(e)}" aria-pressed="${!!r?.reacted}" aria-label="Reaccionar con ${esc(e)}">${esc(e)}${r?.count?`<b>${r.count}</b>`:""}</button>`;}).join("");
+  const extra=m.reactions.filter(r=>!COMM_EMOJIS.includes(r.emoji)).map(r=>
+   `<button type="button" class="comm-act comm-react${r.reacted?" on":""}" data-comm-react="${esc(m.id)}" data-emoji="${esc(r.emoji)}" aria-pressed="${r.reacted}">${esc(r.emoji)}${r.count?`<b>${r.count}</b>`:""}</button>`).join("");
+  const actions=m.deleted?"":`<div class="comm-actions">${reacts}${extra}<button type="button" class="comm-act" data-comm-reply="${esc(m.id)}">Responder</button>${m.mine?"":`<button type="button" class="comm-act danger" data-comm-report="${esc(m.id)}">Reportar</button>`}</div>`;
+  return`<div class="comm-msg" data-comm-msg="${esc(m.id)}">${commAvatar(m)}<div class="grow"><div class="who"><b>${displayNameHTML(m.name,m.tier||"fan")}</b>${tierBadgeFor(m.tier)}${m.mine?'<span class="comm-you">Tú</span>':""}${m.at?`<time>${esc(new Date(m.at).toLocaleString("es-DO",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}</time>`:""}</div>${quote}<div class="txt">${esc(m.body)}</div>${actions}</div></div>`;}).join("");
+ return welcome+more+rows+err;}
+function commPaintMsgs(scrollBottom=false,keepBeforeId=null){
+ const box=$("#comm-msgs");if(!box)return;
+ const prevH=box.scrollHeight,prevTop=box.scrollTop;
+ box.innerHTML=commMsgsHTML();
+ const st=$("#comm-status");
+ if(st){st.textContent=commState.msgError?"Sin conexión":"Comunidad en vivo";
+  st.classList.toggle("local",!!commState.msgError);}
+ if(scrollBottom)box.scrollTop=box.scrollHeight;
+ else if(keepBeforeId)box.scrollTop=prevTop+(box.scrollHeight-prevH);}
+function commPaintReply(){
+ const bar=$("#comm-reply-bar");if(!bar)return;
+ const r=commState.replyTo;
+ bar.hidden=!r;
+ bar.innerHTML=r?`<span>Respondiendo a <b>${esc(r.name)}</b>: ${esc(r.body.slice(0,90))}</span><button type="button" class="link-btn" data-comm-reply-cancel aria-label="Cancelar respuesta">✕</button>`:"";
+ const cancel=bar.querySelector("[data-comm-reply-cancel]");
+ if(cancel)cancel.onclick=()=>{commState.replyTo=null;commPaintReply();};}
+async function commToggleReaction(id,emoji){
+ const m=(commState.msgs||[]).find(x=>String(x.id)===String(id));if(!m)return;
+ const before=JSON.parse(JSON.stringify(m.reactions));
+ let r=m.reactions.find(x=>x.emoji===emoji);
+ if(!r){r={emoji,count:0,reacted:false};m.reactions.push(r);}
+ r.reacted=!r.reacted;r.count=Math.max(0,r.count+(r.reacted?1:-1));
+ if(!r.count&&!r.reacted)m.reactions=m.reactions.filter(x=>x!==r);
+ commPaintMsgs(false);
+ try{const data=await commRpc("community_toggle_reaction",{p_message_id:id,p_emoji:emoji});
+  const row=commRows(data,["reactions"])[0];
+  if(row&&(Array.isArray(row.reactions)||row.reactions&&typeof row.reactions==="object")){
+   m.reactions=commNormReactions(row);commPaintMsgs(false);}}
+ catch(e){m.reactions=before;commPaintMsgs(false);
+  toast(e?.message||"No se pudo guardar tu reacción.",true);}}
+function commReport(id){
+ openDialog(`<h2 style="font-size:28px">Reportar mensaje</h2>
+  <p class="muted" style="margin:10px 0 18px">Cuéntanos qué pasa con este mensaje. Lo revisa el equipo de VREK; la otra persona no sabe que fuiste tú.</p>
+  <form id="comm-report-form"><div class="field"><label for="comm-report-reason">Motivo</label>
+  <input class="input" id="comm-report-reason" name="reason" required maxlength="300" autocomplete="off" placeholder="Ej.: spam, insultos, spoilers sin avisar…"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+  <button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button>
+  <button class="btn red" type="submit">Enviar reporte</button></div></form>`);
+ $("#comm-report-form").onsubmit=async e=>{e.preventDefault();
+  const reason=String(new FormData(e.target).get("reason")||"").trim();if(!reason)return;
+  const btn=e.submitter;busy(btn);
+  try{await commRpc("community_report_message",{p_message_id:id,p_reason:reason});
+   openDialog(`<div style="text-align:center;padding:8px 4px"><h2 style="font-size:27px">Reporte enviado</h2>
+    <p class="muted" style="margin:12px 0 22px">Gracias por cuidar la comunidad.</p>
+    <button class="btn red" data-action="dialog-close">Cerrar</button></div>`);}
+  catch(err){fail(err);}finally{busy(btn,false);}};}
+function communityHTML(){
+ const user=state.user;
+ if(commState.uid!==(user?.id||null)){ /* otra cuenta en este equipo: nada heredado */
+  commState={uid:user?.id||null,access:null,channels:null,channelId:null,msgs:null,
+   error:"",msgError:"",loading:false,loadingMore:false,hasMore:false,
+   replyTo:null,sending:false,gen:commState.gen+1};}
+ const channels=user&&commState.channels?.length?commState.channels:COMM_LOCKED;
+ const ch=channels.find(c=>String(c.id)===String(commState.channelId))||channels[0];
+ const canRead=user&&commState.channels?.length?commCanAccess(ch):false;
+ const effTier=commEffTier(),pro=tierRank(effTier)>=tierRank("pro")||isAdminAccount();
+ setTimeout(()=>{
+  if(user&&commState.channels===null&&!commState.loading)commLoad();
+  else if(user&&canRead&&commState.msgs===null&&!commState.loading)commLoadMessages();
+  document.querySelectorAll("[data-comm-chan]").forEach(b=>b.onclick=()=>{
+   if(String(commState.channelId)===String(b.dataset.commChan))return;
+   commState.channelId=b.dataset.commChan;commState.msgs=null;
+   commState.hasMore=false;commState.replyTo=null;commState.msgError="";renderApp();});
+  const retry=$("[data-comm-retry]");
+  if(retry)retry.onclick=()=>{commState.channels=null;commState.error="";renderApp();};
+  const box=$("#comm-msgs");
+  if(box){box.scrollTop=box.scrollHeight;
+   box.onclick=e=>{
+    const react=e.target.closest("[data-comm-react]");
+    if(react){commToggleReaction(react.dataset.commReact,react.dataset.emoji);return;}
+    const reply=e.target.closest("[data-comm-reply]");
+    if(reply){const m=(commState.msgs||[]).find(x=>String(x.id)===String(reply.dataset.commReply));
+     if(m){commState.replyTo={id:m.id,name:m.name,body:m.body};commPaintReply();
+      $("#comm-form input")?.focus();}return;}
+    const report=e.target.closest("[data-comm-report]");
+    if(report){commReport(report.dataset.commReport);return;}
+    if(e.target.closest("[data-comm-more]")){
+     const oldest=(commState.msgs||[])[0];
+     if(oldest&&!commState.loadingMore)commLoadMessages(oldest.id);return;}
+    if(e.target.closest("[data-comm-refresh]")){commState.msgs=null;commPaintMsgs(false);commLoadMessages();}};}
+  const refresh=$("[data-comm-refresh-head]");
+  if(refresh)refresh.onclick=()=>{commState.msgs=null;commPaintMsgs(false);commLoadMessages();};
+  commPaintReply();
+  const f=$("#comm-form");
+  if(f)f.onsubmit=async e=>{e.preventDefault();
+   const inp=f.querySelector("input"),body=inp.value.trim();
+   if(!body||commState.sending)return;
+   const p=profile();
+   commState.sending=true;const btn=f.querySelector("button[type=submit]");busy(btn);
+   try{await commRpc("community_post_message",{
+     p_channel_id:commState.channelId,p_body:body,
+     p_reply_to_id:commState.replyTo?.id??null,
+     p_profile_id:p&&p.id!=="guest"&&!p.is_kids?p.id:null});
+    inp.value="";commState.replyTo=null;commPaintReply();
+    commState.msgs=null;await commLoadMessages();}
+   catch(err){toast(err?.message||"No se pudo enviar tu mensaje. Queda escrito para que reintentes.",true);}
+   finally{commState.sending=false;busy(btn,false);inp.focus();}};},0);
+ const side=`<aside class="comm-side"><h3>Canales</h3>${channels.map(c=>{const ok=user&&commState.channels?.length?commCanAccess(c):false;return `<button type="button" class="comm-chan ${String(c.id)===String(ch.id)?"on":""} ${c.min==="pro"?"pro-chan":""}" data-comm-chan="${esc(c.id)}"><span class="hash">${ok?esc(c.icon):"🔒"}</span><span><b>${c.min==="pro"?displayNameHTML(c.name,"pro"):esc(c.name)}</b><span>${esc(c.desc)}${ok?"":" · "+(c.min==="pro"?"VREK Pro":"VREK Fan")}</span></span></button>`;}).join("")}
+  <div class="comm-legend">
+   <div><b>VREK Fan</b> · comunidad básica: General y Recomendaciones, insignia Fan.</div>
+   <div><b class="pro-name">VREK Pro</b> · nombre dorado animado, canal privado, betas y voto.</div>
+   <div><b>VREK+</b> · sin anuncios, temas, avatares exclusivos y portada a tu gusto.</div>
+  </div></aside>`;
+ let main;
+ if(!user)main=`<section class="comm-main comm-lock"><div class="big">${lic("users",34)}</div><h2>La comunidad es de la casa</h2><p>Crea tu cuenta gratis y súmate con VREK Fan para hablar en General y Recomendaciones. Con Pro entras además al canal privado, con tu nombre dorado animado.</p><div class="mem-cta-row" style="justify-content:center"><a class="mem-cta red" href="/cuenta/registro">Crear cuenta</a><a class="mem-cta ghost" href="/app/membresias" style="color:#fff">Ver membresías</a></div></section>`;
+ else if(commState.error)main=`<section class="comm-main comm-lock"><div class="big">${lic("users",34)}</div><h2>No pudimos abrir la comunidad</h2><p>${esc(commState.error)}</p><div class="mem-cta-row" style="justify-content:center"><button type="button" class="mem-cta red" data-comm-retry>Reintentar</button><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a></div></section>`;
+ else if(commState.channels===null)main=`<section class="comm-main comm-lock"><div class="big">${lic("users",34)}</div><h2>Abriendo la comunidad…</h2><p>Comprobando tu acceso Fan/Pro y trayendo tus canales.</p></section>`;
+ else if(commState.access?.blocked)main=`<section class="comm-main comm-lock"><div class="big">${lic("lock",34)}</div><h2>Tu acceso a la comunidad está pausado</h2><p>Si crees que es un error, escríbenos por Soporte y lo revisamos contigo.</p><div class="mem-cta-row" style="justify-content:center"><a class="mem-cta red" href="/app/config/soporte">Ir a Soporte</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a></div></section>`;
+ else if(!canRead)main=`<section class="comm-main comm-lock"><div class="big">${lic("lock",34)}</div><h2>${ch.min==="pro"?'Este canal es <span class="pro-name">solo Pro</span>':"Este canal es para Fan y Pro"}</h2><p>${ch.min==="pro"?"El canal privado Pro es donde se habla de betas y de lo que viene, con el nombre dorado animado. Sube a VREK Pro y entra directo.":"Con VREK Fan entras a la comunidad básica: General y Recomendaciones, con tu insignia Fan en cada mensaje."}</p><div class="mem-cta-row" style="justify-content:center"><a class="mem-cta red" href="/app/membresias">${ch.min==="pro"?"Quiero VREK Pro":"Quiero VREK Fan"}</a><a class="mem-cta ghost" href="/app" style="color:#fff">Volver a Inicio</a></div></section>`;
+ else main=`<section class="comm-main"><div class="comm-head"><div><h2>${ch.min==="pro"?displayNameHTML("# "+ch.name,"pro"):"# "+esc(ch.name)}</h2><p>${esc(ch.desc)} · escribes como <b>${displayNameHTML(profile()?.name||"Miembro",effTier||"fan")}</b>${tierBadgeFor(effTier)}</p></div><span style="display:inline-flex;gap:8px;align-items:center"><button type="button" class="comm-act" data-comm-refresh-head aria-label="Actualizar mensajes">Actualizar</button><span class="comm-status" id="comm-status">${commState.msgs===null?"Cargando…":"Comunidad en vivo"}</span></span></div>
+  <div class="comm-msgs" id="comm-msgs">${commMsgsHTML()}</div>
+  <div class="comm-reply-bar" id="comm-reply-bar" hidden></div>
+  <form class="comm-form" id="comm-form"><input name="body" maxlength="600" required autocomplete="off" placeholder="Escribe en #${esc(ch.name)}…" aria-label="Tu mensaje"><button class="mem-cta red" type="submit">Enviar</button></form></section>`;
+ return `<main class="comm-page"><section class="comm-hero"><span class="mem-kicker">${lic("users",16)} Comunidad VREK</span><h1>Los que apoyan,<br>se encuentran aquí.</h1><p>Fan abre la comunidad básica. Pro suma el canal privado y el nombre dorado animado que se reconoce en toda VREK.</p>
+ ${user?`<p style="margin-top:16px">Tu nivel: ${tierBadgeFor(effTier)||"<b>gratis</b>"}${pro?' · <span class="pro-name">'+esc(profile()?.name||"")+'</span>':""}</p>`:""}</section>
+ <div class="comm-grid">${side}${main}</div></main>`;
+}
+
+function plusStudioHTML(){
+ const plus=hasTier("plus"),pro=hasTier("pro"),curTheme=plusThemeId(),curCover=plusCoverMode();
+ setTimeout(()=>{document.querySelectorAll("[data-plus-theme]").forEach(b=>b.onclick=()=>setPlusTheme(b.dataset.plusTheme));
+  document.querySelectorAll("[data-plus-cover]").forEach(b=>b.onclick=()=>setPlusCover(b.dataset.plusCover));},0);
+ const lock=min=>hasTier(min)?"":`<span class="plus-lock">${lic("lock",14)} ${min==="pro"?"VREK Pro":min==="fan"?"VREK Fan":"VREK+"}</span>`;
+ return `<section class="mem-sec" aria-labelledby="mem-plus-studio"><div class="mem-sec-head"><span class="mem-kicker">${memIcon("sparkles",16)} Tu espacio Plus</span>
+ <h2 id="mem-plus-studio">Haz VREK tuyo</h2><p>Temas, avatares exclusivos y la portada de tu Inicio, desde VREK+. ${plus?"Elige y se aplica al instante, sincronizado con tu cuenta.":"Así se ve por dentro: súmate y se desbloquea todo."}</p></div>
+ <div class="plus-studio">
+  <article class="plus-card ${plus?"":"locked"}"><div class="ic">${memIcon("sparkles",24)}</div><h3>Temas ${lock("plus")}</h3><p>El acento de toda la web cambia contigo: botones, navegación y brillos. El Dorado es solo Pro.</p>
+   <div class="plus-opts theme-opts">${PLUS_THEMES.map(([id,name,from,to,min])=>`<button type="button" class="theme-opt ${curTheme===id?"on":""}" data-plus-theme="${id}" aria-label="Tema ${name}"><i style="background:linear-gradient(145deg,${from},${to})"></i>${name}${hasTier(min)?"":" 🔒"}</button>`).join("")}</div></article>
+  <article class="plus-card ${plus?"":"locked"}"><div class="ic">${memIcon("badge",24)}</div><h3>Avatares exclusivos ${lock("plus")}</h3><p>Neón, Galaxia, Esmeralda y Rosa con anillo Plus. El avatar Oro con corona es solo Pro. Se eligen al editar tu perfil.</p>
+   <div class="plus-opts plus-avatars">${PLUS_AVATARS.map(([id,label,glyph,from,to,min])=>`<div class="avatar plus-avatar ${min==="pro"?"pro-avatar":""}" title="${label}" style="background:linear-gradient(145deg,${from},${to})">${lic(glyph,26)}</div>`).join("")}</div>
+   <p class="plus-note">${plus?'<a href="/app/perfiles" style="color:var(--vrek-accent2);font-weight:900">Editar mi perfil y elegir avatar →</a>':"Disponibles al editar tu perfil con tu membresía activa."}</p></article>
+  <article class="plus-card ${plus?"":"locked"}"><div class="ic">${memIcon("star",24)}</div><h3>Portada a tu gusto ${lock("plus")}</h3><p>Tu Inicio abre como tú mandes: tus favoritos, tendencias o tu género. Sin Plus, la portada rota sola.</p>
+   <div class="plus-opts cover-opts">${[["auto","Automática"],["favorites","Mis favoritos"],["trending","Tendencias"],["genre:Acción","Acción"],["genre:Comedia","Comedia"],["genre:Drama","Drama"],["genre:Ciencia ficción","Ciencia ficción"]].map(([id,label])=>`<button type="button" class="cover-opt ${curCover===id?"on":""}" data-plus-cover="${id}">${label}</button>`).join("")}</div>
+   <p class="plus-note">Se aplica en tu próximo Inicio${plus?' · <a href="/app" style="color:var(--vrek-accent2);font-weight:900">verlo ahora →</a>':""}.</p></article>
+ </div>
+ <div class="plus-studio" style="grid-template-columns:1fr 1fr">
+  <article class="plus-card ${hasTier("fan")?"":"locked"}"><div class="ic">${memIcon("heart",24)}</div><h3>Comunidad Fan ${lock("fan")}</h3><p>Con Fan entras a la comunidad básica: canales General y Recomendaciones, con tu insignia en cada mensaje.</p>
+   <a class="mem-cta ${hasTier("fan")?"red":"ghost"}" href="/app/comunidad" ${hasTier("fan")?"":'style="color:#fff"'}>${hasTier("fan")?"Entrar a la comunidad":"Conocer la comunidad"}</a></article>
+  <article class="plus-card ${pro?"":"locked"}"><div class="ic">${memIcon("crown",24)}</div><h3><span class="pro-name">Nombre dorado Pro</span> ${lock("pro")}</h3><p>Tu nombre brilla dorado y animado en tu perfil, la comunidad y los créditos. Más canal privado Pro, betas y voto.</p>
+   <p style="font-size:22px;margin:0 0 16px"><span class="pro-name">${esc(profile()?.name||"Tu nombre")}</span> <span class="tier-badge pro">VREK Pro</span></p>
+   <a class="mem-cta ${pro?"red":"ghost"}" href="/app/comunidad" ${pro?"":'style="color:#fff"'}>${pro?"Entrar al canal privado":"Ver el canal Pro"}</a></article>
+ </div></section>`;
+}
+
 function membershipHTML(){
   const user=state.user, pro=vrekTier==="pro"||isAdminAccount();
   const plans=[
-   {id:"plus",name:"VREK+",price:1,img:"/assets/vrek-plus.jpg",icon:"zap",tag:"Lo esencial para ver todo limpio, sin interrupciones.",feats:["Sin anuncios en web, iOS, PC y Android","Todos tus perfiles, sin anuncios","Apoyas directamente el proyecto","Cancela cuando quieras"]},
-   {id:"fan",name:"VREK Fan",price:3,img:"/assets/vrek-fan.jpg",icon:"star",tag:"Para quien vive en VREK y quiere que se note.",feats:["Todo lo de VREK+","Insignia Fan en tu perfil","Tu nombre en los créditos de apoyo","Apoyo mayor al desarrollo"],featured:true},
-   {id:"pro",name:"VREK Pro",price:5,img:"/assets/vrek-pro.jpg",icon:"crown",tag:"Lo primero, antes que nadie. Y tu voto cuenta.",feats:["Todo lo de VREK Fan","Betas antes que nadie","Voto en la próxima función","Insignia Pro en tu perfil"]}
+   {id:"plus",name:"VREK+",price:1,img:"/assets/vrek-plus.jpg",icon:"zap",tag:"Lo esencial para ver todo limpio, sin interrupciones.",feats:["Sin anuncios en web, iOS, PC y Android","Temas de colores para toda la web","Avatares exclusivos Plus","Portada de Inicio a tu gusto","Cancela cuando quieras"]},
+   {id:"fan",name:"VREK Fan",price:3,img:"/assets/vrek-fan.jpg",icon:"star",tag:"Para quien vive en VREK y quiere que se note.",feats:["Todo lo de VREK+","Comunidad básica: General y Recomendaciones","Insignia Fan en tu perfil y mensajes","Tu nombre en los créditos de apoyo"],featured:true},
+   {id:"pro",name:"VREK Pro",price:5,img:"/assets/vrek-pro.jpg",icon:"crown",tag:"Lo primero, antes que nadie. Y tu voto cuenta.",feats:["Todo lo de VREK Fan","Nombre dorado animado en toda VREK","Canal privado Pro + tema y avatar Oro","Betas antes que nadie y voto"]}
   ];
   const yes=`<span class="yes" aria-label="Incluido">${memIcon("check",21)}</span>`;
   const no=`<span class="no" aria-label="No incluido">${memIcon("x",18)}</span>`;
-  const cmp=[["Sin anuncios en todas las plataformas",1,1,1],["Insignia en tu perfil",0,1,1],["Nombre en créditos de apoyo",0,1,1],["Betas antes que nadie",0,0,1],["Voto en la próxima función",0,0,1],["Cancela cuando quieras",1,1,1]];
+  const cmp=[["Sin anuncios en todas las plataformas",1,1,1],["Temas, avatares Plus y portada a tu gusto",1,1,1],["Comunidad básica (General y Recomendaciones)",0,1,1],["Insignia en tu perfil y mensajes",0,1,1],["Nombre en créditos de apoyo",0,1,1],["Nombre dorado animado + canal privado Pro",0,0,1],["Tema y avatar Oro exclusivos",0,0,1],["Betas antes que nadie y voto",0,0,1],["Cancela cuando quieras",1,1,1]];
   const faq=[
    ["¿Cómo se activa mi membresía?","Paga en Ko-fi con el mismo correo de tu cuenta VREK y se activa sola, sin anuncios, en web, iOS, PC y Android. Si pagaste con otro correo, reclámala abajo con el ID de transacción de tu recibo."],
    ["¿Qué métodos de pago aceptan?","PayPal y tarjeta, a través de Ko-fi. VREK nunca ve ni guarda los datos de tu tarjeta."],
    ["¿Puedo cancelar cuando quiera?","Sí. Cancelas desde Ko-fi cuando quieras y conservas tu membresía hasta que termine el periodo ya pagado. Sin permanencia ni letra pequeña."],
    ["¿Los anuncios desaparecen en todos lados?","Sí: web, iOS, PC y Android, en todos los perfiles de tu cuenta. El modo Niños nunca tiene anuncios, con o sin membresía."],
    ["¿Y si pago y no se activa?","Revisa que el correo de Ko-fi sea el mismo de VREK. Si pagaste con otro, usa el reclamo de esta página. Si aún así no se activa, abre un ticket de soporte y te lo resolvemos: no pierdes tu pago."],
+   ["¿Qué desbloquea cada nivel?","VREK+ quita los anuncios y suma temas, avatares exclusivos y portada a tu gusto. Fan añade la comunidad básica, insignia y créditos. Pro suma nombre dorado animado, canal privado, tema y avatar Oro, betas y voto."],
    ["¿Para qué sirve mi dinero?","Para mantener VREK vivo: servidor, desarrollo y nuevas funciones. Por eso Fan y Pro salen en los créditos de apoyo."]
   ];
   const ctaPlan=pl=>!user?`<a class="mem-cta ${pl.featured?"red":"dark"}" href="/cuenta/registro">Crear cuenta y unirme ${memIcon("zap",19)}</a>`
@@ -4335,8 +4748,8 @@ function membershipHTML(){
   <section class="mem-benefits" aria-label="Beneficios">
     ${[["ban","Cero anuncios","Ni en Inicio, ni en Buscar, ni en ningún perfil. Tu pantalla, limpia."],
        ["devices","En todos lados","Web, iPhone, PC y Android con la misma cuenta. Se activa en todo a la vez."],
-       ["badge","Que se note","Insignia Fan o Pro en tu perfil y tu nombre en los créditos de apoyo."],
-       ["crown","Antes que nadie","Con Pro pruebas las betas primero y votas la próxima función."]]
+       ["sparkles","Hazlo tuyo","Desde VREK+: temas, avatares exclusivos y la portada de tu Inicio a tu gusto."],
+       ["crown","Que se note","Fan entra a la comunidad; Pro brilla con nombre dorado animado y canal privado."]]
       .map(([i,t,d])=>`<article class="mem-benefit"><div class="ic">${memIcon(i,25)}</div><h3>${t}</h3><p>${d}</p></article>`).join("")}
   </section>
 
@@ -4363,6 +4776,8 @@ function membershipHTML(){
     <p class="mem-fine">El pago se hace en Ko-fi con PayPal o tarjeta. Usa el <b>mismo correo</b> de tu cuenta VREK${user?` (${esc(user.email||"")})`:""} y tu membresía se activa sola en segundos. ¿Pagaste con otro correo? Puedes reclamarla más abajo.</p>
   </section>
 
+  ${plusStudioHTML()}
+
   <section class="mem-sec" aria-labelledby="mem-cmp">
     <div class="mem-sec-head"><span class="mem-kicker">${memIcon("check",16)} Comparativa</span>
     <h2 id="mem-cmp">Todo claro, sin letra pequeña</h2></div>
@@ -4377,7 +4792,7 @@ function membershipHTML(){
     <div class="mem-sec-head"><span class="mem-kicker">${memIcon("zap",16)} Así de fácil</span>
     <h2 id="mem-how">En menos de un minuto</h2></div>
     <div class="mem-steps">
-      <article class="mem-step"><div class="n">1</div><h3>Elige tu nivel</h3><p>VREK+, Fan o Pro. Todos quitan los anuncios; Fan y Pro suman insignia, créditos, betas y voto.</p></article>
+      <article class="mem-step"><div class="n">1</div><h3>Elige tu nivel</h3><p>VREK+ suma temas, avatares y portada; Fan abre la comunidad; Pro brilla dorado con canal privado, betas y voto.</p></article>
       <article class="mem-step"><div class="n">2</div><h3>Paga en Ko-fi</h3><p>Con PayPal o tarjeta, usando el mismo correo de tu cuenta VREK. Pago seguro: nunca vemos tu tarjeta.</p></article>
       <article class="mem-step"><div class="n">3</div><h3>Disfruta sin anuncios</h3><p>Se activa solo en web, iOS, PC y Android. Si pagaste con otro correo, reclámalo aquí abajo.</p></article>
     </div>
@@ -4399,7 +4814,7 @@ function membershipHTML(){
       <img src="/assets/vrek-fan.jpg" alt="Portada VREK Fan" loading="lazy">
       <div class="mem-proof-in">
         <h3>${memIcon("badge",22)} Los que apoyan, se ven</h3>
-        <p>Fan y Pro llevan su insignia en el perfil y su nombre en los créditos de apoyo de VREK. Sin cifras inventadas: la comunidad real, reconocida de verdad.</p>
+        <p>Fan y Pro llevan su insignia en el perfil, la comunidad y los créditos de apoyo. El nombre Pro va dorado y animado. Sin cifras inventadas: la comunidad real, reconocida de verdad.</p>
         ${user?`<div class="list-rows" id="support-credits" style="margin-top:18px"><div class="list-row"><div class="grow"><b>Cargando créditos…</b></div></div></div>`:`<p style="margin-top:16px"><a class="mem-cta dark" href="/cuenta/registro">Crear cuenta gratis</a></p>`}
       </div>
     </article>
@@ -4557,12 +4972,14 @@ async function renderApp(){
   }
   const parts=vrekRoute().replace(/^app\/?/,"").split("/").filter(Boolean);
   const page=parts[0]||"inicio";
-  if(isKidsMode()&&["config","perfiles","ajustes","calendario","membresias"].includes(page)){
+  if(isKidsMode()&&["config","perfiles","ajustes","calendario","membresias","comunidad"].includes(page)){
     hideBootSplash();
     root.innerHTML=appShell("Cambiar",`<div class="kids-gate">${avatarHTML(profile())}<h1>Perfil Niños</h1><p>Aquí solo están las películas y series para niños. Para salir, un adulto debe confirmar el cambio de perfil.</p><div class="kids-gate-actions"><a class="btn red" href="/app">Volver a Inicio</a><button class="btn ghost" data-action="kids-exit">Cambiar de perfil</button></div></div>`);
     return;
   }
-  const needsCatalog=!["config","perfiles","ajustes","membresias"].includes(page);
+  const needsCatalog=!["config","perfiles","ajustes","membresias","comunidad"].includes(page);
+  if(["membresias","comunidad","config"].includes(page)&&state.user&&vrekPremium===null)await loadPremium();
+  applyPlusTheme();
   if(needsCatalog&&!appState.catalog?.items?.length){
     root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`);
     await loadCatalog();
@@ -4580,7 +4997,15 @@ async function renderApp(){
     const pinned=await loadPinnedHero();
     const pinnedOk=pinned&&pinned.backdrop&&(!isKidsMode()||kidsSafeItem(pinned));
     // Portada automatica: rota entre las famosas; la fijada en Admin queda fija.
-    const heroList=pinnedOk?[pinned]:(famous.length?famous.slice(0,5):[autoHero].filter(Boolean));
+    let heroList=pinnedOk?[pinned]:(famous.length?famous.slice(0,5):[autoHero].filter(Boolean));
+    const coverMode=isKidsMode()?"auto":plusCoverMode();
+    if(coverMode!=="auto"){
+      let mine=[];
+      if(coverMode==="favorites"){const favKeys=new Set(state.library.filter(x=>x.kind==="favorite").map(x=>x.type+":"+x.tmdb_id));mine=homeItems.filter(x=>favKeys.has(x.type+":"+x.id)&&x.backdrop);}
+      else if(coverMode==="trending")mine=[...homeItems].filter(x=>x.backdrop).sort((a,b)=>(b.votes||0)-(a.votes||0)).slice(0,5);
+      else if(coverMode.startsWith("genre:")){const g=normSearch(coverMode.slice(6));mine=homeItems.filter(x=>x.backdrop&&(x.genres||[]).some(y=>normSearch(y)===g)).sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,5);}
+      if(mine.length)heroList=mine.slice(0,5);
+    }
     appState.heroIdx=((appState.heroIdx||0)%Math.max(1,heroList.length)+heroList.length)%Math.max(1,heroList.length);
     const hero=heroList[appState.heroIdx];
     window.__vrekHeroList=heroList;
@@ -4739,8 +5164,14 @@ async function renderApp(){
   else if(page==="perfiles"||page==="ajustes"){
     active="Perfiles";body=configHomeHTML();
   }
+  else if(page==="config"&&parts[1]==="comunidad"){
+    active="Comunidad";body=communityHTML();
+  }
   else if(page==="config"){
     active="Perfiles";body=configPageHTML(parts[1]||"apariencia");
+  }
+  else if(page==="comunidad"){
+    active="Comunidad";body=communityHTML();
   }
   else if(page==="membresias"){
     active="Perfiles";body=configPageHTML("plus");
