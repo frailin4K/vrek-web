@@ -1625,7 +1625,7 @@ body:has(.wa-chat) .toast{z-index:400}
 .wa-head .wa-secure{margin-left:auto;display:flex;align-items:center;gap:7px;color:#8696a0;font-size:12.5px;font-weight:600;white-space:nowrap}
 .wa-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background-color:#0b141a;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.4px);background-size:34px 34px,58px 58px;background-position:0 0,17px 29px}
 .wa-body::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(720px 420px at 85% -5%,rgba(229,9,20,.13),transparent 65%),radial-gradient(620px 420px at 0% 110%,rgba(37,211,102,.06),transparent 65%)}
-#support-chat{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#support-chat{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
 #support-chat::-webkit-scrollbar{width:6px}#support-chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}
 .wa-day{align-self:center;margin:2px 0 12px;padding:6px 13px;border-radius:8px;background:#182229;color:#8696a0;font-size:12.5px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.35);animation:waPop .3s ease both}
 .wa-note{align-self:center;max-width:min(560px,92%);margin:0 0 16px;padding:9px 14px;border-radius:10px;background:#182229;color:#ffd279;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35);animation:waPop .35s .05s ease both}
@@ -1694,7 +1694,7 @@ body:has(.wa-chat) .toast{display:none!important}
 .notif-head p{color:#a8a8a2;font-size:13px;margin-top:1px}
 .notif-close{margin-left:auto;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
 .notif-close:hover{background:rgba(255,255,255,.13)}
-.notif-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.notif-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;scrollbar-width:none}
 .notif-item{display:flex;gap:13px;width:100%;text-align:left;border:0;background:transparent;color:#fff;font:inherit;padding:13px 12px;border-radius:17px;cursor:pointer;position:relative;transition:background .15s}
 .notif-item:hover{background:rgba(255,255,255,.06)}
 .notif-item.unread{background:rgba(229,9,20,.10)}
@@ -1726,7 +1726,7 @@ body:has(.wa-chat) .toast{display:none!important}
 .config-row .config-badge+.chev{margin-left:2px}
 .side nav em.chat-unread{background:#e50914;color:#fff;font-weight:800}
 /* Chat generalizado por kind (soporte / directo con VOREK) */
-.wa-msgs{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.wa-msgs{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:18px max(16px,calc((100vw - 980px)/2)) 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
 .wa-msgs::-webkit-scrollbar{width:6px}.wa-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}
 .wa-form{display:flex;align-items:flex-end;gap:9px}
 .wa-form textarea{flex:1;min-width:0;max-height:132px;border:0;outline:0;resize:none;background:transparent;color:#e9edef;font:inherit;font-size:16px;line-height:1.4;padding:10px 4px;user-select:text}
@@ -2147,8 +2147,8 @@ body[data-vrek-theme]:not([data-vrek-theme="onyx"]) .tier-badge:not(.fan):not(.p
  .comm-shell{height:100%;box-sizing:border-box;padding-top:24px;padding-bottom:24px}
  .comm-layout{height:100%;min-height:0}
  .comm-rail{position:static;top:auto;height:100%;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;align-content:start;gap:14px;padding-bottom:6px}.comm-rail::-webkit-scrollbar{display:none}
- .comm-center{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-content:start;padding:10px 4px 28px 0!important;scroll-padding-top:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
- .comm-center::-webkit-scrollbar{width:6px}.comm-center::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}.comm-center::-webkit-scrollbar-track{background:transparent}
+ .comm-center{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-content:start;padding:10px 4px 28px 0!important;scroll-padding-top:10px;scrollbar-width:none}
+ .comm-center::-webkit-scrollbar{display:none}
  .comm-rail .comm-card,.comm-rail .comm-profile{padding:15px}.comm-rail .comm-menu{padding:11px 10px}.comm-menu a,.comm-menu button{padding:9px 12px}.comm-menu h4{margin-top:13px}.comm-stats{margin-top:13px}.comm-event{padding:9px 2px}.comm-upgrade{padding:16px}
 }
 
@@ -4903,8 +4903,7 @@ function communityHTML(){
     :channels.map(c=>`<button type="button" class="comm-story" data-comm-chan="${esc(c.id)}"><span class="ring"><span class="in">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",30)}</span></span><span>${esc(c.name)}</span></button>`).join("")}
    <button type="button" class="comm-story" data-comm-chan="${esc(channels[channels.length-1].id)}"><span class="ring"><span class="in"><img class="pro-img" src="/assets/vrek-pro.jpg" alt=""></span></span><span>Pro</span></button>
   </section>`;
- const tabs=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="comm-tabs" role="tablist">${channels.map(c=>`<button type="button" role="tab" aria-selected="${String(c.id)===String(ch.id)}" class="comm-tab ${String(c.id)===String(ch.id)?"on":""}" data-comm-chan="${esc(c.id)}">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",16)}${esc(c.name)}</button>`).join("")}</div>
-   <span class="comm-live" id="comm-status">${commState.msgs===null&&canRead?"Cargando…":"<i></i>En vivo"}</span></div>`;
+ const tabs=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="comm-tabs" role="tablist">${channels.map(c=>`<button type="button" role="tab" aria-selected="${String(c.id)===String(ch.id)}" class="comm-tab ${String(c.id)===String(ch.id)?"on":""}" data-comm-chan="${esc(c.id)}">${lic(c.min==="pro"?"crown":c.slug?.includes("recomend")?"star":"hash",16)}${esc(c.name)}</button>`).join("")}</div></div>`;
  const lockBox=(icon,title,body,ctas)=>`<div class="comm-empty"><div class="big">${lic(icon,36)}</div><h2>${title}</h2><p>${body}</p><div class="mem-cta-row" style="justify-content:center">${ctas}</div></div>`;
  let main;
  if(!user)main=lockBox("users","La comunidad es de la casa","Crea tu cuenta gratis y súmate con VREK Fan para publicar en Feed, Palomitas y demás secciones. Con Pro entras además al canal privado, con tu nombre dorado animado.",`<a class="mem-cta red" href="/cuenta/registro">Crear cuenta</a><a class="mem-cta ghost" href="/app/membresias" style="color:#fff">Ver membresías</a>`);
