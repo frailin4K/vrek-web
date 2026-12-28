@@ -2063,7 +2063,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       } catch (e) {} finally { enviando = false; }
     }
     latido();
-    setInterval(latido, 45000);
+    setInterval(latido, 60000);
     // Avisar al momento cuando el reproductor se abre o se cierra.
     try {
       const modal = document.querySelector("#va-player-modal");
@@ -2645,17 +2645,21 @@ function setupRealtime(force=false){
     }
   });
   clearInterval(state.poll);
+  state.pollTick=0;
   state.poll=setInterval(()=>{
     if(document.hidden||!state.user)return;
+    state.pollTick++;
     loadNotifications();
     const kind=openChatKind();
     if(kind){
       // Chat abierto: si el socket cayó, se trae por lectura; si vive, no se toca.
       if(state.realtimeStatus!=="SUBSCRIBED")loadChat(kind,true);
-    }else if(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app"){
+    }else if(state.pollTick%5===0&&(document.body.dataset.view==="account"||document.body.dataset.view==="dev"||document.body.dataset.view==="app")){
+      // Respaldo cada 5 min: el tiempo real ya trae los cambios al momento.
+      // Antes esto eran 9 consultas cada 20 s por usuario y saturaba Supabase.
       loadAccount(false);
     }
-  },20000);
+  },60000);
 }
 const SECTIONS=[["resumen","Resumen"],["perfiles","Perfiles"],["lista","Mi lista"],["favoritos","Favoritos"],["historial","Historial"],["continuar","Continuar viendo"],["busquedas","Búsquedas"],["ajustes","Ajustes"],["cuenta","Cuenta y seguridad"],["vorek","Hablar con VOREK"],["soporte","Soporte"],["privacidad","Privacidad y quejas"]];
 function countFor(id){
