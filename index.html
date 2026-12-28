@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="vrek-build" content="2026.12.28-0520"><meta http-equiv="Cache-Control" content="no-store">
+<meta name="vrek-build" content="2026.12.28-0525"><meta http-equiv="Cache-Control" content="no-store">
 <script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
 (()=>{const B="2026.12.28-0512";window.__vrekBuild=B;
 try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
@@ -3988,13 +3988,10 @@ function bindHomeAd(){
     if(box.dataset.loaded||!document.body.contains(box))return;
     box.dataset.loaded="1";
     load();
-    setTimeout(()=>{if(!filled()&&tries<2)load();},1400);
-    setTimeout(()=>finish(filled()),3000);
+    setTimeout(()=>{if(!filled()&&tries<2)load();},8000);
+    setTimeout(()=>finish(filled()),20000);
   };
-  if("IntersectionObserver" in window){
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:"1200px"});
-    io.observe(box);
-  }else start();
+  start();
 }
 function appRow(title,items,sub=""){
   if(!items.length)return "";
