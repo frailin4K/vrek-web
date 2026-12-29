@@ -533,13 +533,17 @@
     " font-family:inherit;box-sizing:border-box}",
     ".vs-page *,.vs-modal *{box-sizing:border-box}",
     ".vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
-    " background:radial-gradient(900px 480px at 85% -10%,rgba(229,9,20,.42),transparent 60%),",
-    " radial-gradient(700px 420px at -10% 110%,rgba(139,61,255,.34),transparent 62%),",
-    " linear-gradient(140deg,#1b0d12,#101016 55%,#0a0a10);",
-    " border:1px solid rgba(255,255,255,.10);padding:clamp(34px,4.5vw,56px)}",
-    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:clamp(26px,3.5vw,48px);align-items:stretch;position:relative}",
+    " background:radial-gradient(700px 420px at 100% -10%,rgba(229,9,20,.20),transparent 60%),",
+    " linear-gradient(140deg,#0d0d12,#08080c 60%,#07070a);",
+    " border:1px solid rgba(255,255,255,.10);padding:clamp(34px,4vw,52px)}",
+    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(240px,340px) minmax(280px,340px);gap:clamp(24px,3vw,40px);align-items:stretch;position:relative}",
     ".vs-hero-main{min-width:0;display:flex;flex-direction:column;justify-content:center}",
-    ".vs-hero-panel{background:rgba(8,8,12,.52);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:30px 28px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-cover-wrap{display:flex;align-items:center;justify-content:center;min-width:0}",
+    ".vs-hero-cover{width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;display:block;",
+    " border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#14141a;box-shadow:0 24px 60px rgba(0,0,0,.45)}",
+    ".vs-hero-cover-fallback{display:grid;place-items:center;color:#ff8a80;",
+    " background:radial-gradient(420px 300px at 50% 0%,rgba(229,9,20,.35),transparent 65%),#141016}",
+    ".vs-hero-panel{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),#101016;border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:30px 28px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:center}",
     ".vs-hero-panel .vs-panel-label{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ff8a80}",
     ".vs-hero-panel .vs-panel-cd{margin:8px 0 2px;font-size:clamp(34px,4vw,48px);font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}",
     ".vs-hero-panel .vs-panel-sub{color:rgba(244,245,247,.78);font-size:14px;line-height:1.5;margin:6px 0 0}",
@@ -550,11 +554,10 @@
     ".vs-panel-dates{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px}",
     ".vs-panel-dates div{display:flex;justify-content:space-between;gap:14px}",
     ".vs-panel-dates span{color:#9ba3b4}.vs-panel-dates b{font-weight:750;text-align:right}",
-    "@media(max-width:860px){.vs-hero-grid{grid-template-columns:1fr}.vs-hero-panel{order:2}}",
-    ".vs-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}",
-    ".vs-hero::after{content:'';position:absolute;inset:0;z-index:-1;",
-    " background:linear-gradient(90deg,rgba(6,6,10,.88) 18%,rgba(6,6,10,.55) 58%,rgba(6,6,10,.25)),",
-    " linear-gradient(0deg,rgba(6,6,10,.72),transparent 55%)}",
+    "@media(max-width:1080px){.vs-hero-grid{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}",
+    " .vs-hero-cover-wrap{grid-column:1/-1;order:3}.vs-hero-cover{max-width:420px}}",
+    "@media(max-width:860px){.vs-hero-grid{grid-template-columns:1fr}.vs-hero-cover-wrap{order:2}.vs-hero-panel{order:3}",
+    " .vs-hero-cover{max-width:100%}}",
     ".vs-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}",
     ".vs-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;",
     " font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;",
@@ -568,8 +571,8 @@
     " font-weight:900;text-wrap:balance;overflow-wrap:break-word}",
     ".vs-hero h1 .vs-title-a,.vs-hero h1 .vs-title-b{display:block}",
     ".vs-hero h1 .vs-title-b{color:#ffb3ab}",
-    ".vs-hero .vs-desc{margin:16px 0 0;color:rgba(244,245,247,.84);font-size:clamp(15px,1.6vw,17px);",
-    " line-height:1.6;max-width:48ch;white-space:pre-line;text-wrap:pretty}",
+    ".vs-hero .vs-desc{margin:16px 0 0;color:rgba(244,245,247,.88);font-size:clamp(15px,1.6vw,17px);",
+    " line-height:1.65;max-width:42ch;white-space:pre-line;text-wrap:pretty}",
     ".vs-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;max-width:620px}",
     "@media(max-width:560px){.vs-meta{grid-template-columns:1fr}}",
     ".vs-chip{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;min-height:42px;line-height:1.3;",
@@ -1413,9 +1416,13 @@
       "</div>" +
       (panelDates ? '<div class="vs-panel-dates">' + panelDates + "</div>" : "") +
       "</aside>";
+    var cover = '<div class="vs-hero-cover-wrap">' +
+      (img
+        ? '<img class="vs-hero-cover" src="' + esc(img) + '" alt="Portada del sorteo" decoding="async">'
+        : '<div class="vs-hero-cover vs-hero-cover-fallback" aria-hidden="true">' + icon("gift", 64) + "</div>") +
+      "</div>";
     return '<div class="vs-page">' +
       '<section class="vs-hero">' +
-        (img ? '<img class="vs-hero-img" src="' + esc(img) + '" alt="" decoding="async">' : "") +
         '<div class="vs-hero-grid"><div class="vs-hero-main">' +
         '<div class="vs-badges">' + phaseBadge(ph) +
           '<span class="vs-badge free">' + icon("gift", 14) + " Gratis</span>" +
@@ -1425,7 +1432,7 @@
         "<h1>" + titleHTML(r.title || "Sorteo VREK") + "</h1>" +
         (r.description ? '<p class="vs-desc">' + esc(r.description) + "</p>" : "") +
         ctaHTML(r, ph) + ((ph === "open" || ph === "upcoming") && !isDraft(r) ? progressHTML(r) : "") +
-        "</div>" + panel + "</div>" +
+        "</div>" + cover + panel + "</div>" +
       "</section>" +
       stageHTML(r, ph) +
       prizesHTML(r) +
