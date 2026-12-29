@@ -761,15 +761,17 @@
   /* ------------------------------------------------------------------ */
   function pillText() {
     var r = raffle(), ph = phase();
-    if (ph === "live") return { html: '<span class="vs-dot" aria-hidden="true"></span>' +
+    if (ph === "live") return { key: "live", txt: "", html: '<span class="vs-dot" aria-hidden="true"></span>' +
       '<span class="vs-pill-txt">SORTEO EN VIVO</span>', label: "Sorteo en vivo ahora. Ver el sorteo" };
     var t = countdownTarget();
     var left = t ? compactLeft(t.at - serverNow()) : "";
     var verb = t ? t.pill : "";
     var txt = left ? (verb + " " + left) : "ver sorteo";
     return {
+      key: "normal", txt: txt,
       html: icon("ticket", 16) +
-        '<span class="vs-pill-txt"><span class="vs-pill-word">Sorteo · </span>' + esc(txt) + "</span>",
+        '<span class="vs-pill-txt"><span class="vs-pill-word">Sorteo · </span>' +
+        '<span data-vs-pill-time>' + esc(txt) + "</span></span>",
       label: "Sorteo gratis en VREK" + (left ? ", " + verb + " " + left : "") + ". Ver el sorteo"
     };
   }
@@ -796,7 +798,17 @@
     }
     pill.classList.toggle("vs-live", phase() === "live");
     var info = pillText();
-    if (pill._vsHtml !== info.html) { pill.innerHTML = info.html; pill._vsHtml = info.html; }
+    /* DOM estable: no reescribir la pastilla cada segundo, porque reemplazar
+       el nodo bajo el dedo/ratón se comía el primer clic. Solo cambia el
+       texto de la cuenta regresiva. */
+    if (pill._vsKey !== info.key) {
+      pill.innerHTML = info.html;
+      pill._vsKey = info.key;
+      pill._vsHtml = info.html;
+    } else {
+      var timeEl = pill.querySelector("[data-vs-pill-time]");
+      if (timeEl && timeEl.textContent !== info.txt) timeEl.textContent = info.txt;
+    }
     if (pill.getAttribute("aria-label") !== info.label) pill.setAttribute("aria-label", info.label);
     pill.title = info.label;
   }
@@ -1526,26 +1538,9 @@
   /* Sincronización de UI + polling + reloj                              */
   /* ------------------------------------------------------------------ */
   function ensureBanner() {
-    var rt = route();
-    var show = isPublicActive() && !isKids() && (rt === "/app" || rt === "/app/inicio");
-    var old = document.querySelector(".vs-banner");
-    if (!show) { if (old) old.remove(); return; }
-    var main = document.querySelector("#app-root .app-main");
-    if (!main) return;
-    var r = raffle(); var t = countdownTarget();
-    var html = "<b>🎁 No es un anuncio: sorteo gratis oficial de VREK</b>" +
-      "<span>1 semana de Pro, Fan o Plus · 3 ganadores" +
-      (t ? " · " + esc(t.label.toLowerCase()) + ' <b data-vs-cd="' + t.at + '">' +
-        esc(compactLeft(t.at - serverNow())) + "</b>" : "") + "</span>" +
-      '<span class="vs-banner-cta">' + (myStatus(r) === "entered" ? "Ya estás apuntado ✓" : "Apuntarme gratis") + "</span>";
-    if (!old) {
-      old = document.createElement("a");
-      old.className = "vs-banner"; old.href = "/app/sorteos";
-      main.insertBefore(old, main.firstChild);
-    } else if (old.parentNode !== main) {
-      main.insertBefore(old, main.firstChild);
-    }
-    if (old._vsHtml !== html) { old.innerHTML = html; old._vsHtml = html; }
+    /* Banner de Inicio retirado por orden de Frailin (29/12/2026):
+       nunca se crea; si quedó uno de caché, se quita. */
+    document.querySelectorAll(".vs-banner").forEach(function (b) { b.remove(); });
   }
   function applyUI() {
     injectCSS();
@@ -1660,6 +1655,13 @@
   /* Eventos globales                                                    */
   /* ------------------------------------------------------------------ */
   document.addEventListener("click", function (e) {
+    var pill = e.target.closest && e.target.closest(".vs-pill");
+    if (pill) {
+      e.preventDefault();
+      e.stopPropagation();
+      go("/app/sorteos");
+      return;
+    }
     var el = e.target.closest && e.target.closest("[data-vs-action]");
     if (el) {
       var action = el.getAttribute("data-vs-action");
@@ -1671,7 +1673,7 @@
       if (action === "retry") { e.preventDefault(); S.error = null; applyUI(); fetchState(); return; }
     }
     if (e.target.classList && e.target.classList.contains("vs-modal-wrap")) closeModal();
-  });
+  }, true);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && S.modalFor) closeModal();
     if (e.key === "Tab" && S.modalFor) {
