@@ -473,6 +473,9 @@
     ".vs-pill .vs-pill-txt{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}",
     ".vs-pill.vs-live{animation-duration:1.4s}",
     ".vs-pill .vs-dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;",
+    ".vs-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px clamp(16px,4vw,44px) 4px;padding:16px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,rgba(229,9,20,.32),rgba(255,122,24,.18) 55%,rgba(20,20,24,.9));border:1px solid rgba(255,90,90,.45);box-shadow:0 0 22px rgba(229,9,20,.28)}",
+    ".vs-banner b{font-size:16px}.vs-banner span{color:#e8e2e2;font-size:14px}.vs-banner .vs-banner-cta{margin-left:auto;background:#E50914;color:#fff;font-weight:800;padding:9px 16px;border-radius:999px;font-size:14px;white-space:nowrap}",
+    "body.kids-mode .vs-banner{display:none!important}",
     " box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:vsPulse 1.2s ease-out infinite}",
     "@keyframes vsRgb{to{background-position:280% 0}}",
     "@keyframes vsShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}",
@@ -676,7 +679,7 @@
     ".vs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
 
     /* Modal de invitación */
-    ".vs-modal-wrap{position:fixed;inset:0;z-index:120;display:grid;place-items:center;",
+    ".vs-modal-wrap{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;",
     " padding:22px;background:rgba(4,4,7,.72);backdrop-filter:blur(10px);",
     " animation:vsFade .25s ease both}",
     "@keyframes vsFade{from{opacity:0}to{opacity:1}}",
@@ -815,13 +818,15 @@
     var st = myStatus(r);
     if (st === "entered" || st === "finalist" || st === "winner") return false;
     var rt = route();
-    if (rt === "/app/sorteos" || rt.indexOf("/app/detalle") === 0 ||
-        rt.indexOf("/cuenta") === 0) return false;
-    if (dialogOpen()) return false;
+    if (rt === "/app/sorteos") return false;
+    /* Global: también en detalle y encima del reproductor (overlay VREK,
+       sin tocar el reproductor por dentro). Solo bloquean diálogos nativos. */
+    if (document.querySelector("dialog[open]")) return false;
     if (document.getElementById("boot-splash")) return false;
     if (document.querySelector(".pick-wrap")) return false;
     try {
-      if (localStorage.getItem(modalSeenKey(r.id))) return false;
+      var seenAt = parseInt(localStorage.getItem(modalSeenKey(r.id)) || "0", 10);
+      if (seenAt > 1000000000000 && Date.now() - seenAt < 6 * 3600 * 1000) return false;
     } catch (e) { /* sin storage: se muestra igual, una vez por sesión */ }
     return true;
   }
@@ -895,11 +900,12 @@
           icon("x", 18) + "</button>" +
         '<div class="vs-modal-hero">' +
           (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : "") +
-          '<span class="vs-badge free">' + icon("gift", 14) + " Sorteo gratis</span>" +
+          '<span class="vs-badge free">' + icon("gift", 14) + " No es un anuncio · Sorteo gratis oficial</span>" +
           '<h2 id="vs-modal-title">' + esc(r.title || "Sorteo VREK") + "</h2>" +
         "</div>" +
         '<div class="vs-modal-body">' +
-          "<p>" + esc(r.description ||
+          "<p><b>No es un anuncio: es un sorteo gratis oficial de VREK.</b> " +
+            "Sin pagar nada. " + esc(r.description ||
             "Participa gratis y gana una membresía VREK. Sin membresía previa: solo tu cuenta.") + "</p>" +
           '<div class="vs-modal-prizes">' + prizesSummaryHTML(r) + "</div>" +
           (meta ? '<div class="vs-modal-meta">' + meta + "</div>" : "") +
@@ -911,7 +917,7 @@
     document.body.appendChild(wrap);
     S.modalFor = String(r.id);
     S._modalReturnFocus = document.activeElement;
-    try { localStorage.setItem(modalSeenKey(r.id), "1"); } catch (e) { /* ok */ }
+    try { localStorage.setItem(modalSeenKey(r.id), String(Date.now())); } catch (e) { /* ok */ }
     var primary = wrap.querySelector(".vs-btn");
     if (primary) primary.focus({ preventScroll: true });
     announce("Invitación al sorteo gratis: " + (r.title || "Sorteo VREK"));
@@ -1513,10 +1519,33 @@
   /* ------------------------------------------------------------------ */
   /* Sincronización de UI + polling + reloj                              */
   /* ------------------------------------------------------------------ */
+  function ensureBanner() {
+    var rt = route();
+    var show = isPublicActive() && !isKids() && (rt === "/app" || rt === "/app/inicio");
+    var old = document.querySelector(".vs-banner");
+    if (!show) { if (old) old.remove(); return; }
+    var main = document.querySelector("#app-root .app-main");
+    if (!main) return;
+    var r = raffle(); var t = countdownTarget();
+    var html = "<b>🎁 No es un anuncio: sorteo gratis oficial de VREK</b>" +
+      "<span>1 semana de Pro, Fan o Plus · 3 ganadores" +
+      (t ? " · " + esc(t.label.toLowerCase()) + ' <b data-vs-cd="' + t.at + '">' +
+        esc(compactLeft(t.at - serverNow())) + "</b>" : "") + "</span>" +
+      '<span class="vs-banner-cta">' + (myStatus(r) === "entered" ? "Ya estás apuntado ✓" : "Apuntarme gratis") + "</span>";
+    if (!old) {
+      old = document.createElement("a");
+      old.className = "vs-banner"; old.href = "/app/sorteos";
+      main.insertBefore(old, main.firstChild);
+    } else if (old.parentNode !== main) {
+      main.insertBefore(old, main.firstChild);
+    }
+    if (old._vsHtml !== html) { old.innerHTML = html; old._vsHtml = html; }
+  }
   function applyUI() {
     injectCSS();
     if (isKids() && S.modalFor) closeModal();
     ensurePill();
+    ensureBanner();
     ensurePage();
     updateDynamicText();
     var r = raffle(), ph = phase();
