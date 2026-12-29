@@ -27,7 +27,7 @@ const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descarga
 document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
 </script>
-<meta name="description" content="Descarga VREK para Android y PC. Versiones estable y beta siempre al día, directo desde los manifiestos oficiales.">
+<meta name="description" content="Descarga VREK para Android y PC. Las apps están en fase beta: solo versiones beta, directo desde los manifiestos oficiales.">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2281,8 +2281,8 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
     <div class="ld-visual" aria-hidden="true"><img class="pc" src="/assets/app-pc.jpg" alt=""><img class="phone" src="/assets/inicio.jpg" alt=""></div>
   </section>
   <section class="ld-sec" id="descargas">
-    <p class="ld-kicker">Descargas</p><h2>Descarga VREK</h2>
-    <p class="ld-sub">La última versión, directo desde aquí. <span id="live">Consultando versiones…</span></p>
+    <p class="ld-kicker">Descargas · Fase beta</p><h2>Descarga VREK <span class="tag beta">beta</span></h2>
+    <p class="ld-sub"><b>Las apps de VREK están en fase beta.</b> Por ahora solo están disponibles las versiones beta para Android y PC; no hay versión estable pública. <span id="live">Consultando versiones…</span></p>
     <div class="dl-grid" id="cards"></div>
     <p style="display:none"><a id="cta-android" href="/descargas"><span id="v-android"></span></a><a id="cta-pc" href="/descargas"><span id="v-pc"></span></a></p>
   </section>
@@ -2297,7 +2297,7 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
   </section>
   <section class="ld-sec" id="faq">
     <p class="ld-kicker">Preguntas</p><h2>Antes de instalar</h2>
-    <details><summary>¿Estable o beta?</summary><p>La estable es la recomendada para el día a día. La beta prueba lo nuevo primero.</p></details>
+    <details><summary>¿Por qué solo beta?</summary><p>VREK está en fase beta: las apps se están puliendo con la comunidad y por ahora solo se descarga la beta. Puede haber cambios y fallos ocasionales; tu cuenta, perfiles y listas se conservan al actualizar.</p></details>
     <details><summary>Android me pide permitir la instalación</summary><p>VREK se descarga directo desde aquí, no desde Play Store. Acepta «instalar apps desconocidas» la primera vez y sigue.</p></details>
     <details><summary>Windows muestra un aviso</summary><p>Puede salir SmartScreen porque el instalador aún no tiene firma comercial. Pulsa «Más información» → «Ejecutar de todas formas».</p></details>
   </section>
@@ -2355,9 +2355,7 @@ const TARGETS = [
   {id:"pc",    name:"VREK PC",      desc:"Para Windows · instalador x64", ext:"EXE"},
 ];
 const FALLBACK = {
-  "movil-estable":{version:"1.1.77",url:DL_BASE+"VREK-movil-1.1.77.apk"},
   "movil-beta":{version:"1.1.79",url:DL_BASE+"VREK-movil-1.1.79.apk"},
-  "pc-estable":{version:"1.1.209",url:DL_BASE+"VREK-Setup-1.1.209.exe"},
   "pc-beta":{version:"1.1.210",url:DL_BASE+"VREK-Setup-1.1.210.exe"},
 };
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2392,26 +2390,24 @@ function chan(t, canal, m){
       <div class="row"><span class="n">${esc(m.version)}</span><span class="tag ${canal==="beta"?"beta":""}">${canal}</span></div>
       <p class="meta">${meta}</p>
     </div>
-    <a class="btn ${canal==="estable"?"red":""}" href="${esc(m.url)}">${DL} Descargar</a>
+    <a class="btn red" href="${esc(m.url)}">${DL} Descargar</a>
   </div>`;
 }
 (async () => {
   let todoEnVivo = true;
   const html = [];
   for(const t of TARGETS){
-    const [est, bet] = await Promise.all([manifest(t.id+"-estable"), manifest(t.id+"-beta")]);
-    if(!est.live || !bet.live) todoEnVivo = false;
-    if(t.id==="movil"){ document.getElementById("cta-android").href = est.url; document.getElementById("v-android").textContent = est.version; }
-    if(t.id==="pc"){ document.getElementById("cta-pc").href = est.url; document.getElementById("v-pc").textContent = est.version; }
-    const notas = (est.notes||"").trim().split("\n").filter(Boolean);
+    const bet = await manifest(t.id+"-beta");
+    if(!bet.live) todoEnVivo = false;
+    if(t.id==="movil"){ document.getElementById("cta-android").href = bet.url; document.getElementById("v-android").textContent = bet.version; }
+    if(t.id==="pc"){ document.getElementById("cta-pc").href = bet.url; document.getElementById("v-pc").textContent = bet.version; }
+    const notas = (bet.notes||"").trim().split("\n").filter(Boolean);
     html.push(`<article class="card rv">
       <div class="top"><div class="ico">${ICONS[t.id]}</div>
         <div><h3>${t.name}</h3><p class="desc">${t.desc}</p></div>
       </div>
-      ${chan(t,"estable",est)}
-      ${est.version === bet.version
-        ? `<p class="same">La beta va hoy en la misma versión que la estable.</p>`
-        : chan(t,"beta",bet)}
+      ${chan(t,"beta",bet)}
+      <p class="same">Fase beta: es la única versión disponible por ahora.</p>
       ${notas.length ? `<p class="notes"><b>${esc(notas[0])}</b>${notas.length>1 ? "\n"+esc(notas.slice(1,3).join("\n")) : ""}</p>` : ""}
     </article>`);
   }
@@ -3943,7 +3939,7 @@ async function renderDev(){
       <div class="list-row"><div class="grow"><b>3. Trabajas en beta</b><span>Plantilla última, borradores colaborativos y revisión antes de estable.</span></div></div></div>
       <p class="small" style="margin-top:16px">Sin claves, sin acceso al repo privado y sin datos de usuarios.</p></div></div>`;
   }else{
-    const [devTool,adminTool]=await Promise.all([toolManifest("dev-estable"),d.isAdmin?toolManifest("admin-estable"):Promise.resolve(null)]);
+    const [devTool,adminTool]=await Promise.all([toolManifest("dev-beta"),d.isAdmin?toolManifest("admin-beta"):Promise.resolve(null)]);
     body=`<div class="dev-grid"><div class="panel"><div class="section-head"><div><h3>Herramientas</h3><p>Solo visibles dentro del portal.</p></div><span class="status-pill ok">${d.isAdmin?"Admin":"Desarrollador"}</span></div>
       ${devTool?.url?`<div class="tool-row"><div><b>VREK Dev ${esc(devTool.version)}</b><p class="small">Plantilla, borradores y envíos a revisión.</p></div><a class="btn red smallbtn" href="${esc(devTool.url)}">Descargar</a></div>`:""}
       ${adminTool?.url?`<div class="tool-row"><div><b>VREK Admin ${esc(adminTool.version)}</b><p class="small">Solo para el Admin de VREK.</p></div><a class="btn ghost smallbtn" href="${esc(adminTool.url)}">Descargar</a></div>`:""}
@@ -5496,7 +5492,7 @@ function membershipHTML(){
   ${user&&pro?`<section class="mem-sec"><div class="mem-tool">
     <div class="ic">${memIcon("crown",26)}</div><h3>VREK Pro: betas y voto</h3>
     <p>Prueba las betas antes que nadie y vota la próxima función de VREK.</p>
-    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.71.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://vorek.lat/descargas/VREK-movil-1.1.79.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://vorek.lat/descargas/VREK-Setup-1.1.210.exe" style="text-decoration:none">Beta PC</a></div>
     <div class="list-rows" style="margin-top:16px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">${memIcon("vote",17)} Votar</button></div>`).join("")}</div>
     <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div>
   </div></section>`:""}
@@ -5563,7 +5559,7 @@ function configPageHTML(slug){
     </div><div class="member-tools"><section class="member-tool"><h3>¿Tienes un código de regalo?</h3><p class="config-sub">Escríbelo aquí y tu membresía se activa al instante.</p><form id="redeem-code-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="code" required placeholder="VREK-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off"><button class="btn red">Canjear código</button></form></section><section class="member-tool"><h3>¿Pagaste con otro correo?</h3><p class="config-sub">Reclama tu membresía con el correo pagador y el ID de transacción de tu recibo Ko-fi.</p><form id="claim-premium-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="payer" type="email" required placeholder="Correo con el que pagaste en Ko-fi"><input class="input" name="tx" required placeholder="ID de transacción Ko-fi"><button class="btn ghost">Reclamar mi membresía</button></form></section></div>
     <div class="panel" style="margin-top:16px"><h3>Créditos de apoyo</h3><div class="list-rows" id="support-credits"><div class="list-row"><div class="grow"><b>Cargando…</b></div></div></div></div>
     ${pro?`<div class="panel" style="margin-top:16px"><h3>VREK Pro: betas y voto</h3><p class="config-sub">Prueba las betas antes que nadie y vota la próxima función.</p>
-     <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
+     <div class="row-actions"><a class="chip-btn" href="https://vorek.lat/descargas/VREK-movil-1.1.79.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://vorek.lat/descargas/VREK-Setup-1.1.210.exe" style="text-decoration:none">Beta PC</a></div>
      <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
      <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
     setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
@@ -5580,7 +5576,7 @@ function configPageHTML(slug){
 async function loadConfigVersions(){
   const el=$("#config-versions");if(!el)return;
   const rows=[];
-  for(const [label,key] of [["Android estable","movil-estable"],["Android beta","movil-beta"],["Windows estable","pc-estable"],["Windows beta","pc-beta"]]){
+  for(const [label,key] of [["Android beta","movil-beta"],["Windows beta","pc-beta"]]){
     try{const m=await manifest(key);if(m?.version)rows.push(`<div class="list-row"><div class="grow"><b>${label}</b><span>${esc(m.display_name||"VREK")}</span></div><b>${esc(m.version)}</b></div>`);}catch{}
   }
   el.innerHTML=rows.join("")||`<div class="list-row"><div class="grow"><b>Versiones</b><span>No se pudieron consultar ahora.</span></div></div>`;
