@@ -480,6 +480,46 @@
     "@keyframes vsRgb{to{background-position:280% 0}}",
     "@keyframes vsShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}",
     "@keyframes vsPulse{70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}",
+    /* Tarjeta del sorteo en el hero de Inicio (propuesta 1, limpia) */
+    "@property --vs-rgb-angle{syntax:'<angle>';initial-value:0deg;inherits:false}",
+    ".vs-home-card{position:absolute;z-index:4;right:clamp(28px,4vw,64px);bottom:clamp(104px,14vh,132px);",
+    " width:min(560px,42vw);display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;",
+    " padding:16px;border-radius:22px;color:#fff;background:rgba(12,12,16,.88);",
+    " box-shadow:0 24px 60px rgba(0,0,0,.48);backdrop-filter:blur(14px);isolation:isolate;box-sizing:border-box}",
+    ".vs-home-card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;",
+    " background:conic-gradient(from var(--vs-rgb-angle),#e50914,#ff7a18,#ffd60a,#8b3dff,#2563eb,#e50914);",
+    " -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);",
+    " -webkit-mask-composite:xor;mask-composite:exclude;animation:vsHomeRgb 7s linear infinite}",
+    "@keyframes vsHomeRgb{to{--vs-rgb-angle:360deg}}",
+    "body.kids-mode .vs-home-card{display:none!important}",
+    ".vs-home-card *{box-sizing:border-box}",
+    ".vs-home-cover{width:150px;height:150px;border-radius:16px;object-fit:cover;display:block;background:#1a1a20}",
+    ".vs-home-cover-fallback{display:grid;place-items:center;color:#ff8a80;",
+    " background:linear-gradient(145deg,rgba(229,9,20,.35),rgba(20,20,26,.95))}",
+    ".vs-home-copy{min-width:0}",
+    ".vs-home-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;",
+    " background:rgba(229,9,20,.16);border:1px solid rgba(255,90,80,.42);color:#ffb3ab;",
+    " font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}",
+    ".vs-home-copy h2{margin:9px 0 5px;font-size:28px;line-height:1.08;letter-spacing:-.025em;font-weight:900}",
+    ".vs-home-copy h2 span{color:#ff2635}",
+    ".vs-home-copy p{margin:0;color:rgba(255,255,255,.84);font-size:15px;line-height:1.4}",
+    ".vs-home-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:#e8e9ee;",
+    " font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums}",
+    ".vs-home-meta span{display:inline-flex;align-items:center;gap:6px}",
+    ".vs-home-meta .vs-ico{color:#ffb3ab}",
+    ".vs-home-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:11px 20px;",
+    " border-radius:999px;background:#e50914;color:#fff;text-decoration:none;font-size:15px;font-weight:850;",
+    " box-shadow:0 10px 26px rgba(229,9,20,.38);transition:transform .16s ease,filter .16s ease}",
+    ".vs-home-cta:hover{transform:translateY(-1px);filter:brightness(1.08)}",
+    ".vs-home-cta:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+    "@media(max-width:900px){.vs-home-card{top:92px;right:16px;left:16px;bottom:auto;width:auto;max-width:560px;margin-left:auto;",
+    " grid-template-columns:96px minmax(0,1fr);gap:13px;padding:12px;border-radius:19px}",
+    " .vs-home-cover{width:96px;height:118px;border-radius:13px}.vs-home-copy h2{font-size:21px;margin-top:7px}",
+    " .vs-home-copy p{font-size:13.5px}.vs-home-meta{font-size:12.5px;margin-top:7px}",
+    " .vs-home-cta{margin-top:10px;padding:9px 16px;font-size:14px}}",
+    "@media(max-width:420px){.vs-home-card{grid-template-columns:82px minmax(0,1fr)}",
+    " .vs-home-cover{width:82px;height:112px}.vs-home-badge{font-size:10px;padding:4px 8px}",
+    " .vs-home-copy h2{font-size:19px}}",
     "@media(max-width:640px){.vs-pill{padding:7px 10px;font-size:11.5px;gap:5px;max-width:158px}.vs-pill .vs-pill-word{display:none}}",
     "@media(max-width:400px){.vs-pill{max-width:146px}}",
     ".vs-page a:focus-visible,.vs-modal a:focus-visible,.vs-page button:focus-visible{outline:2px solid #fff;outline-offset:2px}",
@@ -723,7 +763,7 @@
     " .vs-modal-body{padding:22px 22px 24px}.vs-modal-hero{padding:24px 22px;min-height:150px}",
     " .vs-hero{padding:26px 22px}.vs-hero-panel{padding:24px 22px}.vs-card{padding:22px}}",
     "@media(prefers-reduced-motion:reduce){",
-    " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-badge.live,.vs-tier.pro,",
+    " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-home-card::before,.vs-badge.live,.vs-tier.pro,",
     " .vs-marquee-track,.vs-winner,.vs-winner.pending .vs-ico,.vs-loading .vs-ico,",
     " .vs-modal-wrap,.vs-modal,.vs-confetti i,.vs-roulette-name.tick{animation:none!important}",
     " .vs-confetti{display:none}.vs-btn,.vs-pill{transition:none}}"
@@ -811,6 +851,64 @@
     }
     if (pill.getAttribute("aria-label") !== info.label) pill.setAttribute("aria-label", info.label);
     pill.title = info.label;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tarjeta del sorteo en el hero de Inicio                             */
+  /* ------------------------------------------------------------------ */
+  function ensureHomeCard() {
+    var r = raffle();
+    var show = route() === "/app" && isPublicActive() && phase() === "open" && !isKids();
+    var hero = show ? document.querySelector(".app-hero") : null;
+    var cards = document.querySelectorAll(".vs-home-card");
+    if (!show || !hero) {
+      cards.forEach(function (c) { c.remove(); });
+      return;
+    }
+    var card = hero.querySelector(".vs-home-card");
+    cards.forEach(function (c) { if (c !== card) c.remove(); });
+    var closes = parseTime(r.closes_at);
+    if (card && card._vsRaffleId === String(r.id || "")) {
+      var timeEl = card.querySelector("[data-vs-home-time]");
+      if (timeEl && closes) {
+        timeEl.setAttribute("data-vs-cd", String(closes));
+        var txt = compactLeft(closes - serverNow());
+        if (timeEl.textContent !== txt) timeEl.textContent = txt;
+      }
+      return;
+    }
+    if (card) card.remove();
+    var img = safeImg(r.image_url);
+    card = document.createElement("aside");
+    card.className = "vs-home-card";
+    card.setAttribute("aria-label", "Sorteo gratis oficial de VREK");
+    card._vsRaffleId = String(r.id || "");
+    card.innerHTML =
+      (img
+        ? '<img class="vs-home-cover" src="' + esc(img) + '" alt="Portada del sorteo VREK" decoding="async">'
+        : '<div class="vs-home-cover vs-home-cover-fallback" aria-hidden="true">' + icon("gift", 46) + "</div>") +
+      '<div class="vs-home-copy">' +
+        '<span class="vs-home-badge">' + icon("gift", 13) + " Sorteo en marcha</span>" +
+        "<h2>Sorteo gratis oficial de <span>VREK</span></h2>" +
+        "<p>Gana 1 semana de Pro, Fan o Plus</p>" +
+        '<div class="vs-home-meta">' +
+          "<span>" + icon("users", 15) + "3 ganadores</span>" +
+          "<span>" + icon("clock", 15) + "Cierra en&nbsp;<b data-vs-home-time" +
+            (closes ? ' data-vs-cd="' + closes + '"' : "") + ">" +
+            esc(closes ? compactLeft(closes - serverNow()) : "") + "</b></span>" +
+        "</div>" +
+        '<a class="vs-home-cta" href="/app/sorteos" data-vs-home-cta="1">Apuntarme gratis</a>' +
+      "</div>";
+    var cover = card.querySelector("img.vs-home-cover");
+    if (cover) {
+      cover.addEventListener("error", function () {
+        if (!cover._vsFallback) {
+          cover._vsFallback = true;
+          cover.src = "/assets/vrek-pro.jpg";
+        }
+      });
+    }
+    hero.appendChild(card);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1547,6 +1645,7 @@
     if (S.modalFor || document.querySelector(".vs-modal-wrap")) closeModal();
     ensurePill();
     ensureBanner();
+    ensureHomeCard();
     ensurePage();
     updateDynamicText();
     var r = raffle(), ph = phase();
@@ -1594,6 +1693,7 @@
       if (rem && r.max_entries) rem.textContent = Math.max(0, r.max_entries - r.entry_count);
     }
     ensurePill();
+    ensureHomeCard();
   }
   function pollDelay() {
     var ph = phase();
@@ -1655,7 +1755,7 @@
   /* Eventos globales                                                    */
   /* ------------------------------------------------------------------ */
   document.addEventListener("click", function (e) {
-    var pill = e.target.closest && e.target.closest(".vs-pill");
+    var pill = e.target.closest && e.target.closest(".vs-pill,.vs-home-cta");
     if (pill) {
       e.preventDefault();
       e.stopPropagation();
@@ -1712,10 +1812,11 @@
       observerQueued = false;
       if (isKids()) {
         if (S.modalFor) closeModal();
-        document.querySelectorAll(".vs-pill").forEach(function (p) { p.remove(); });
+        document.querySelectorAll(".vs-pill,.vs-home-card").forEach(function (p) { p.remove(); });
       }
       if (S.modalFor || document.querySelector(".vs-modal-wrap")) closeModal();
       ensurePill();
+      ensureHomeCard();
       ensurePage();
     });
   }
