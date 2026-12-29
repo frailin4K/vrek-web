@@ -1032,12 +1032,20 @@
     var tier = me.tier || me.prize_tier || "";
     var d = durationText(me.duration_days);
     var title = me.prize_title || (tier ? prizeTitle({ tier: tier, duration_days: me.duration_days }) : "");
+    var added = me.duration_days
+      ? "Se te agregaron <b>" + esc(me.duration_days) + " días</b> a tu membresía" +
+        (me.previous_tier ? " (tenías " + esc(tierName(me.previous_tier)) + ")" : "") +
+        (me.resulting_tier ? ". Ahora tienes <b>" + esc(tierName(me.resulting_tier)) + "</b>" : "") +
+        (me.activated_until
+          ? " hasta el <b>" + esc(new Date(me.activated_until).toLocaleDateString("es-DO", { day: "numeric", month: "long", year: "numeric" })) + "</b>."
+          : " sin fecha de vencimiento.")
+      : "";
     return '<div class="vs-mine gold" role="status"><b>¡Ganaste, felicidades!</b><br>' +
       (title
-        ? "Tu premio: <b>" + esc(title) + "</b>" + (d && title.indexOf(d) < 0 ? " por " + esc(d) : "") +
-          ". Queda activado en tu cuenta VREK."
-        : "Tu premio queda activado en tu cuenta VREK. Revisa tu membresía para verlo.") +
-      (tier ? benefitsHTML(tier) : "") + "</div>";
+        ? "Tu premio: <b>" + esc(title) + "</b>" + (d && title.indexOf(d) < 0 ? " por " + esc(d) : "") + ". "
+        : "") +
+      (added || "Tu premio queda activado en tu cuenta VREK.") +
+      (tier ? benefitsHTML(me.resulting_tier || tier) : "") + "</div>";
   }
   function stageHTML(r, ph) {
     if (ph === "countdown") {
