@@ -2344,6 +2344,7 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
+const DL_BASE = "https://vorek.lat/descargas/";
 const ICONS = {
   movil:'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
   pc:'<svg class="lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>',
@@ -2353,10 +2354,10 @@ const TARGETS = [
   {id:"pc",    name:"VREK PC",      desc:"Para Windows · instalador x64", ext:"EXE"},
 ];
 const FALLBACK = {
-  "movil-estable":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
-  "movil-beta":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
-  "pc-estable":{version:"1.1.209",url:BASE+"VREK-Setup-1.1.209.exe"},
-  "pc-beta":{version:"1.1.209",url:BASE+"VREK-Setup-1.1.209.exe"},
+  "movil-estable":{version:"1.1.77",url:DL_BASE+"VREK-movil-1.1.77.apk"},
+  "movil-beta":{version:"1.1.79",url:DL_BASE+"VREK-movil-1.1.79.apk"},
+  "pc-estable":{version:"1.1.209",url:DL_BASE+"VREK-Setup-1.1.209.exe"},
+  "pc-beta":{version:"1.1.210",url:DL_BASE+"VREK-Setup-1.1.210.exe"},
 };
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -2368,7 +2369,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
 
 async function manifest(key){
   try{
-    const r = await fetch(BASE + key + ".json?t=" + Date.now(), {cache:"no-store"});
+    const r = await fetch(BASE + key + ".json", {cache:"default"});
     if(!r.ok) throw 0;
     const d = await r.json();
     const url = d.setup_url || d.url || Object.values(d.platforms||{})[0]?.url;
@@ -2494,7 +2495,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       } catch (e) { return {p_watching: false}; }
     }
     async function latido() {
-      if (enviando || document.hidden) return; // Arranque degradado anti-cuelgue: presencia pausada si la pestaña está oculta
+      if (enviando) return;
       enviando = true; ultimoEnvio = Date.now();
       try {
         const geo = await Promise.race([geoPromise,
@@ -2637,7 +2638,7 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
 let vrekPremium=null,vrekTier="";
-async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}const ck="vrek-tier-"+state.user.id;try{const{data,error}=await Promise.race([sb.rpc("my_vrek_tier"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("premium_timeout")),4000))]);if(error)throw error;vrekTier=data||"";try{localStorage.setItem(ck,vrekTier)}catch(e){}}catch(e){try{vrekTier=localStorage.getItem(ck)||""}catch(_){vrekTier=""}}vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());applyPlusTheme();try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(noAds()||!state.user){if(b)b.remove();}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}}
+async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}try{const{data}=await sb.rpc("my_vrek_tier");vrekTier=data||"";vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());}catch(e){vrekPremium=false;}applyPlusTheme();try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(noAds()){if(b)b.remove();}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}}
 const tierBadge=()=>vrekTier==="pro"?'<span class="tier-badge pro">VREK Pro</span>':vrekTier==="fan"?'<span class="tier-badge fan">VREK Fan</span>':vrekTier==="plus"?'<span class="tier-badge">VREK+</span>':"";
 async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${displayNameHTML(x.display_name,x.tier)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
  const v=$("#pro-vote-results");if(v){try{const{data}=await sb.rpc("vrek_pro_vote_results");v.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.choice)}</b></div><b>${x.votes}</b></div>`).join(""):"";}catch{}}}
@@ -4327,7 +4328,7 @@ async function fetchCatalogOnce(force=false){
     // Única fuente del catálogo web: Edge Function `catalogo`, que aplica la misma
     // regla de disponibilidad que VREK PC (feeds + /public/exists de VideoAPI).
     // Sin fallback a TVMaze ni a TMDB: lo que no se verifica, no se muestra.
-    const {data,error}=await Promise.race([sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("catalogo_timeout")),8000))]);
+    const {data,error}=await Promise.race([sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("catalogo_timeout")),15000))]);
     if(error)throw error;
     items=(data?.items||[]).map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified);
   }catch(e){console.error("catálogo no verificado:",e);items=[];}
@@ -4336,29 +4337,15 @@ async function fetchCatalogOnce(force=false){
   appState.loading=false;
   return appState.catalog;
 }
-/* Arranque degradado anti-cuelgue (28/12/2026): con Supabase lento por
-   egress excedido, el Inicio pinta con el catálogo cacheado en el equipo
-   y refresca en segundo plano. Ninguna petición deja el splash infinito. */
-function catalogCacheRead(){try{const c=JSON.parse(localStorage.getItem("vrek-catalog-cache")||"null");if(c&&Array.isArray(c.items)&&c.items.length&&Date.now()-c.at<6*3600*1000)return{items:c.items,source:"cache",cachedAt:c.at};}catch(e){}return null;}
-function catalogCacheWrite(cat){try{if(cat?.items?.length)localStorage.setItem("vrek-catalog-cache",JSON.stringify({at:Date.now(),items:cat.items.slice(0,160)}));}catch(e){}}
 async function loadCatalog(force=false){
   if(appState.catalog?.items?.length&&!force)return appState.catalog;
-  if(appState.catalogPromise)return appState.catalogPromise;
-  const cached=!force?catalogCacheRead():null;
-  if(cached){
-    appState.catalog=cached;
-    // Refresco silencioso: si llega catálogo nuevo, repintar sin splash.
-    fetchCatalogOnce(false).then(cat=>{if(cat?.items?.length){catalogCacheWrite(cat);appState.catalog=cat;if(document.body.dataset.view==="app"&&!document.querySelector(".wa-chat"))renderApp();}}).catch(()=>{});
-    return cached;
-  }
+  if(appState.catalogPromise)return appState.catalogPromise; // todos esperan la misma carga
   const run=(async()=>{
     let cat=await fetchCatalogOnce(force);
-    if(!cat?.items?.length){
-      await new Promise(r=>setTimeout(r,900));
+    if(!cat?.items?.length){ // un reintento antes de mostrar error
+      await new Promise(r=>setTimeout(r,1200));
       cat=await fetchCatalogOnce(force);
     }
-    if(cat?.items?.length)catalogCacheWrite(cat);
-    else{const c2=catalogCacheRead();if(c2)return c2;}
     return cat;
   })();
   appState.catalogPromise=run;
@@ -4430,16 +4417,11 @@ const homeVisible=x=>!!x&&!HOME_HIDDEN.has(x.type+":"+x.id)&&normSearch(x.title)
 let pinnedHeroPromise=null;
 function loadPinnedHero(){
   if(!pinnedHeroPromise)pinnedHeroPromise=(async()=>{
-    let cached=null;try{cached=JSON.parse(localStorage.getItem("vrek-pinned-hero")||"null");}catch(e){}
-    const fetchPinned=(async()=>{try{
+    try{
       const {data,error}=await sb.rpc("web_home_hero");
       if(error||!data?.id||!data?.title)return null;
-      try{localStorage.setItem("vrek-pinned-hero",JSON.stringify(data));}catch(e){}
       return normItem({...data,verified:true},"admin");
-    }catch(e){return null}})();
-    const timed=await Promise.race([fetchPinned,new Promise(r=>setTimeout(()=>r("timeout"),2500))]);
-    if(timed!=="timeout")return timed;
-    return cached?.id&&cached?.title?normItem({...cached,verified:true},"admin"):null;
+    }catch(e){return null}
   })();
   return pinnedHeroPromise;
 }
@@ -5470,7 +5452,7 @@ function membershipHTML(){
   ${user&&pro?`<section class="mem-sec"><div class="mem-tool">
     <div class="ic">${memIcon("crown",26)}</div><h3>VREK Pro: betas y voto</h3>
     <p>Prueba las betas antes que nadie y vota la próxima función de VREK.</p>
-    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.71.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://vorek.lat/descargas/VREK-movil-1.1.79.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://vorek.lat/descargas/VREK-Setup-1.1.210.exe" style="text-decoration:none">Beta PC</a></div>
     <div class="list-rows" style="margin-top:16px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">${memIcon("vote",17)} Votar</button></div>`).join("")}</div>
     <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div>
   </div></section>`:""}
@@ -5537,7 +5519,7 @@ function configPageHTML(slug){
     </div><div class="member-tools"><section class="member-tool"><h3>¿Tienes un código de regalo?</h3><p class="config-sub">Escríbelo aquí y tu membresía se activa al instante.</p><form id="redeem-code-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="code" required placeholder="VREK-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off"><button class="btn red">Canjear código</button></form></section><section class="member-tool"><h3>¿Pagaste con otro correo?</h3><p class="config-sub">Reclama tu membresía con el correo pagador y el ID de transacción de tu recibo Ko-fi.</p><form id="claim-premium-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="payer" type="email" required placeholder="Correo con el que pagaste en Ko-fi"><input class="input" name="tx" required placeholder="ID de transacción Ko-fi"><button class="btn ghost">Reclamar mi membresía</button></form></section></div>
     <div class="panel" style="margin-top:16px"><h3>Créditos de apoyo</h3><div class="list-rows" id="support-credits"><div class="list-row"><div class="grow"><b>Cargando…</b></div></div></div></div>
     ${pro?`<div class="panel" style="margin-top:16px"><h3>VREK Pro: betas y voto</h3><p class="config-sub">Prueba las betas antes que nadie y vota la próxima función.</p>
-     <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
+     <div class="row-actions"><a class="chip-btn" href="https://vorek.lat/descargas/VREK-movil-1.1.79.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://vorek.lat/descargas/VREK-Setup-1.1.210.exe" style="text-decoration:none">Beta PC</a></div>
      <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
      <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
     setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
@@ -5581,7 +5563,7 @@ async function renderApp(){
   if(!state.user&&!sessionStorage.getItem("vrek-guest")){vrekGo("cuenta");return;}
   if(!state.user){state.profiles=[{id:"guest",name:"Invitado",avatar:"ember",color:"red",is_main:true,is_kids:false}];state.profileId="guest";state.library=[];state.history=[];state.progress=[];}
   if(state.user&&sessionStorage.getItem("vrek-pick-profile")&&vrekRoute()==="app"){
-    if(!state.profiles.length)await Promise.race([loadAccount(false),new Promise(r=>setTimeout(r,6000))]);
+    if(!state.profiles.length)await loadAccount(false);
     hideBootSplash();
     if(profile()?.is_kids&&sessionStorage.getItem("vrek-kids-exit-ok")!=="1"){
       document.body.classList.add("kids-mode");
@@ -5667,7 +5649,7 @@ async function renderApp(){
         +appRow("Porque guardaste algo",storedItems(state.library).filter(homeVisible))
         +`<section class="explore-row"><h2>Seguir explorando</h2><div class="search-grid">${recommendedItems(homeItems).slice(0,appState.gridLimit).map(exploreCard).join("")}</div></section>`
         +infiniteSentinel();
-      if(!homeItems.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px"><b>El catálogo está tardando.</b><p>El servidor va lento ahora mismo. Tu sesión sigue guardada.</p><button class="btn red" data-app-action="catalog-retry">Reintentar</button></div></div>`;
+      if(!homeItems.length)body=`<div class="app-page"><div class="empty" style="margin-top:44px">El catálogo no respondió. Revisa tu conexión y recarga.</div></div>`;
     }
   }
   else if(page==="explorar"){
@@ -5949,8 +5931,7 @@ document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-app-action]");if(!el)return;
   const a=el.dataset.appAction;
   try{
-    if(a==="catalog-retry"){appState.catalog=null;appState.catalogPromise=null;renderApp();}
-    else if(a==="genre"){appState.genre=el.dataset.genre;renderApp();}
+    if(a==="genre"){appState.genre=el.dataset.genre;renderApp();}
     else if(a==="tab"){appState.tab=el.dataset.tab;renderApp();}
     else if(a==="search-type"){appState.searchType=el.dataset.type;appState.searchLimit=30;renderApp();}
     else if(a==="search-more"){appState.searchLimit+=30;renderApp();}
