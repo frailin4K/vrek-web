@@ -253,6 +253,24 @@
     });
   }
 
+
+  /* Correo al ganador: se dispara una vez al revelarse su premio.
+     La Edge Function es idempotente (email_sent_at), sin masivos. */
+  function maybeWinnerEmail() {
+    var r = raffle();
+    if (!r || isDraft(r) || !r.my_entry || !r.my_entry.is_winner) return;
+    var key = "vrek-raffle-email-" + r.id;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
+    var sess = readSession();
+    if (!sess || !tokenValid(sess)) return;
+    fetch(SUPABASE_URL + "/functions/v1/sorteo-ganador-email", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + sess.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ raffle_id: r.id })
+    }).catch(function () {
+      try { localStorage.removeItem(key); } catch (e) {}
+    });
+  }
   function normalizeData(j) {
     if (Array.isArray(j)) j = j[0] || null;
     if (j && j.state && typeof j.state === "object") j = j.state;
@@ -291,6 +309,7 @@
       var u = sessionUser();
       S.userId = u ? String(u.id || "") : "";
       applyUI();
+      maybeWinnerEmail();
       maybeShowModal();
       return data;
     }).catch(function (e) {
