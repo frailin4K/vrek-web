@@ -1,0 +1,1628 @@
+/* ============================================================================
+   VREK · Sorteos en vivo (web / iOS PWA)
+   Módulo independiente: CSS inyectado por este mismo archivo, sin tocar el
+   monolito. Se integra con UNA línea en index.html (después de supabase.js):
+       <script src="/assets/sorteos.js" defer></script>
+   Expone window.VrekSorteos = { renderPage(el), refresh() } y se auto-inicia:
+   pastilla superior en .app-top, modal de invitación 1 vez por sorteo y día,
+   y página /app/sorteos pintada sobre #app-root tras el render del monolito.
+
+   Contratos backend (RPC de Supabase, tal cual fueron especificados):
+     raffle_public_state(p_preview_id) -> { server_now, raffle|null, history }
+     raffle_enter(p_id) / raffle_leave(p_id)
+   La sesión se lee del storageKey compartido 'vrek-web-auth' en cada llamada
+   (sin crear otro cliente GoTrue que rote el refresh token por su cuenta).
+   Reglas: gratis, invitados ven invitación y crear cuenta/entrar, Niños
+   nunca, admins y ganadores de los últimos 3 sorteos quedan fuera (lo
+   rechaza el servidor y aquí se muestra el error amable).
+   ============================================================================ */
+(function () {
+  "use strict";
+  if (window.VrekSorteos && window.VrekSorteos.__loaded) return;
+
+  var SUPABASE_URL = "https://awkmefvkzsaencazhpyt.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
+  var AUTH_STORAGE_KEY = "vrek-web-auth";
+  var REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ------------------------------------------------------------------ */
+  /* Utilidades                                                          */
+  /* ------------------------------------------------------------------ */
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : (d || 0); }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function parseTime(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "number") return v > 1e12 ? v : v * 1000;
+    var t = Date.parse(v);
+    return isNaN(t) ? null : t;
+  }
+  function safeImg(u) {
+    u = String(u || "").trim();
+    if (/^https?:\/\//i.test(u) || u.charAt(0) === "/") return u;
+    return "";
+  }
+  function route() { return location.pathname.replace(/\/+$/, "") || "/"; }
+  function isSorteosRoute() { return route() === "/app/sorteos"; }
+  function isKids() {
+    return document.body.classList.contains("kids-mode") ||
+      !!document.querySelector(".app-top .kids-badge");
+  }
+  function playerOpen() { return !!document.querySelector("#va-player-modal.open"); }
+  function dialogOpen() {
+    return !!document.querySelector("dialog[open]") || playerOpen();
+  }
+  function go(path) {
+    if (window.vrekGo) window.vrekGo(String(path).replace(/^\//, ""));
+    else location.href = path;
+  }
+  function previewId() {
+    try {
+      var p = new URLSearchParams(location.search).get("preview") || "";
+      return /^[A-Za-z0-9_-]{1,80}$/.test(p) ? p : null;
+    } catch (e) { return null; }
+  }
+
+  var ICONS = {
+    ticket: '<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M17.8 15.3c2 .7 3.3 2.3 3.7 4.7"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    gift: '<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8H7.5a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8Zm0 0h4.5a2.5 2.5 0 1 0 0-5C14 3 12 8 12 8Z"/>',
+    sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/>',
+    crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z"/><path d="M5 20h14"/>',
+    live: '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/>'
+  };
+  function icon(name, size) {
+    return '<svg class="vs-ico" width="' + (size || 18) + '" height="' + (size || 18) +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ICONS[name] || ICONS.ticket) + "</svg>";
+  }
+
+  /* Niveles y beneficios (los mismos de Membresías VREK) */
+  var TIER_ORDER = { pro: 0, fan: 1, plus: 2 };
+  var TIER_META = {
+    plus: { name: "VREK+", img: "/assets/vrek-plus.jpg", cls: "plus" },
+    fan: { name: "VREK Fan", img: "/assets/vrek-fan.jpg", cls: "fan" },
+    pro: { name: "VREK Pro", img: "/assets/vrek-pro.jpg", cls: "pro" }
+  };
+  var BENEFITS = {
+    plus: ["Sin anuncios", "Insignia VREK+", "Temas exclusivos", "Avatares exclusivos", "Portada a tu gusto"],
+    fan: ["Todo lo de VREK+", "Comunidad VREK básica", "Marco azul", "Créditos en la comunidad"],
+    pro: ["Todo lo de VREK Fan", "Nombre dorado animado", "Canal privado Pro", "Reacciones exclusivas",
+      "Acceso a betas", "Voto de próximas funciones", "Prioridad en soporte"]
+  };
+  function tierKey(t) {
+    t = String(t || "").toLowerCase();
+    if (t.indexOf("pro") >= 0) return "pro";
+    if (t.indexOf("fan") >= 0) return "fan";
+    if (t.indexOf("plus") >= 0 || t.indexOf("+") >= 0) return "plus";
+    return "";
+  }
+  function tierName(t) {
+    var k = tierKey(t);
+    return k ? TIER_META[k].name : (String(t || "").trim() || "Membresía VREK");
+  }
+  function durationText(days) {
+    days = Math.round(num(days));
+    if (!days) return "";
+    if (days === 1) return "1 día";
+    if (days === 365) return "1 año";
+    if (days % 365 === 0) return (days / 365) + " años";
+    if (days % 30 === 0) { var m = days / 30; return m === 1 ? "1 mes" : m + " meses"; }
+    if (days < 30) return days + " días";
+    return days + " días";
+  }
+  function prizeTitle(p) {
+    if (p && p.title) return String(p.title);
+    var d = durationText(p && p.duration_days);
+    return tierName(p && p.tier) + (d ? " por " + d : "");
+  }
+  function fmtDate(ms) {
+    if (!ms) return "";
+    try {
+      return new Intl.DateTimeFormat("es-DO", {
+        weekday: "long", day: "numeric", month: "long",
+        hour: "numeric", minute: "2-digit"
+      }).format(new Date(ms));
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+  function fmtDateShort(ms) {
+    if (!ms) return "";
+    try {
+      return new Intl.DateTimeFormat("es-DO", { day: "numeric", month: "short", year: "numeric" })
+        .format(new Date(ms));
+    } catch (e) { return new Date(ms).toLocaleDateString(); }
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  /* Cuenta regresiva compacta para la pastilla / chips */
+  function compactLeft(ms) {
+    if (ms == null) return "";
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600),
+        m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if (d >= 2) return d + "d " + h + "h";
+    if (d === 1) return "1d " + pad2(h) + "h";
+    if (h >= 1) return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
+    if (m >= 1) return pad2(m) + ":" + pad2(sec);
+    return sec + "s";
+  }
+  /* Cuenta regresiva completa para la página */
+  function fullLeft(ms) {
+    if (ms == null) return "";
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600),
+        m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var clock = pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
+    if (d > 0) return d + (d === 1 ? " día " : " días ") + clock;
+    return clock;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Estado                                                              */
+  /* ------------------------------------------------------------------ */
+  var S = {
+    data: null,            // { server_now, raffle, history }
+    error: null,
+    offset: 0,             // serverNow - Date.now()
+    fetching: null,
+    rerun: false,
+    fails: 0,
+    pollTimer: null,
+    lastPhase: "",
+    lastRevealed: -1,
+    burstKey: "",
+    userId: "",
+    modalFor: "",          // id del sorteo con modal abierto
+    modalSuccess: "",
+    lastModalTry: 0,
+    leaveArmUntil: 0,
+    transitionRefreshed: ""
+  };
+  function serverNow() { return Date.now() + S.offset; }
+  function raffle() { return S.data && S.data.raffle ? S.data.raffle : null; }
+  function history() { return S.data ? arr(S.data.history) : []; }
+
+  /* Sesión compartida con el monolito (storageKey vrek-web-auth) */
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      var s = (j && (j.currentSession || j.session)) || j;
+      if (!s || !s.access_token) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function sessionUser() {
+    var s = readSession();
+    return s && s.user ? s.user : null;
+  }
+  function tokenValid(s) {
+    if (!s || !s.access_token) return false;
+    if (s.expires_at) return num(s.expires_at) * 1000 > Date.now() + 5000;
+    try {
+      var payload = JSON.parse(atob(s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return !payload.exp || payload.exp * 1000 > Date.now() + 5000;
+    } catch (e) { return true; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* RPC                                                                 */
+  /* ------------------------------------------------------------------ */
+  function rpc(name, args) {
+    var s = readSession();
+    var token = tokenValid(s) ? s.access_token : SUPABASE_KEY;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(args || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* texto plano */ }
+        if (!r.ok) {
+          var err = new Error((j && (j.message || j.error)) || ("HTTP " + r.status));
+          err.code = (j && j.code) || String(r.status);
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+
+  function normalizeData(j) {
+    if (Array.isArray(j)) j = j[0] || null;
+    if (j && j.state && typeof j.state === "object") j = j.state;
+    if (!j || typeof j !== "object") return { server_now: null, raffle: null, history: [] };
+    var r = j.raffle || null;
+    if (r) {
+      r.prizes = arr(r.prizes).slice().sort(function (a, b) {
+        return (TIER_ORDER[tierKey(a.tier)] != null ? TIER_ORDER[tierKey(a.tier)] : 9) -
+               (TIER_ORDER[tierKey(b.tier)] != null ? TIER_ORDER[tierKey(b.tier)] : 9);
+      });
+      r.finalists = arr(r.finalists).slice().sort(function (a, b) { return num(a.rank, 99) - num(b.rank, 99); });
+      r.winners = arr(r.winners).slice().sort(function (a, b) {
+        return (num(a.rank, 99) - num(b.rank, 99)) ||
+               ((parseTime(a.reveal_at) || 0) - (parseTime(b.reveal_at) || 0));
+      });
+      r.entry_count = num(r.entry_count);
+      r.max_entries = r.max_entries == null ? null : num(r.max_entries);
+    }
+    return { server_now: j.server_now || null, raffle: r, history: arr(j.history) };
+  }
+
+  function fetchState() {
+    if (S.fetching) { S.rerun = true; return S.fetching; }
+    var t0 = Date.now();
+    /* El preview privado solo se pide en la propia página del sorteo: así un
+       borrador jamás asoma en la pastilla ni en el modal del resto de la web. */
+    var pid = isSorteosRoute() ? previewId() : null;
+    S.fetching = rpc("raffle_public_state", { p_preview_id: pid }).then(function (j) {
+      var t1 = Date.now();
+      var data = normalizeData(j);
+      var sn = parseTime(data.server_now);
+      if (sn) S.offset = sn - Math.round((t0 + t1) / 2);
+      S.data = data;
+      S.error = null;
+      S.fails = 0;
+      var u = sessionUser();
+      S.userId = u ? String(u.id || "") : "";
+      applyUI();
+      maybeShowModal();
+      return data;
+    }).catch(function (e) {
+      S.fails++;
+      /* Función aún no desplegada: estado vacío lindo, sin pastilla ni modal. */
+      if (e && (e.code === "PGRST202" || e.status === 404)) {
+        S.data = { server_now: null, raffle: null, history: [] };
+        S.error = null;
+      } else {
+        S.error = e;
+        if (window.console) console.warn("[VREK Sorteos] raffle_public_state:", e && e.message);
+      }
+      applyUI();
+      return null;
+    }).then(function (data) {
+      S.fetching = null;
+      schedulePoll();
+      if (S.rerun) { S.rerun = false; return fetchState(); }
+      return data;
+    });
+    return S.fetching;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Fase efectiva (tolera nombres del servidor y avanza con el reloj)   */
+  /* ------------------------------------------------------------------ */
+  function mapPhase(p) {
+    p = String(p || "").toLowerCase();
+    if (/cancel/.test(p)) return "cancelled";
+    if (/finish|done|complete|ended|closed_draw|drawn/.test(p)) return "finished";
+    if (/countdown|starting|pre_?live/.test(p)) return "countdown";
+    if (/live|drawing|draw|reveal|in_progress|running/.test(p)) return "live";
+    if (/upcoming|scheduled|soon|announced|draft|preview/.test(p)) return "upcoming";
+    if (/entries_closed|closed|waiting|locked/.test(p)) return "closed";
+    if (/open|entries|registration|active|published/.test(p)) return "open";
+    return "";
+  }
+  function isDraft(r) {
+    if (!r) return false;
+    var st = String(r.status || "").toLowerCase();
+    return st === "draft" || st === "private" || st === "preview" || r.is_public === false;
+  }
+  function expectedWinners(r) {
+    var n = arr(r.prizes).reduce(function (a, p) { return a + num(p.winners_count); }, 0);
+    return n > 0 ? n : null;
+  }
+  function revealAtOf(r, w, idx) {
+    var t = parseTime(w && w.reveal_at);
+    if (t) return t;
+    var base = parseTime(r.drawn_at) || parseTime(r.starts_at);
+    var step = num(r.reveal_seconds) * 1000;
+    if (base && step) return base + step * (num(w && w.rank, idx + 1));
+    return null;
+  }
+  function revealedWinners(r) {
+    if (!r) return [];
+    var now = serverNow();
+    return arr(r.winners).filter(function (w, i) {
+      var t = revealAtOf(r, w, i);
+      return !t || t <= now;
+    });
+  }
+  function phase() {
+    var r = raffle();
+    if (!r) return "";
+    var st = String(r.status || "").toLowerCase();
+    if (/cancel/.test(st)) return "cancelled";
+    var ph = mapPhase(r.phase) || mapPhase(st);
+    var now = serverNow();
+    var opens = parseTime(r.opens_at), closes = parseTime(r.closes_at),
+        starts = parseTime(r.starts_at);
+    var cdMs = num(r.countdown_seconds) * 1000;
+    if (!ph) {
+      if (starts && now >= starts) ph = "live";
+      else if (starts && cdMs && now >= starts - cdMs) ph = "countdown";
+      else if (closes && now >= closes) ph = "closed";
+      else if (opens && now < opens) ph = "upcoming";
+      else ph = "open";
+    }
+    /* El reloj manda cuando una fase ya venció y el servidor aún no refresca. */
+    if (ph === "upcoming" && opens && now >= opens && (!closes || now < closes)) ph = "open";
+    if ((ph === "open" || ph === "upcoming") && closes && now >= closes) ph = "closed";
+    if (ph === "closed" && starts && cdMs && now >= starts - cdMs && now < starts) ph = "countdown";
+    if ((ph === "closed" || ph === "countdown") && starts && now >= starts) ph = "live";
+    if (ph === "live") {
+      var exp = expectedWinners(r);
+      var rev = revealedWinners(r);
+      if (/finish|done|complete|ended/.test(st)) ph = "finished";
+      else if (exp && rev.length >= exp) ph = "finished";
+    }
+    return ph;
+  }
+  function isPublicActive() {
+    var r = raffle();
+    if (!r || isDraft(r)) return false;
+    return ["upcoming", "open", "closed", "countdown", "live"].indexOf(phase()) >= 0;
+  }
+  function isFull(r) {
+    return !!(r && r.max_entries && r.entry_count >= r.max_entries);
+  }
+  function myStatus(r) {
+    var me = r && r.my_entry;
+    if (!me) return "";
+    if (me === true) return "entered";
+    var st = String(me.status || "").toLowerCase();
+    if (me.is_winner || me.won || /winner|won|ganador/.test(st)) return "winner";
+    if (/finalist|finalista/.test(st)) return "finalist";
+    if (/left|withdraw|removed|cancel/.test(st)) return "left";
+    if (/enter|active|registered|apuntado|in\b/.test(st) || st === "") return "entered";
+    return st;
+  }
+  /* Objetivo de cuenta regresiva según fase: { at, label, pill } */
+  function countdownTarget() {
+    var r = raffle();
+    if (!r) return null;
+    var ph = phase(), now = serverNow();
+    var opens = parseTime(r.opens_at), closes = parseTime(r.closes_at),
+        starts = parseTime(r.starts_at);
+    if (ph === "upcoming") {
+      var at = opens || starts;
+      return at ? { at: at, label: "Los cupos abren en", pill: "abre en" } : null;
+    }
+    if (ph === "open") {
+      return closes ? { at: closes, label: "Los cupos cierran en", pill: "cierra en" } : null;
+    }
+    if (ph === "closed" || ph === "countdown") {
+      var at2 = starts;
+      if (!at2 && num(r.countdown_seconds)) at2 = now + num(r.countdown_seconds) * 1000;
+      return at2 ? { at: at2, label: "El sorteo empieza en", pill: "inicia en" } : null;
+    }
+    if (ph === "live") {
+      var next = null;
+      arr(r.winners).forEach(function (w, i) {
+        var t = revealAtOf(r, w, i);
+        if (t && t > now && (!next || t < next)) next = t;
+      });
+      return next ? { at: next, label: "Próxima revelación en", pill: "" } : null;
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* CSS inyectado                                                       */
+  /* ------------------------------------------------------------------ */
+  var CSS = [
+    ".vs-ico{flex:none;vertical-align:-3px}",
+    "body.kids-mode .vs-pill,body.kids-mode .vs-modal-wrap{display:none!important}",
+    /* Pastilla superior RGB */
+    ".vs-pill{position:relative;display:inline-flex;align-items:center;gap:7px;max-width:230px;",
+    " padding:8px 14px;border-radius:999px;color:#fff;text-decoration:none;white-space:nowrap;",
+    " font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1;overflow:hidden;isolation:isolate;",
+    " background:linear-gradient(100deg,#e50914,#ff5a1f,#ff2e63,#8b3dff,#e50914);background-size:280% 100%;",
+    " animation:vsRgb 3.2s linear infinite;box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,",
+    " 0 6px 22px rgba(229,9,20,.55),0 0 18px rgba(255,46,99,.45);transition:transform .18s ease}",
+    ".vs-pill:hover{transform:translateY(-1px) scale(1.02)}",
+    ".vs-pill:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+    ".vs-pill::after{content:'';position:absolute;inset:0;z-index:-1;",
+    " background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);",
+    " background-size:250% 100%;animation:vsShine 2.6s ease-in-out infinite}",
+    ".vs-pill .vs-pill-txt{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}",
+    ".vs-pill.vs-live{animation-duration:1.4s}",
+    ".vs-pill .vs-dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;",
+    " box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:vsPulse 1.2s ease-out infinite}",
+    "@keyframes vsRgb{to{background-position:280% 0}}",
+    "@keyframes vsShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}",
+    "@keyframes vsPulse{70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}",
+    "@media(max-width:520px){.vs-pill{padding:7px 10px;font-size:11.5px;gap:5px;max-width:178px}}",
+    "@media(max-width:400px){.vs-pill .vs-pill-word{display:none}.vs-pill{max-width:172px}}",
+
+    /* Página */
+    ".vs-page{max-width:1180px;margin:0 auto;padding:104px 0 30px;color:#f4f5f7;",
+    " font-family:inherit;box-sizing:border-box}",
+    ".vs-page *,.vs-modal *{box-sizing:border-box}",
+    ".vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
+    " background:radial-gradient(900px 480px at 85% -10%,rgba(229,9,20,.42),transparent 60%),",
+    " radial-gradient(700px 420px at -10% 110%,rgba(139,61,255,.34),transparent 62%),",
+    " linear-gradient(140deg,#1b0d12,#101016 55%,#0a0a10);",
+    " border:1px solid rgba(255,255,255,.10);padding:clamp(26px,4.5vw,52px)}",
+    ".vs-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}",
+    ".vs-hero::after{content:'';position:absolute;inset:0;z-index:-1;",
+    " background:linear-gradient(90deg,rgba(6,6,10,.88) 18%,rgba(6,6,10,.55) 58%,rgba(6,6,10,.25)),",
+    " linear-gradient(0deg,rgba(6,6,10,.72),transparent 55%)}",
+    ".vs-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}",
+    ".vs-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;",
+    " font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;",
+    " background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;backdrop-filter:blur(8px)}",
+    ".vs-badge.free{background:linear-gradient(100deg,#e50914,#ff5a1f);border-color:transparent;",
+    " box-shadow:0 6px 20px rgba(229,9,20,.45)}",
+    ".vs-badge.live{background:#e50914;border-color:transparent;animation:vsLiveBlink 1.6s ease-in-out infinite}",
+    ".vs-badge.draft{background:rgba(255,196,0,.16);border-color:rgba(255,196,0,.55);color:#ffd60a}",
+    "@keyframes vsLiveBlink{50%{box-shadow:0 0 0 6px rgba(229,9,20,.22)}}",
+    ".vs-hero h1{margin:0;font-size:clamp(32px,5.4vw,58px);line-height:1.04;letter-spacing:-.03em;",
+    " font-weight:900;max-width:760px;text-wrap:balance}",
+    ".vs-hero .vs-desc{margin:14px 0 0;color:rgba(244,245,247,.84);font-size:clamp(15px,2vw,18px);",
+    " line-height:1.55;max-width:660px;white-space:pre-line}",
+    ".vs-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
+    ".vs-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;",
+    " background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.16);font-size:13.5px;",
+    " font-weight:700;color:#fff;backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}",
+    ".vs-chip b{color:#ffb3ab}",
+    ".vs-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}",
+    ".vs-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;",
+    " padding:15px 28px;border-radius:999px;font:inherit;font-size:16px;font-weight:850;",
+    " text-decoration:none;color:#fff;background:linear-gradient(100deg,#e50914,#ff3d2e 55%,#ff5a1f);",
+    " box-shadow:0 12px 32px rgba(229,9,20,.45);transition:transform .16s ease,filter .16s ease}",
+    ".vs-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}",
+    ".vs-btn:focus-visible,.vs-btn-ghost:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+    ".vs-btn[disabled]{opacity:.55;cursor:default;transform:none;filter:none}",
+    ".vs-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;",
+    " padding:14px 24px;border-radius:999px;font:inherit;font-size:15px;font-weight:750;color:#fff;",
+    " text-decoration:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.20)}",
+    ".vs-btn-ghost:hover{background:rgba(255,255,255,.13)}",
+    ".vs-btn-ghost.danger{color:#ffb3ab;border-color:rgba(255,90,80,.4)}",
+    ".vs-status{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:999px;",
+    " font-weight:800;font-size:15px;background:rgba(46,204,113,.14);",
+    " border:1px solid rgba(46,204,113,.45);color:#7be495}",
+    ".vs-status.gold{background:rgba(255,196,0,.14);border-color:rgba(255,196,0,.5);color:#ffd60a}",
+    ".vs-status.neutral{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#e8e9ee}",
+    ".vs-progress{margin-top:20px;max-width:520px}",
+    ".vs-progress-track{height:9px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}",
+    ".vs-progress-fill{height:100%;border-radius:99px;width:0;",
+    " background:linear-gradient(90deg,#e50914,#ff5a1f,#ff2e63);transition:width .6s ease}",
+    ".vs-progress p{margin:8px 2px 0;font-size:13px;color:rgba(244,245,247,.75);font-weight:650}",
+    ".vs-msg{margin-top:16px;padding:13px 17px;border-radius:14px;font-size:14.5px;line-height:1.5;",
+    " max-width:640px;display:none}",
+    ".vs-msg.show{display:block}",
+    ".vs-msg.err{background:rgba(229,9,20,.14);border:1px solid rgba(255,90,80,.45);color:#ffc9c2}",
+    ".vs-msg.ok{background:rgba(46,204,113,.13);border:1px solid rgba(46,204,113,.4);color:#a9ecc0}",
+
+    ".vs-sec{margin-top:38px}",
+    ".vs-sec>h2{margin:0 0 6px;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;font-weight:850}",
+    ".vs-sec>.vs-sub{margin:0 0 20px;color:#9ba3b4;font-size:15px;line-height:1.55;max-width:720px}",
+    ".vs-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}",
+    ".vs-prize{position:relative;border-radius:20px;overflow:hidden;background:#141419;",
+    " border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column}",
+    ".vs-prize-img{height:128px;width:100%;object-fit:cover;display:block}",
+    ".vs-prize-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}",
+    ".vs-tier{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:5px 11px;",
+    " border-radius:999px;font-size:11.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}",
+    ".vs-tier.plus{background:rgba(229,9,20,.18);color:#ff8a80;border:1px solid rgba(229,9,20,.5)}",
+    ".vs-tier.fan{background:rgba(37,99,235,.18);color:#93c5fd;border:1px solid rgba(37,99,235,.55)}",
+    ".vs-tier.pro{background:linear-gradient(100deg,#8a5a00,#ffd60a,#8a5a00);background-size:200% 100%;",
+    " color:#2a1c00;animation:vsRgb 3s linear infinite}",
+    ".vs-prize h3{margin:2px 0 0;font-size:20px;line-height:1.25;letter-spacing:-.01em}",
+    ".vs-prize .vs-prize-meta{color:#ffb3ab;font-weight:800;font-size:14px}",
+    ".vs-prize .vs-prize-desc{color:#c7cbd6;font-size:14px;line-height:1.55;margin:0}",
+    ".vs-benefits{list-style:none;margin:8px 0 0;padding:12px 0 0;",
+    " border-top:1px solid rgba(255,255,255,.08);display:grid;gap:7px}",
+    ".vs-benefits li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#dfe3ec;line-height:1.4}",
+    ".vs-benefits .vs-ico{color:#ff5a4d;margin-top:1px}",
+
+    ".vs-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}",
+    "@media(max-width:820px){.vs-cols{grid-template-columns:1fr}}",
+    ".vs-card{background:#141419;border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:22px}",
+    ".vs-card h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:9px}",
+    ".vs-card h3 .vs-ico{color:#ff5a4d}",
+    ".vs-rules{color:#c7cbd6;font-size:14.5px;line-height:1.65;white-space:pre-line}",
+    ".vs-rules ul{margin:0;padding-left:19px;display:grid;gap:7px;white-space:normal}",
+    ".vs-facts{display:grid;gap:11px;font-size:14.5px}",
+    ".vs-facts div{display:flex;justify-content:space-between;gap:16px;",
+    " padding-bottom:11px;border-bottom:1px solid rgba(255,255,255,.07)}",
+    ".vs-facts div:last-child{border-bottom:0;padding-bottom:0}",
+    ".vs-facts span{color:#9ba3b4}.vs-facts b{text-align:right;font-weight:750}",
+
+    /* Escenario en vivo / cuenta regresiva */
+    ".vs-stage{position:relative;margin-top:22px;border-radius:26px;overflow:hidden;text-align:center;",
+    " padding:clamp(28px,5vw,54px) clamp(18px,4vw,48px);isolation:isolate;",
+    " background:radial-gradient(760px 380px at 50% -12%,rgba(229,9,20,.4),transparent 62%),",
+    " radial-gradient(560px 320px at 88% 115%,rgba(139,61,255,.3),transparent 62%),#0d0d13;",
+    " border:1px solid rgba(255,90,80,.28)}",
+    ".vs-stage .vs-stage-label{font-size:13px;font-weight:900;letter-spacing:.22em;",
+    " text-transform:uppercase;color:#ff8a80}",
+    ".vs-big-cd{margin:10px 0 4px;font-size:clamp(52px,11vw,104px);font-weight:900;line-height:1;",
+    " letter-spacing:-.02em;font-variant-numeric:tabular-nums;",
+    " background:linear-gradient(100deg,#fff,#ffc9c2 45%,#ff5a4d);",
+    " -webkit-background-clip:text;background-clip:text;color:transparent;",
+    " filter:drop-shadow(0 10px 34px rgba(229,9,20,.35))}",
+    ".vs-stage p.vs-stage-sub{margin:8px auto 0;color:#c7cbd6;font-size:15.5px;line-height:1.55;max-width:600px}",
+    ".vs-roulette{margin:26px auto 6px;max-width:620px;padding:26px 20px;border-radius:20px;",
+    " background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);position:relative;overflow:hidden}",
+    ".vs-roulette::before,.vs-roulette::after{content:'';position:absolute;left:50%;transform:translateX(-50%);",
+    " border-left:9px solid transparent;border-right:9px solid transparent;z-index:2}",
+    ".vs-roulette::before{top:0;border-top:11px solid #ff5a4d}",
+    ".vs-roulette::after{bottom:0;border-bottom:11px solid #ff5a4d}",
+    ".vs-roulette-name{font-size:clamp(24px,5.6vw,40px);font-weight:900;letter-spacing:-.01em;",
+    " font-variant-numeric:tabular-nums;min-height:1.25em;word-break:break-all}",
+    ".vs-roulette-name.tick{animation:vsTick .13s ease}",
+    "@keyframes vsTick{from{transform:translateY(7px);opacity:.35}to{transform:none;opacity:1}}",
+    ".vs-marquee{margin:20px -8px 0;overflow:hidden;",
+    " -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);",
+    " mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}",
+    ".vs-marquee-track{display:flex;gap:10px;width:max-content;animation:vsMarquee 26s linear infinite}",
+    "@keyframes vsMarquee{to{transform:translateX(-50%)}}",
+    ".vs-finalists{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:22px}",
+    ".vs-fin{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;",
+    " background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);",
+    " font-size:13.5px;font-weight:700;color:#e8e9ee;font-variant-numeric:tabular-nums}",
+    ".vs-fin .vs-rank{color:#ff8a80;font-weight:900;font-size:12px}",
+    ".vs-fin.won{background:rgba(255,196,0,.15);border-color:rgba(255,196,0,.6);color:#ffe98a}",
+    ".vs-fin.out{opacity:.42;text-decoration:line-through}",
+    ".vs-winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px;text-align:left;align-items:start}",
+    ".vs-winner{position:relative;border-radius:20px;padding:22px;overflow:hidden;",
+    " background:linear-gradient(160deg,rgba(255,196,0,.14),rgba(20,20,25,.4) 55%),#15151c;",
+    " border:1px solid rgba(255,196,0,.42);animation:vsReveal .7s cubic-bezier(.2,1.4,.4,1) both}",
+    "@keyframes vsReveal{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}",
+    ".vs-winner .vs-w-rank{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffd60a;text-transform:uppercase}",
+    ".vs-winner .vs-w-email{margin:8px 0 4px;font-size:clamp(19px,3vw,24px);font-weight:900;word-break:break-all}",
+    ".vs-winner .vs-w-prize{color:#ffb3ab;font-weight:800;font-size:15px}",
+    ".vs-winner .vs-benefits{margin-top:12px}",
+    ".vs-winner.pending{display:grid;place-items:center;min-height:150px;text-align:center;",
+    " background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.22);color:#9ba3b4;animation:none}",
+    ".vs-winner.pending .vs-ico{color:#ff8a80;animation:vsSpin 2.4s linear infinite}",
+    "@keyframes vsSpin{to{transform:rotate(360deg)}}",
+    ".vs-mine{margin:22px auto 0;max-width:680px;padding:20px 24px;border-radius:20px;",
+    " background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.4);font-size:15.5px;line-height:1.6}",
+    ".vs-mine.gold{background:rgba(255,196,0,.12);border-color:rgba(255,196,0,.55)}",
+    ".vs-mine b{font-size:18px}",
+    ".vs-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}",
+    ".vs-confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;opacity:0;",
+    " animation:vsFall var(--vs-d,3.4s) cubic-bezier(.2,.7,.4,1) var(--vs-delay,0s) forwards}",
+    "@keyframes vsFall{0%{opacity:0;transform:translate(0,-10px) rotate(0)}",
+    " 12%{opacity:1}100%{opacity:0;transform:translate(var(--vs-x,0),560px) rotate(var(--vs-r,540deg))}}",
+
+    /* Historial / vacío */
+    ".vs-history{display:grid;gap:14px}",
+    ".vs-hist{background:#141419;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:19px 21px}",
+    ".vs-hist-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}",
+    ".vs-hist-head b{font-size:16.5px}.vs-hist-head span{color:#9ba3b4;font-size:13px;font-weight:650}",
+    ".vs-hist-winners{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}",
+    ".vs-empty{text-align:center;padding:clamp(38px,7vw,72px) 24px;border-radius:26px;",
+    " background:radial-gradient(640px 320px at 50% -10%,rgba(229,9,20,.3),transparent 62%),#101016;",
+    " border:1px solid rgba(255,255,255,.09)}",
+    ".vs-empty .vs-empty-ico{display:inline-grid;place-items:center;width:84px;height:84px;",
+    " border-radius:50%;color:#ff8a80;background:rgba(229,9,20,.13);",
+    " border:1px solid rgba(229,9,20,.4);margin-bottom:18px}",
+    ".vs-empty h1{margin:0;font-size:clamp(28px,4.6vw,42px);letter-spacing:-.025em}",
+    ".vs-empty p{margin:13px auto 0;color:#b9bfcc;font-size:16px;line-height:1.6;max-width:540px}",
+    ".vs-loading{text-align:center;padding:90px 20px;color:#9ba3b4;font-size:16px;font-weight:700}",
+    ".vs-loading .vs-ico{color:#ff5a4d;animation:vsSpin 1.6s linear infinite}",
+    ".vs-foot{margin-top:34px;text-align:center;color:#7d8494;font-size:13.5px;line-height:1.6}",
+    ".vs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
+
+    /* Modal de invitación */
+    ".vs-modal-wrap{position:fixed;inset:0;z-index:120;display:grid;place-items:center;",
+    " padding:18px;background:rgba(4,4,7,.72);backdrop-filter:blur(10px);",
+    " animation:vsFade .25s ease both}",
+    "@keyframes vsFade{from{opacity:0}to{opacity:1}}",
+    ".vs-modal{position:relative;width:min(520px,100%);max-height:calc(100dvh - 36px);overflow:auto;",
+    " border-radius:26px;color:#f4f5f7;background:#121218;",
+    " border:1px solid rgba(255,255,255,.13);box-shadow:0 34px 90px rgba(0,0,0,.65);",
+    " animation:vsPop .38s cubic-bezier(.2,1.35,.4,1) both}",
+    "@keyframes vsPop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}",
+    ".vs-modal-hero{position:relative;min-height:168px;padding:24px 26px;display:flex;",
+    " flex-direction:column;justify-content:flex-end;isolation:isolate;overflow:hidden;",
+    " background:radial-gradient(520px 260px at 88% -20%,rgba(255,90,31,.55),transparent 62%),",
+    " radial-gradient(460px 260px at -10% 120%,rgba(139,61,255,.45),transparent 62%),",
+    " linear-gradient(140deg,#2a0a10,#14101c)}",
+    ".vs-modal-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}",
+    ".vs-modal-hero::after{content:'';position:absolute;inset:0;z-index:-1;",
+    " background:linear-gradient(0deg,rgba(10,10,14,.9),rgba(10,10,14,.25) 65%)}",
+    ".vs-modal-hero h2{margin:10px 0 0;font-size:clamp(25px,5vw,33px);line-height:1.12;letter-spacing:-.025em}",
+    ".vs-modal-body{padding:22px 26px 26px}",
+    ".vs-modal-body>p{margin:0;color:#c7cbd6;font-size:15px;line-height:1.6}",
+    ".vs-modal-prizes{display:grid;gap:9px;margin:18px 0 4px}",
+    ".vs-modal-prize{display:flex;align-items:center;gap:11px;padding:12px 15px;border-radius:14px;",
+    " background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:14.5px}",
+    ".vs-modal-prize .vs-ico{color:#ffd60a}",
+    ".vs-modal-prize>span{flex:1 1 128px;line-height:1.35}",
+    ".vs-modal-prize b{margin-left:auto;color:#ffb3ab;text-align:right;font-variant-numeric:tabular-nums}",
+    ".vs-modal-hero .vs-badge{align-self:flex-start}",
+    ".vs-modal-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}",
+    ".vs-modal-actions{display:grid;gap:10px;margin-top:22px}",
+    ".vs-modal-actions .vs-btn,.vs-modal-actions .vs-btn-ghost{width:100%}",
+    ".vs-modal-alt{text-align:center;margin-top:14px;font-size:14px;color:#9ba3b4}",
+    ".vs-modal-alt a{color:#fff;font-weight:750}",
+    ".vs-modal-x{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;",
+    " display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.2);",
+    " background:rgba(8,8,11,.55);color:#fff;cursor:pointer;backdrop-filter:blur(8px)}",
+    ".vs-modal-x:hover{background:rgba(8,8,11,.85)}",
+    ".vs-modal-x:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+
+    "@media(max-width:700px){.vs-page{padding-top:86px}",
+    " .vs-hero{border-radius:22px}.vs-cta-row .vs-btn{flex:1 1 100%}",
+    " .vs-cta-row .vs-btn-ghost{flex:1 1 auto}.vs-status{flex:1 1 100%;justify-content:center}",
+    " .vs-modal-body{padding:20px 20px 22px}.vs-modal-hero{padding:20px;min-height:150px}}",
+    "@media(prefers-reduced-motion:reduce){",
+    " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-badge.live,.vs-tier.pro,",
+    " .vs-marquee-track,.vs-winner,.vs-winner.pending .vs-ico,.vs-loading .vs-ico,",
+    " .vs-modal-wrap,.vs-modal,.vs-confetti i,.vs-roulette-name.tick{animation:none!important}",
+    " .vs-confetti{display:none}.vs-btn,.vs-pill{transition:none}}"
+  ].join("\n");
+
+  function injectCSS() {
+    if (document.getElementById("vrek-sorteos-css")) return;
+    var st = document.createElement("style");
+    st.id = "vrek-sorteos-css";
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  /* Región aria-live persistente (sobrevive a los rerenders de la página) */
+  function liveRegion() {
+    var el = document.getElementById("vs-live");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "vs-live";
+      el.className = "vs-sr";
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function announce(msg) {
+    var el = liveRegion();
+    el.textContent = "";
+    setTimeout(function () { el.textContent = msg; }, 40);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pastilla superior                                                   */
+  /* ------------------------------------------------------------------ */
+  function pillText() {
+    var r = raffle(), ph = phase();
+    if (ph === "live") return { html: '<span class="vs-dot" aria-hidden="true"></span>' +
+      '<span class="vs-pill-txt">SORTEO EN VIVO</span>', label: "Sorteo en vivo ahora. Ver el sorteo" };
+    var t = countdownTarget();
+    var left = t ? compactLeft(t.at - serverNow()) : "";
+    var verb = t ? t.pill : "";
+    var txt = left ? (verb + " " + left) : "ver sorteo";
+    return {
+      html: icon("ticket", 16) +
+        '<span class="vs-pill-txt"><span class="vs-pill-word">Sorteo · </span>' + esc(txt) + "</span>",
+      label: "Sorteo gratis en VREK" + (left ? ", " + verb + " " + left : "") + ". Ver el sorteo"
+    };
+  }
+  function ensurePill() {
+    var show = isPublicActive() && !isKids();
+    var pills = document.querySelectorAll(".vs-pill");
+    if (!show) {
+      pills.forEach(function (p) { p.remove(); });
+      return;
+    }
+    var top = document.querySelector(".app-top");
+    if (!top) return; /* fuera de la app (landing/login) no hay barra superior */
+    var right = top.querySelector(".app-right") || top;
+    var pill = top.querySelector(".vs-pill");
+    pills.forEach(function (p) { if (p !== pill) p.remove(); });
+    if (!pill) {
+      pill = document.createElement("a");
+      pill.className = "vs-pill";
+      pill.href = "/app/sorteos";
+      pill.setAttribute("data-vs-pill", "1");
+      right.insertBefore(pill, right.firstChild);
+    } else if (pill.parentNode !== right) {
+      right.insertBefore(pill, right.firstChild);
+    }
+    pill.classList.toggle("vs-live", phase() === "live");
+    var info = pillText();
+    if (pill._vsHtml !== info.html) { pill.innerHTML = info.html; pill._vsHtml = info.html; }
+    if (pill.getAttribute("aria-label") !== info.label) pill.setAttribute("aria-label", info.label);
+    pill.title = info.label;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Modal de invitación (1 vez por sorteo y día)                        */
+  /* ------------------------------------------------------------------ */
+  function modalSeenKey(id) {
+    var d = new Date();
+    var day = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    return "vrek-sorteos-invite:" + id + ":" + day;
+  }
+  function modalEligible() {
+    var r = raffle();
+    if (!r || !isPublicActive() || isKids() || document.hidden) return false;
+    var ph = phase();
+    if (ph === "finished" || ph === "cancelled") return false;
+    if (ph === "open" && isFull(r) && !myStatus(r)) return false;
+    var st = myStatus(r);
+    if (st === "entered" || st === "finalist" || st === "winner") return false;
+    var rt = route();
+    if (rt === "/app/sorteos" || rt.indexOf("/app/detalle") === 0 ||
+        rt.indexOf("/cuenta") === 0) return false;
+    if (dialogOpen()) return false;
+    if (document.getElementById("boot-splash")) return false;
+    if (document.querySelector(".pick-wrap")) return false;
+    try {
+      if (localStorage.getItem(modalSeenKey(r.id))) return false;
+    } catch (e) { /* sin storage: se muestra igual, una vez por sesión */ }
+    return true;
+  }
+  function maybeShowModal() {
+    if (S.modalFor || !modalEligible()) return;
+    var now = Date.now();
+    if (now - S.lastModalTry < 4000) return;
+    S.lastModalTry = now;
+    setTimeout(function () {
+      if (S.modalFor || !modalEligible()) return;
+      showModal();
+    }, 1400);
+  }
+  function prizesSummaryHTML(r) {
+    return arr(r.prizes).map(function (p) {
+      var d = durationText(p.duration_days);
+      var count = num(p.winners_count);
+      return '<div class="vs-modal-prize">' + icon("trophy", 18) +
+        "<span>" + esc(prizeTitle(p)) + "</span>" +
+        "<b>" + (count > 1 ? count + " ganadores" : "1 ganador") +
+        (d ? " · " + esc(d) : "") + "</b></div>";
+    }).join("");
+  }
+  function showModal() {
+    var r = raffle();
+    if (!r) return;
+    var ph = phase();
+    var user = sessionUser();
+    var img = safeImg(r.image_url);
+    var t = countdownTarget();
+    var closes = parseTime(r.closes_at), starts = parseTime(r.starts_at);
+    var meta = "";
+    if (ph === "live") meta = '<span class="vs-chip">' + icon("live", 16) + " En vivo ahora</span>";
+    else if (t) meta = '<span class="vs-chip">' + icon("clock", 16) + " " + esc(t.label) +
+      ' <b data-vs-cd="' + t.at + '">' + esc(compactLeft(t.at - serverNow())) + "</b></span>";
+    if (closes && ph === "open") meta += '<span class="vs-chip">' + icon("calendar", 16) +
+      " Cierra el " + esc(fmtDateShort(closes)) + "</span>";
+    if (starts && ph !== "live") meta += '<span class="vs-chip">' + icon("sparkles", 16) +
+      " Sorteo el " + esc(fmtDateShort(starts)) + "</span>";
+    if (r.entry_count) meta += '<span class="vs-chip">' + icon("users", 16) +
+      ' <b data-vs-entry-count>' + r.entry_count + "</b> apuntados</span>";
+
+    var actions = "", alt = "";
+    if (!user) {
+      actions =
+        '<a class="vs-btn" href="/cuenta/registro" data-vs-action="modal-nav">' +
+          icon("gift", 19) + "Crear cuenta gratis</a>" +
+        '<a class="vs-btn-ghost" href="/app/sorteos" data-vs-action="modal-nav">Ver el sorteo</a>' +
+        '<button type="button" class="vs-btn-ghost" data-vs-action="modal-close">Ahora no</button>';
+      alt = '<p class="vs-modal-alt">¿Ya tienes cuenta? ' +
+        '<a href="/cuenta" data-vs-action="modal-nav">Iniciar sesión</a></p>';
+    } else if (ph === "open") {
+      actions =
+        '<button type="button" class="vs-btn" data-vs-action="modal-enter">' +
+          icon("ticket", 19) + "Apuntarme gratis</button>" +
+        '<a class="vs-btn-ghost" href="/app/sorteos" data-vs-action="modal-nav">Ver el sorteo</a>' +
+        '<button type="button" class="vs-btn-ghost" data-vs-action="modal-close">Ahora no</button>';
+    } else {
+      actions =
+        '<a class="vs-btn" href="/app/sorteos" data-vs-action="modal-nav">' +
+          icon(ph === "live" ? "live" : "ticket", 19) +
+          (ph === "live" ? "Ver en vivo" : "Ver el sorteo") + "</a>" +
+        '<button type="button" class="vs-btn-ghost" data-vs-action="modal-close">Ahora no</button>';
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "vs-modal-wrap";
+    wrap.innerHTML =
+      '<div class="vs-modal" role="dialog" aria-modal="true" aria-labelledby="vs-modal-title">' +
+        '<button type="button" class="vs-modal-x" data-vs-action="modal-close" aria-label="Cerrar invitación">' +
+          icon("x", 18) + "</button>" +
+        '<div class="vs-modal-hero">' +
+          (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : "") +
+          '<span class="vs-badge free">' + icon("gift", 14) + " Sorteo gratis</span>" +
+          '<h2 id="vs-modal-title">' + esc(r.title || "Sorteo VREK") + "</h2>" +
+        "</div>" +
+        '<div class="vs-modal-body">' +
+          "<p>" + esc(r.description ||
+            "Participa gratis y gana una membresía VREK. Sin membresía previa: solo tu cuenta.") + "</p>" +
+          '<div class="vs-modal-prizes">' + prizesSummaryHTML(r) + "</div>" +
+          (meta ? '<div class="vs-modal-meta">' + meta + "</div>" : "") +
+          '<div class="vs-msg err" data-vs-modal-error role="alert"></div>' +
+          '<div class="vs-msg ok" data-vs-modal-ok role="status"></div>' +
+          '<div class="vs-modal-actions">' + actions + "</div>" + alt +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(wrap);
+    S.modalFor = String(r.id);
+    S._modalReturnFocus = document.activeElement;
+    try { localStorage.setItem(modalSeenKey(r.id), "1"); } catch (e) { /* ok */ }
+    var primary = wrap.querySelector(".vs-btn");
+    if (primary) primary.focus({ preventScroll: true });
+    announce("Invitación al sorteo gratis: " + (r.title || "Sorteo VREK"));
+  }
+  function closeModal() {
+    var wrap = document.querySelector(".vs-modal-wrap");
+    if (wrap) wrap.remove();
+    S.modalFor = "";
+    if (S._modalReturnFocus && S._modalReturnFocus.focus) {
+      try { S._modalReturnFocus.focus({ preventScroll: true }); } catch (e) { /* ok */ }
+    }
+    S._modalReturnFocus = null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Página /app/sorteos                                                 */
+  /* ------------------------------------------------------------------ */
+  function phaseBadge(ph) {
+    var map = {
+      upcoming: ["Próximamente", ""], open: ["Cupos abiertos", ""],
+      closed: ["Cupos cerrados", ""], countdown: ["A punto de empezar", "live"],
+      live: ["En vivo", "live"], finished: ["Sorteo terminado", ""],
+      cancelled: ["Sorteo cancelado", ""]
+    };
+    var m = map[ph] || ["Sorteo", ""];
+    return '<span class="vs-badge ' + m[1] + '">' +
+      icon(ph === "live" || ph === "countdown" ? "live" : "ticket", 14) + " " + m[0] + "</span>";
+  }
+  function benefitsHTML(tier) {
+    var list = BENEFITS[tierKey(tier)] || [];
+    if (!list.length) return "";
+    return '<ul class="vs-benefits">' + list.map(function (b) {
+      return "<li>" + icon("check", 15) + "<span>" + esc(b) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  function prizesHTML(r) {
+    if (!arr(r.prizes).length) return "";
+    return '<section class="vs-sec"><h2>Premios</h2>' +
+      '<p class="vs-sub">Membresías VREK para los ganadores, con todos sus beneficios incluidos.</p>' +
+      '<div class="vs-prizes">' + arr(r.prizes).map(function (p) {
+        var k = tierKey(p.tier), meta = TIER_META[k];
+        var d = durationText(p.duration_days);
+        var count = num(p.winners_count);
+        return '<article class="vs-prize">' +
+          (meta ? '<img class="vs-prize-img" src="' + meta.img + '" alt="" loading="lazy" decoding="async">' : "") +
+          '<div class="vs-prize-body">' +
+            '<span class="vs-tier ' + (meta ? meta.cls : "plus") + '">' +
+              icon(k === "pro" ? "crown" : "sparkles", 13) + " " + esc(tierName(p.tier)) + "</span>" +
+            "<h3>" + esc(prizeTitle(p)) + "</h3>" +
+            '<div class="vs-prize-meta">' + (count > 1 ? count + " ganadores" : "1 ganador") +
+              (d ? " · " + esc(d) : "") + "</div>" +
+            (p.description ? '<p class="vs-prize-desc">' + esc(p.description) + "</p>" : "") +
+            benefitsHTML(p.tier) +
+          "</div></article>";
+      }).join("") + "</div></section>";
+  }
+  function defaultRules() {
+    return "<ul>" +
+      "<li>Participar es gratis: solo necesitas tu cuenta VREK, sin membresía previa.</li>" +
+      "<li>Una participación por cuenta.</li>" +
+      "<li>Las cuentas de administración no participan.</li>" +
+      "<li>Si ganaste en alguno de los últimos 3 sorteos, esta vez dejas paso a otros.</li>" +
+      "<li>El perfil Niños no participa en sorteos.</li>" +
+      "<li>Los ganadores se revelan en vivo en esta página, con su correo medio censurado.</li>" +
+      "</ul>";
+  }
+  function factsHTML(r, ph) {
+    var rows = [];
+    var opens = parseTime(r.opens_at), closes = parseTime(r.closes_at),
+        starts = parseTime(r.starts_at), drawn = parseTime(r.drawn_at);
+    if (opens) rows.push(["Cupos abren", fmtDate(opens)]);
+    if (closes) rows.push(["Cupos cierran", fmtDate(closes)]);
+    if (starts) rows.push(["Sorteo en vivo", fmtDate(starts)]);
+    if (drawn && ph === "finished") rows.push(["Sorteado el", fmtDate(drawn)]);
+    rows.push(["Apuntados", '<span data-vs-entry-count>' + r.entry_count + "</span>" +
+      (r.max_entries ? " de " + r.max_entries : "")]);
+    if (r.max_entries) rows.push(["Cupos", r.max_entries + " en total"]);
+    var exp = expectedWinners(r);
+    if (exp) rows.push(["Ganadores", exp === 1 ? "1 ganador" : exp + " ganadores"]);
+    rows.push(["Costo", "Gratis"]);
+    return '<div class="vs-facts">' + rows.map(function (row) {
+      return "<div><span>" + esc(row[0]) + "</span><b>" + row[1] + "</b></div>";
+    }).join("") + "</div>";
+  }
+  function ctaHTML(r, ph) {
+    var user = sessionUser();
+    var st = myStatus(r);
+    var draft = isDraft(r);
+    var out = "";
+    if (ph === "cancelled") {
+      out = '<span class="vs-status neutral">' + icon("x", 18) + "Este sorteo fue cancelado</span>";
+    } else if (st === "winner") {
+      out = '<span class="vs-status gold">' + icon("trophy", 18) + "¡Ganaste este sorteo!</span>";
+    } else if (st === "finalist" && (ph === "live" || ph === "countdown" || ph === "closed")) {
+      out = '<span class="vs-status gold">' + icon("sparkles", 18) + "¡Estás entre los finalistas!</span>";
+    } else if (st === "entered" || st === "finalist") {
+      out = '<span class="vs-status">' + icon("check", 18) + "Ya estás apuntado. ¡Suerte!</span>";
+      if ((ph === "open" || ph === "closed") && !draft) {
+        out += '<button type="button" class="vs-btn-ghost danger" data-vs-action="leave">Desapuntarme</button>';
+      }
+    } else if (draft) {
+      out = '<span class="vs-status neutral">' + icon("shield", 18) +
+        "Vista previa privada: aún no se puede participar</span>";
+    } else if (ph === "open") {
+      if (isFull(r)) {
+        out = '<span class="vs-status neutral">' + icon("users", 18) +
+          "Cupos llenos. Vuelve para verlo en vivo</span>";
+      } else if (!user) {
+        out = '<a class="vs-btn" href="/cuenta/registro">' + icon("gift", 19) + "Crear cuenta gratis</a>" +
+              '<a class="vs-btn-ghost" href="/cuenta">Iniciar sesión</a>';
+      } else {
+        out = '<button type="button" class="vs-btn" data-vs-action="enter">' +
+          icon("ticket", 19) + "Apuntarme gratis</button>";
+      }
+    } else if (ph === "upcoming") {
+      if (!user) {
+        out = '<a class="vs-btn" href="/cuenta/registro">' + icon("gift", 19) + "Crear cuenta gratis</a>" +
+              '<a class="vs-btn-ghost" href="/cuenta">Iniciar sesión</a>';
+      } else {
+        out = '<span class="vs-status neutral">' + icon("clock", 18) +
+          "Los cupos aún no abren. Vuelve cuando abran</span>";
+      }
+    } else if (ph === "closed" || ph === "countdown") {
+      out = '<span class="vs-status neutral">' + icon("clock", 18) +
+        (st === "left" ? "Te desapuntaste de este sorteo" : "Cupos cerrados: quédate a verlo en vivo") + "</span>";
+    } else if (ph === "live") {
+      out = '<span class="vs-status neutral">' + icon("live", 18) + "Sorteando en vivo ahora</span>";
+    } else if (ph === "finished") {
+      out = st
+        ? '<span class="vs-status neutral">' + icon("heart" in ICONS ? "heart" : "sparkles", 18) +
+          "Esta vez no tocó. Gracias por participar</span>"
+        : '<span class="vs-status neutral">' + icon("trophy", 18) + "Ya tenemos ganadores</span>";
+    }
+    return '<div class="vs-cta-row">' + out + "</div>" +
+      '<div class="vs-msg err" data-vs-page-error role="alert"></div>' +
+      '<div class="vs-msg ok" data-vs-page-ok role="status"></div>';
+  }
+  function progressHTML(r) {
+    if (!r.max_entries) return "";
+    var pct = Math.min(100, Math.round((r.entry_count / r.max_entries) * 100));
+    var left = Math.max(0, r.max_entries - r.entry_count);
+    return '<div class="vs-progress"><div class="vs-progress-track">' +
+      '<div class="vs-progress-fill" data-vs-progress style="width:' + pct + '%"></div></div>' +
+      "<p>" + (left > 0
+        ? 'Quedan <b data-vs-remaining>' + left + "</b> cupos de " + r.max_entries
+        : "Cupos llenos (" + r.max_entries + " de " + r.max_entries + ")") + "</p></div>";
+  }
+  function winnerCardHTML(r, w, i) {
+    var tier = w.tier, d = durationText(w.duration_days);
+    var title = w.prize_title || prizeTitle({ tier: tier, duration_days: w.duration_days, title: w.title });
+    return '<article class="vs-winner">' +
+      '<div class="vs-w-rank">' + icon("trophy", 14) + " Ganador" +
+        (w.rank ? " · puesto " + esc(w.rank) : "") + "</div>" +
+      '<div class="vs-w-email">' + esc(w.email_masked || "Ganador VREK") + "</div>" +
+      '<div class="vs-w-prize">' + esc(title) + (d && title.indexOf(d) < 0 ? " · " + esc(d) : "") + "</div>" +
+      benefitsHTML(tier) +
+      "</article>";
+  }
+  function myWinHTML(r) {
+    var me = r.my_entry || {};
+    var tier = me.tier || me.prize_tier || "";
+    var d = durationText(me.duration_days);
+    var title = me.prize_title || (tier ? prizeTitle({ tier: tier, duration_days: me.duration_days }) : "");
+    return '<div class="vs-mine gold" role="status"><b>¡Ganaste, felicidades!</b><br>' +
+      (title
+        ? "Tu premio: <b>" + esc(title) + "</b>" + (d && title.indexOf(d) < 0 ? " por " + esc(d) : "") +
+          ". Queda activado en tu cuenta VREK."
+        : "Tu premio queda activado en tu cuenta VREK. Revisa tu membresía para verlo.") +
+      (tier ? benefitsHTML(tier) : "") + "</div>";
+  }
+  function stageHTML(r, ph) {
+    if (ph === "countdown") {
+      var t = countdownTarget();
+      return '<section class="vs-stage" aria-label="Cuenta regresiva del sorteo">' +
+        '<div class="vs-stage-label">El sorteo empieza en</div>' +
+        '<div class="vs-big-cd" data-vs-cd="' + (t ? t.at : "") + '" data-vs-cd-format="full">' +
+          esc(t ? fullLeft(t.at - serverNow()) : "") + "</div>" +
+        '<p class="vs-stage-sub">Cupos cerrados con <b data-vs-entry-count>' + r.entry_count +
+          "</b> participantes. Quédate aquí: la ruleta gira en vivo en cuanto llegue a cero.</p>" +
+        finalistsHTML(r, ph) + "</section>";
+    }
+    if (ph === "live" || ph === "finished") {
+      var rev = revealedWinners(r);
+      var exp = expectedWinners(r) || Math.max(rev.length, arr(r.winners).length);
+      var pending = Math.max(0, exp - rev.length);
+      var st = myStatus(r);
+      var head = ph === "live"
+        ? '<div class="vs-stage-label">' + icon("live", 15) + " En vivo · girando la ruleta</div>"
+        : '<div class="vs-stage-label">' + icon("trophy", 15) + " Ganadores del sorteo</div>";
+      var roulette = "";
+      if (ph === "live") {
+        var names = arr(r.finalists).map(function (f) { return f.email_masked; }).filter(Boolean);
+        roulette = '<div class="vs-roulette" aria-hidden="true">' +
+          '<div class="vs-roulette-name" data-vs-roulette>' +
+            esc(names.length ? names[0] : "Sorteando entre " + r.entry_count + " participantes…") +
+          "</div></div>" +
+          (names.length > 2
+            ? '<div class="vs-marquee" aria-hidden="true"><div class="vs-marquee-track">' +
+              names.concat(names).map(function (n) {
+                return '<span class="vs-fin">' + esc(n) + "</span>";
+              }).join("") + "</div></div>"
+            : "");
+      }
+      var winners = "";
+      if (rev.length || pending) {
+        var shownPending = Math.min(pending, 3);
+        var extraPending = pending - shownPending;
+        winners = '<div class="vs-winners">' +
+          rev.map(function (w, i) { return winnerCardHTML(r, w, i); }).join("") +
+          Array.from({ length: shownPending }).map(function () {
+            var nt = countdownTarget();
+            return '<article class="vs-winner pending"><div>' + icon("sparkles", 30) +
+              "<p><b>Premio por revelar…</b>" +
+              (nt && ph === "live"
+                ? '<br>En <span data-vs-cd="' + nt.at + '">' +
+                  esc(compactLeft(nt.at - serverNow())) + "</span>"
+                : "") + "</p></div></article>";
+          }).join("") +
+          (extraPending > 0
+            ? '<article class="vs-winner pending"><div>' + icon("gift", 30) +
+              "<p><b>+" + extraPending + " premios más</b><br>por revelar en vivo</p></div></article>"
+            : "") +
+          "</div>";
+      }
+      var mine = "";
+      if (st === "winner") mine = myWinHTML(r);
+      else if (ph === "finished" && (st === "entered" || st === "finalist" || st === "left")) {
+        mine = '<div class="vs-mine" role="status"><b>Esta vez no tocó.</b><br>' +
+          "Gracias por participar. En el próximo sorteo la suerte puede girar para ti.</div>";
+      } else if (ph === "live" && st === "finalist") {
+        mine = '<div class="vs-mine gold" role="status"><b>¡Estás entre los finalistas!</b><br>' +
+          "La ruleta está girando. Si sales ganador, tu premio se activa en tu cuenta.</div>";
+      } else if (ph === "live" && st === "entered") {
+        mine = '<div class="vs-mine" role="status"><b>Estás participando.</b><br>' +
+          "Mira la revelación en vivo: los ganadores aparecen aquí en cuanto salgan.</div>";
+      }
+      return '<section class="vs-stage" aria-label="' +
+        (ph === "live" ? "Sorteo en vivo" : "Ganadores del sorteo") + '">' + head + roulette +
+        (ph === "live" && !rev.length
+          ? '<p class="vs-stage-sub">Revelando ganadores uno a uno, con su correo medio censurado.</p>' : "") +
+        winners + mine + finalistsHTML(r, ph) + "</section>";
+    }
+    return "";
+  }
+  function finalistsHTML(r, ph) {
+    var fins = arr(r.finalists);
+    if (!fins.length) return "";
+    var wonMasked = {};
+    revealedWinners(r).forEach(function (w) { if (w.email_masked) wonMasked[w.email_masked] = true; });
+    return '<div class="vs-finalists" aria-label="Finalistas">' + fins.map(function (f) {
+      var won = !!wonMasked[f.email_masked];
+      var cls = won ? " won" : (ph === "finished" ? " out" : "");
+      return '<span class="vs-fin' + cls + '">' +
+        (f.rank ? '<span class="vs-rank">#' + esc(f.rank) + "</span>" : "") +
+        esc(f.email_masked || "Finalista") + (won ? " " + icon("trophy", 14) : "") + "</span>";
+    }).join("") + "</div>";
+  }
+  function historyHTML(excludeId) {
+    var items = history().filter(function (h) {
+      return h && String(h.id || "") !== String(excludeId || "");
+    });
+    if (!items.length) return "";
+    return '<section class="vs-sec"><h2>Sorteos anteriores</h2>' +
+      '<p class="vs-sub">Ganadores de sorteos pasados, con su correo medio censurado.</p>' +
+      '<div class="vs-history">' + items.map(function (h) {
+        var date = parseTime(h.drawn_at) || parseTime(h.finished_at) ||
+                   parseTime(h.starts_at) || parseTime(h.closes_at);
+        var winners = arr(h.winners);
+        if (!winners.length && h.email_masked) winners = [h];
+        return '<article class="vs-hist"><div class="vs-hist-head"><b>' +
+          esc(h.title || h.raffle_title || "Sorteo VREK") + "</b>" +
+          (date ? "<span>" + esc(fmtDateShort(date)) + "</span>" : "") + "</div>" +
+          (winners.length
+            ? '<div class="vs-hist-winners">' + winners.map(function (w) {
+                var d = durationText(w.duration_days);
+                var title = w.prize_title ||
+                  prizeTitle({ tier: w.tier, duration_days: w.duration_days, title: w.title });
+                return '<span class="vs-fin won">' + icon("trophy", 14) + " " +
+                  esc(w.email_masked || "Ganador VREK") + " · " + esc(title) +
+                  (d && title.indexOf(d) < 0 ? " (" + esc(d) + ")" : "") + "</span>";
+              }).join("") + "</div>"
+            : '<p class="vs-rules" style="margin:10px 0 0">Sin ganadores registrados.</p>') +
+          "</article>";
+      }).join("") + "</div></section>";
+  }
+  function emptyHTML() {
+    var preview = previewId();
+    return '<div class="vs-page"><div class="vs-empty">' +
+      '<span class="vs-empty-ico">' + icon("ticket", 40) + "</span>" +
+      "<h1>" + (preview ? "Vista previa no disponible" : "No hay sorteos por ahora") + "</h1>" +
+      "<p>" + (preview
+        ? "Este enlace de vista previa no está disponible para tu cuenta."
+        : "Cuando haya un sorteo gratis en VREK, aparecerá aquí y verás la pastilla " +
+          "brillando arriba. Participar siempre es gratis, solo con tu cuenta.") + "</p>" +
+      '<div class="vs-cta-row" style="justify-content:center">' +
+        '<a class="vs-btn" href="/app">Volver a Inicio</a></div>' +
+      "</div>" + historyHTML(null) +
+      '<p class="vs-foot">Sorteos VREK · Gratis, sin membresía previa.</p></div>';
+  }
+  function pageHTML() {
+    if (isKids()) {
+      return '<div class="vs-page"><div class="vs-empty">' +
+        '<span class="vs-empty-ico">' + icon("shield", 40) + "</span>" +
+        "<h1>Esto es solo para adultos</h1>" +
+        "<p>En el perfil Niños no hay sorteos. Aquí solo están las películas y series para niños.</p>" +
+        '<div class="vs-cta-row" style="justify-content:center">' +
+        '<a class="vs-btn" href="/app">Volver a Inicio</a></div></div></div>';
+    }
+    if (!S.data && !S.error) {
+      return '<div class="vs-page"><div class="vs-loading" role="status">' +
+        icon("ticket", 34) + "<p>Cargando el sorteo…</p></div></div>";
+    }
+    if (!S.data && S.error) {
+      return '<div class="vs-page"><div class="vs-empty">' +
+        '<span class="vs-empty-ico">' + icon("ticket", 40) + "</span>" +
+        "<h1>No pudimos cargar el sorteo</h1>" +
+        "<p>Algo falló al conectar. Revisa tu internet y prueba otra vez.</p>" +
+        '<div class="vs-cta-row" style="justify-content:center">' +
+        '<button type="button" class="vs-btn" data-vs-action="retry">Reintentar</button>' +
+        '<a class="vs-btn-ghost" href="/app">Volver a Inicio</a></div></div></div>';
+    }
+    var r = raffle();
+    if (!r) return emptyHTML();
+    var ph = phase();
+    var img = safeImg(r.image_url);
+    var t = countdownTarget();
+    var closes = parseTime(r.closes_at), starts = parseTime(r.starts_at);
+    var meta = "";
+    if (ph === "live") {
+      meta += '<span class="vs-chip">' + icon("live", 16) + " Sorteando ahora</span>";
+    } else if (t) {
+      meta += '<span class="vs-chip">' + icon("clock", 16) + " " + esc(t.label) +
+        ' <b data-vs-cd="' + t.at + '">' + esc(compactLeft(t.at - serverNow())) + "</b></span>";
+    }
+    meta += '<span class="vs-chip">' + icon("users", 16) +
+      ' <b data-vs-entry-count>' + r.entry_count + "</b> apuntados" +
+      (r.max_entries ? " de " + r.max_entries : "") + "</span>";
+    if (closes && (ph === "open" || ph === "upcoming")) {
+      meta += '<span class="vs-chip">' + icon("calendar", 16) + " Cierra el " +
+        esc(fmtDateShort(closes)) + "</span>";
+    }
+    if (starts && ph !== "live" && ph !== "finished") {
+      meta += '<span class="vs-chip">' + icon("sparkles", 16) + " En vivo el " +
+        esc(fmtDateShort(starts)) + "</span>";
+    }
+
+    return '<div class="vs-page">' +
+      '<section class="vs-hero">' +
+        (img ? '<img class="vs-hero-img" src="' + esc(img) + '" alt="" decoding="async">' : "") +
+        '<div class="vs-badges">' + phaseBadge(ph) +
+          '<span class="vs-badge free">' + icon("gift", 14) + " Gratis</span>" +
+          (previewId() ? '<span class="vs-badge draft">' + icon("shield", 14) +
+            " Borrador / Privado</span>" : "") +
+        "</div>" +
+        "<h1>" + esc(r.title || "Sorteo VREK") + "</h1>" +
+        (r.description ? '<p class="vs-desc">' + esc(r.description) + "</p>" : "") +
+        '<div class="vs-meta">' + meta + "</div>" +
+        ctaHTML(r, ph) + ((ph === "open" || ph === "upcoming") ? progressHTML(r) : "") +
+      "</section>" +
+      stageHTML(r, ph) +
+      prizesHTML(r) +
+      '<section class="vs-sec"><div class="vs-cols">' +
+        '<div class="vs-card"><h3>' + icon("calendar", 19) + "Fechas y cupos</h3>" +
+          factsHTML(r, ph) + "</div>" +
+        '<div class="vs-card"><h3>' + icon("shield", 19) + "Reglas del sorteo</h3>" +
+          '<div class="vs-rules">' + (r.rules ? esc(r.rules) : defaultRules()) + "</div></div>" +
+      "</div></section>" +
+      historyHTML(ph === "finished" ? r.id : null) +
+      '<p class="vs-foot">Participar es gratis, sin membresía previa. ' +
+      "Los ganadores se revelan en vivo en esta página.</p>" +
+      "</div>";
+  }
+  function pageSignature() {
+    var r = raffle();
+    var slim = null;
+    if (r) {
+      slim = {};
+      Object.keys(r).forEach(function (k) { if (k !== "entry_count") slim[k] = r[k]; });
+    }
+    return JSON.stringify({
+      r: slim, h: history(), ph: phase(), rev: r ? revealedWinners(r).length : 0,
+      u: S.userId, kids: isKids(), pv: previewId(),
+      err: !S.data && !!S.error, loading: !S.data && !S.error
+    });
+  }
+  function renderPage(el) {
+    if (!el) return;
+    injectCSS();
+    var sig = pageSignature();
+    if (el.getAttribute("data-vs-sig") === sig && el.querySelector(".vs-page")) {
+      updateDynamicText();
+      return;
+    }
+    var active = document.activeElement;
+    var focusAction = active && el.contains(active)
+      ? active.getAttribute("data-vs-action") : null;
+    el.innerHTML = pageHTML();
+    el.setAttribute("data-vs-sig", sig);
+    el.setAttribute("data-vs-page-root", "1");
+    if (focusAction) {
+      var again = el.querySelector('[data-vs-action="' + focusAction + '"]');
+      if (again && !again.disabled) again.focus({ preventScroll: true });
+    }
+    if (!S.data) fetchState();
+  }
+  function ensurePage() {
+    if (!isSorteosRoute()) return;
+    var root = document.getElementById("app-root");
+    if (!root) return;
+    var main = root.querySelector(".app-main");
+    if (main) { renderPage(main); return; }
+    /* El monolito aún no pintó el shell (o está en selector de perfiles):
+       si ya hay una página nuestra, no pelear; si el root está vacío de
+       shell tras un rato, pintar directo sobre #app-root. */
+    if (root.querySelector("[data-vs-page-root]")) {
+      renderPage(root.querySelector("[data-vs-page-root]"));
+      return;
+    }
+    if (!S._pageWaitSince) S._pageWaitSince = Date.now();
+    if (Date.now() - S._pageWaitSince > 2500 && !root.querySelector(".pick-wrap")) {
+      renderPage(root);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Confeti sobrio                                                      */
+  /* ------------------------------------------------------------------ */
+  function confettiBurst() {
+    if (REDUCED || document.hidden) return;
+    var stage = document.querySelector(".vs-stage") || document.querySelector(".vs-hero");
+    if (!stage) return;
+    var colors = ["#e50914", "#ff5a1f", "#ff2e63", "#8b3dff", "#ffd60a", "#ffffff"];
+    var box = document.createElement("div");
+    box.className = "vs-confetti";
+    box.setAttribute("aria-hidden", "true");
+    var html = "";
+    for (var i = 0; i < 56; i++) {
+      html += '<i style="left:' + (Math.random() * 100) + "%;background:" +
+        colors[i % colors.length] +
+        ";--vs-x:" + Math.round((Math.random() - 0.5) * 260) + "px" +
+        ";--vs-r:" + Math.round(360 + Math.random() * 540) + "deg" +
+        ";--vs-d:" + (2.6 + Math.random() * 1.6).toFixed(2) + "s" +
+        ";--vs-delay:" + (Math.random() * 0.45).toFixed(2) + 's"></i>';
+    }
+    box.innerHTML = html;
+    stage.appendChild(box);
+    setTimeout(function () { box.remove(); }, 5200);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Acciones: apuntarse / desapuntarse                                  */
+  /* ------------------------------------------------------------------ */
+  function friendlyError(e) {
+    var m = String((e && e.message) || e || "");
+    var s = m.toLowerCase();
+    if (/admin|administrador|staff|equipo/.test(s)) {
+      return "Las cuentas de administración no pueden participar en los sorteos. " +
+        "Este sorteo es para la comunidad VREK.";
+    }
+    if (/recent|últimos|ultimos|cooldown|previous winner|ganaste|ya gan/.test(s)) {
+      return "Ganaste en uno de los últimos 3 sorteos, así que esta vez toca dejarle " +
+        "la suerte a otros. Podrás volver a participar en el próximo.";
+    }
+    if (/full|max|lleno|cupo/.test(s)) return "Ya se llenaron los cupos de este sorteo.";
+    if (/closed|cerrad|ended|finished|termin/.test(s)) return "Los cupos de este sorteo ya cerraron.";
+    if (/not open|upcoming|aún no|aun no|todavía no|todavia no|starts/.test(s)) {
+      return "Los cupos todavía no abren. Vuelve cuando abran para apuntarte gratis.";
+    }
+    if (/already|ya estás|ya estas|duplicate/.test(s)) return "Ya estás apuntado en este sorteo. ¡Suerte!";
+    if (/auth|login|session|sesión|sesion|jwt|token|permission|unauthorized/.test(s)) {
+      return "Tu sesión venció. Inicia sesión otra vez para apuntarte.";
+    }
+    if (/kids|niños|ninos|child/.test(s)) return "El perfil Niños no puede participar en sorteos.";
+    if (/not found|no existe|pgrst202|404/.test(s)) {
+      return "Este sorteo ya no está disponible.";
+    }
+    if (/failed to fetch|network|abort|load failed/.test(s)) {
+      return "No se pudo conectar. Revisa tu internet y prueba otra vez.";
+    }
+    return m && m.length < 220 ? m : "Algo salió mal. Prueba otra vez en un momento.";
+  }
+  function setMsg(scope, kind, text) {
+    var sel = scope === "modal"
+      ? (kind === "err" ? "[data-vs-modal-error]" : "[data-vs-modal-ok]")
+      : (kind === "err" ? "[data-vs-page-error]" : "[data-vs-page-ok]");
+    var el = document.querySelector(sel);
+    if (el) {
+      el.textContent = text || "";
+      el.classList.toggle("show", !!text);
+    }
+    if (text) announce(text);
+  }
+  function setBusy(busy) {
+    document.querySelectorAll('[data-vs-action="enter"],[data-vs-action="modal-enter"],[data-vs-action="leave"]')
+      .forEach(function (b) {
+        b.disabled = busy;
+        if (busy) { b._vsLabel = b.innerHTML; b.textContent = "Un momento…"; }
+        else if (b._vsLabel) { b.innerHTML = b._vsLabel; b._vsLabel = null; }
+      });
+  }
+  function enter(scope) {
+    var r = raffle();
+    if (!r) return;
+    if (!sessionUser()) { closeModal(); go("/cuenta/registro"); return; }
+    if (isKids()) { setMsg(scope, "err", "El perfil Niños no puede participar en sorteos."); return; }
+    setBusy(true);
+    setMsg(scope, "err", "");
+    rpc("raffle_enter", { p_id: r.id }).then(function () {
+      setBusy(false);
+      if (scope === "modal") {
+        S.modalSuccess = String(r.id);
+        setMsg("modal", "ok", "¡Ya estás apuntado! Mucha suerte. " +
+          "El día del sorteo podrás verlo en vivo en la página del sorteo.");
+        var wrap = document.querySelector(".vs-modal-wrap");
+        var actions = wrap && wrap.querySelector(".vs-modal-actions");
+        if (actions) {
+          actions.innerHTML =
+            '<a class="vs-btn" href="/app/sorteos" data-vs-action="modal-nav">' +
+              icon("ticket", 19) + "Ver el sorteo</a>" +
+            '<button type="button" class="vs-btn-ghost" data-vs-action="modal-close">Cerrar</button>';
+        }
+      } else {
+        setMsg("page", "ok", "¡Ya estás apuntado! Mucha suerte.");
+      }
+      return fetchState();
+    }).catch(function (e) {
+      setBusy(false);
+      setMsg(scope, "err", friendlyError(e));
+      fetchState(); /* por si el estado cambió (cupos llenos, ya apuntado…) */
+    });
+  }
+  function leave(btn) {
+    var r = raffle();
+    if (!r) return;
+    if (Date.now() > S.leaveArmUntil) {
+      S.leaveArmUntil = Date.now() + 4500;
+      if (btn) {
+        btn._vsLabel = btn.innerHTML;
+        btn.textContent = "¿Seguro? Toca otra vez para desapuntarte";
+        setTimeout(function () {
+          if (btn.isConnected && btn._vsLabel) { btn.innerHTML = btn._vsLabel; btn._vsLabel = null; }
+          S.leaveArmUntil = 0;
+        }, 4600);
+      }
+      return;
+    }
+    S.leaveArmUntil = 0;
+    setBusy(true);
+    setMsg("page", "err", "");
+    rpc("raffle_leave", { p_id: r.id }).then(function () {
+      setBusy(false);
+      setMsg("page", "ok", "Listo, ya no estás apuntado en este sorteo.");
+      return fetchState();
+    }).catch(function (e) {
+      setBusy(false);
+      setMsg("page", "err", friendlyError(e));
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sincronización de UI + polling + reloj                              */
+  /* ------------------------------------------------------------------ */
+  function applyUI() {
+    injectCSS();
+    if (isKids() && S.modalFor) closeModal();
+    ensurePill();
+    ensurePage();
+    updateDynamicText();
+    var r = raffle(), ph = phase();
+    if (r && ph && ph !== S.lastPhase) {
+      var first = !S.lastPhase;
+      S.lastPhase = ph;
+      if (!first && ph === "countdown") announce("El sorteo está a punto de empezar.");
+      if (!first && ph === "live") announce("¡El sorteo empezó en vivo!");
+      if (!first && ph === "finished") announce("El sorteo terminó. Ya están los ganadores.");
+    }
+    if (r) {
+      var rev = revealedWinners(r).length;
+      if (S.lastRevealed >= 0 && rev > S.lastRevealed && isSorteosRoute()) {
+        var w = revealedWinners(r)[rev - 1];
+        if (w) announce("Ganador revelado: " + (w.email_masked || "") + ". " +
+          (w.prize_title || tierName(w.tier)));
+        var key = r.id + ":" + rev;
+        if (S.burstKey !== key) { S.burstKey = key; confettiBurst(); }
+      }
+      S.lastRevealed = rev;
+    } else {
+      S.lastPhase = "";
+      S.lastRevealed = -1;
+    }
+  }
+  function updateDynamicText() {
+    var now = serverNow();
+    document.querySelectorAll("[data-vs-cd]").forEach(function (el) {
+      var at = num(el.getAttribute("data-vs-cd"));
+      if (!at) return;
+      var txt = el.getAttribute("data-vs-cd-format") === "full"
+        ? fullLeft(at - now) : compactLeft(at - now);
+      if (el.textContent !== txt) el.textContent = txt;
+    });
+    var r = raffle();
+    if (r) {
+      document.querySelectorAll("[data-vs-entry-count]").forEach(function (el) {
+        if (el.textContent !== String(r.entry_count)) el.textContent = r.entry_count;
+      });
+      var fill = document.querySelector("[data-vs-progress]");
+      if (fill && r.max_entries) {
+        fill.style.width = Math.min(100, Math.round((r.entry_count / r.max_entries) * 100)) + "%";
+      }
+      var rem = document.querySelector("[data-vs-remaining]");
+      if (rem && r.max_entries) rem.textContent = Math.max(0, r.max_entries - r.entry_count);
+    }
+    ensurePill();
+  }
+  function pollDelay() {
+    var ph = phase();
+    if (S.error && !S.data) return Math.min(60000, 15000 * Math.pow(2, Math.min(S.fails, 2)));
+    if (ph === "countdown" || ph === "live" || isSorteosRoute()) return 5000;
+    return 30000;
+  }
+  function schedulePoll() {
+    clearTimeout(S.pollTimer);
+    if (document.hidden) return; /* pestaña oculta: pausa total */
+    S.pollTimer = setTimeout(function () {
+      if (document.hidden) return;
+      if (isKids() && !isSorteosRoute()) { schedulePoll(); return; }
+      fetchState();
+    }, pollDelay());
+  }
+  function tick() {
+    if (document.hidden) return;
+    /* Cambio de sesión en la misma pestaña (login/logout del monolito) */
+    var u = sessionUser();
+    var uid = u ? String(u.id || "") : "";
+    if (uid !== S.userId && S.data) { S.userId = uid; fetchState(); return; }
+    var ph = phase();
+    if (raffle() && ph !== S.lastPhase) {
+      /* Transición por reloj (cierre, countdown, en vivo): refrescar ya */
+      var key = raffle().id + ":" + ph;
+      applyUI();
+      if (S.transitionRefreshed !== key) {
+        S.transitionRefreshed = key;
+        fetchState();
+      }
+      return;
+    }
+    var r = raffle();
+    if (r && revealedWinners(r).length !== S.lastRevealed && S.lastRevealed >= 0) {
+      applyUI(); /* revelación escalonada según reveal_at, sin esperar al poll */
+      return;
+    }
+    updateDynamicText();
+    if (isSorteosRoute()) ensurePage();
+  }
+  /* Ruleta: nombres de finalistas girando en el escenario en vivo */
+  function rouletteTick() {
+    if (REDUCED || document.hidden || !isSorteosRoute() || phase() !== "live") return;
+    var el = document.querySelector("[data-vs-roulette]");
+    var r = raffle();
+    if (!el || !r) return;
+    var names = arr(r.finalists).map(function (f) { return f.email_masked; }).filter(Boolean);
+    if (names.length < 2) return;
+    var next = names[Math.floor(Math.random() * names.length)];
+    if (next === el.textContent) next = names[(names.indexOf(next) + 1) % names.length];
+    el.textContent = next;
+    el.classList.remove("tick");
+    void el.offsetWidth;
+    el.classList.add("tick");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Eventos globales                                                    */
+  /* ------------------------------------------------------------------ */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-vs-action]");
+    if (el) {
+      var action = el.getAttribute("data-vs-action");
+      if (action === "modal-close") { e.preventDefault(); closeModal(); return; }
+      if (action === "modal-nav") { closeModal(); return; } /* el monolito navega el <a> */
+      if (action === "modal-enter") { e.preventDefault(); enter("modal"); return; }
+      if (action === "enter") { e.preventDefault(); enter("page"); return; }
+      if (action === "leave") { e.preventDefault(); leave(el); return; }
+      if (action === "retry") { e.preventDefault(); S.error = null; applyUI(); fetchState(); return; }
+    }
+    if (e.target.classList && e.target.classList.contains("vs-modal-wrap")) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && S.modalFor) closeModal();
+    if (e.key === "Tab" && S.modalFor) {
+      var wrap = document.querySelector(".vs-modal-wrap");
+      if (!wrap) return;
+      var focusables = wrap.querySelectorAll("a[href],button:not([disabled])");
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      clearTimeout(S.pollTimer);
+    } else {
+      fetchState(); /* al volver: estado fresco y se reprograma el poll */
+    }
+  });
+  window.addEventListener("popstate", function () {
+    S._pageWaitSince = 0;
+    if (S.modalFor && !modalEligible()) closeModal();
+    applyUI();
+    fetchState(); /* preview/ruta pudo cambiar; también acelera el poll en /app/sorteos */
+    maybeShowModal();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === AUTH_STORAGE_KEY) fetchState();
+  });
+
+  var observerQueued = false;
+  function onDomChange() {
+    if (observerQueued) return;
+    observerQueued = true;
+    requestAnimationFrame(function () {
+      observerQueued = false;
+      if (isKids()) {
+        if (S.modalFor) closeModal();
+        document.querySelectorAll(".vs-pill").forEach(function (p) { p.remove(); });
+      }
+      if (playerOpen() && S.modalFor) closeModal();
+      ensurePill();
+      ensurePage();
+    });
+  }
+
+  function init() {
+    injectCSS();
+    liveRegion();
+    new MutationObserver(onDomChange).observe(document.body, {
+      childList: true, subtree: true,
+      attributes: true, attributeFilter: ["class"]
+    });
+    setInterval(tick, 1000);
+    setInterval(rouletteTick, 140);
+    fetchState();
+    applyUI();
+  }
+
+  window.VrekSorteos = {
+    __loaded: true,
+    renderPage: renderPage,
+    refresh: function () { return fetchState(); }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
