@@ -5784,6 +5784,7 @@ async function renderApp(){
     const tabs=isKidsMode()?[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Seguir viendo"]]:[["lista","Mi lista"],["favoritos","Favoritos"],["continuar","Continuar viendo"],["historial","Historial"]];
     body=`<div class="app-page"><h1>Mi lista</h1><p class="lead">${isKidsMode()?"Tus películas y series guardadas.":"Lo tuyo, por perfil y sincronizado."}</p>
     <div class="tabs">${tabs.map(([k,l])=>`<button class="chip-btn ${tab===k?"on":""}" data-app-action="tab" data-tab="${k}">${l}</button>`).join("")}</div>
+    ${(tab==="lista"||tab==="favoritos")&&cards.length>1?`<div style="margin:0 0 16px"><button class="chip-btn" data-app-action="sorprendeme">Sorpréndeme</button> <span style="color:var(--mut2);font-size:13px">¿No sabes qué ver? Elige uno al azar de ${tab==="lista"?"tu lista":"tus favoritos"}, sin repetir el anterior.</span></div>`:""}
     ${cards.length?`<div class="app-grid">${cards.map(appCard).join("")}</div>`:empty("Nada por aquí todavía. Explora y guarda algo.")}</div>`;
   }
   else if(page==="calendario"){
@@ -5954,6 +5955,16 @@ document.addEventListener("click",async e=>{
     if(a==="catalog-retry"){appState.catalog=null;appState.catalogPromise=null;renderApp();}
     else if(a==="genre"){appState.genre=el.dataset.genre;renderApp();}
     else if(a==="tab"){appState.tab=el.dataset.tab;renderApp();}
+    else if(a==="sorprendeme"){
+      const kind=appState.tab==="favoritos"?"favorite":"list";
+      const pool=storedItems(state.library.filter(x=>x.kind===kind));
+      if(pool.length<2)return;
+      const resto=pool.filter(x=>x.type+":"+x.id!==appState.ultimaSorpresa);
+      const elegido=resto[Math.floor(Math.random()*resto.length)]||pool[0];
+      appState.ultimaSorpresa=elegido.type+":"+elegido.id;
+      toast("Sorpresa: "+elegido.title);
+      location.href="/app/detalle/"+encodeURIComponent(elegido.type)+"/"+encodeURIComponent(elegido.id);
+    }
     else if(a==="search-type"){appState.searchType=el.dataset.type;appState.searchLimit=30;renderApp();}
     else if(a==="search-more"){appState.searchLimit+=30;renderApp();}
     else if(a==="share"){
