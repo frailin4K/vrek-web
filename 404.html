@@ -2355,8 +2355,8 @@ const TARGETS = [
 const FALLBACK = {
   "movil-estable":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
   "movil-beta":{version:"1.1.50",url:BASE+"VREK-movil-1.1.50.apk"},
-  "pc-estable":{version:"1.1.182",url:BASE+"VREK_1.1.182_x64-setup.exe"},
-  "pc-beta":{version:"1.1.182",url:BASE+"VREK_1.1.182_x64-setup.exe"},
+  "pc-estable":{version:"1.1.209",url:BASE+"VREK-Setup-1.1.209.exe"},
+  "pc-beta":{version:"1.1.209",url:BASE+"VREK-Setup-1.1.209.exe"},
 };
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -2371,7 +2371,7 @@ async function manifest(key){
     const r = await fetch(BASE + key + ".json?t=" + Date.now(), {cache:"no-store"});
     if(!r.ok) throw 0;
     const d = await r.json();
-    const url = d.url || Object.values(d.platforms||{})[0]?.url;
+    const url = d.setup_url || d.url || Object.values(d.platforms||{})[0]?.url;
     if(!d.version || !url) throw 0;
     return {...d, url, live:true};
   }catch{ return {...FALLBACK[key], live:false}; }
@@ -5451,7 +5451,7 @@ function membershipHTML(){
   ${user&&pro?`<section class="mem-sec"><div class="mem-tool">
     <div class="ic">${memIcon("crown",26)}</div><h3>VREK Pro: betas y voto</h3>
     <p>Prueba las betas antes que nadie y vota la próxima función de VREK.</p>
-    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.71.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-1.1.202-portable.zip" style="text-decoration:none">Beta PC</a></div>
+    <div class="row-actions" style="margin-top:18px"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.71.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
     <div class="list-rows" style="margin-top:16px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">${memIcon("vote",17)} Votar</button></div>`).join("")}</div>
     <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div>
   </div></section>`:""}
@@ -5521,7 +5521,7 @@ function configPageHTML(slug){
     </div><div class="member-tools"><section class="member-tool"><h3>¿Tienes un código de regalo?</h3><p class="config-sub">Escríbelo aquí y tu membresía se activa al instante.</p><form id="redeem-code-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="code" required placeholder="VREK-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off"><button class="btn red">Canjear código</button></form></section><section class="member-tool"><h3>¿Pagaste con otro correo?</h3><p class="config-sub">Reclama tu membresía con el correo pagador y el ID de transacción de tu recibo Ko-fi.</p><form id="claim-premium-form" style="display:grid;gap:10px;margin-top:12px"><input class="input" name="payer" type="email" required placeholder="Correo con el que pagaste en Ko-fi"><input class="input" name="tx" required placeholder="ID de transacción Ko-fi"><button class="btn ghost">Reclamar mi membresía</button></form></section></div>
     <div class="panel" style="margin-top:16px"><h3>Créditos de apoyo</h3><div class="list-rows" id="support-credits"><div class="list-row"><div class="grow"><b>Cargando…</b></div></div></div></div>
     ${pro?`<div class="panel" style="margin-top:16px"><h3>VREK Pro: betas y voto</h3><p class="config-sub">Prueba las betas antes que nadie y vota la próxima función.</p>
-     <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-1.1.201-portable.zip" style="text-decoration:none">Beta PC</a></div>
+     <div class="row-actions"><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-movil-1.1.70.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/VREK-Setup-1.1.209.exe" style="text-decoration:none">Beta PC</a></div>
      <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
      <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
     setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
