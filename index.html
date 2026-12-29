@@ -2342,7 +2342,7 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 <div class="toast" id="toast" hidden aria-hidden="true"></div>
 <div id="notif-root"></div>
 <script src="/assets/supabase.js"></script>
-<script src="/assets/sorteos.js?v=20261229m" defer></script>
+<script src="/assets/sorteos.js?v=20261229n" defer></script>
 
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
@@ -2922,7 +2922,7 @@ const state={
   user:null,profiles:[],profileId:localStorage.getItem("vrek-web-profile")||"",
   library:[],history:[],progress:[],searches:[],settingsRow:null,settings:{},extras:{ratings:{},views:{},lists:[],theme:"dark",marathon:false,reminders:[]},
   devices:[],presence:[],consent:true,feedback:[],section:"resumen",loading:false,lastSync:null,
-  authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",
+  authMode:"login",authStep:"main",authEmail:"",authPurpose:"signup",authCode:"",authUsername:"",authUsernameOk:false,
   dev:{checked:false,isDev:false,isAdmin:false,application:null,messages:[],submissions:[],releases:[]},
   chats:{support:{msgs:[],ticket:null,ticketChecked:false,conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null},
          direct:{msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null}},
@@ -2968,6 +2968,85 @@ async function callAuthCode(body){
   if(data?.error)throw new Error(data.error);
   return data;
 }
+
+/* ===== @user único por cuenta (no por perfil) =====
+   Formato 3-20: letras minúsculas, números y guion bajo, sin empezar por _.
+   Disponibilidad y reserva atómica en Supabase; cambio cada 7 días. */
+const usernameNorm=v=>String(v||"").trim().replace(/^@+/,"").toLowerCase();
+const usernameValid=v=>/^[a-z0-9][a-z0-9_]{2,19}$/.test(usernameNorm(v))&&
+  !["admin","administrador","vrek","vorecy","vorek","soporte","support","oficial","official","sistema","system","root","moderador","moderator","staff","equipo","invitado","guest","ninos","kids","principal","usuario","user","null","undefined"].includes(usernameNorm(v));
+const usernameDate=v=>{try{return new Intl.DateTimeFormat("es-DO",{day:"numeric",month:"long",year:"numeric"}).format(new Date(v));}catch{return "";}};
+async function usernameCheck(value,email){
+  const u=usernameNorm(value);
+  if(!usernameValid(u))return{available:false,reason:"invalid",username:u};
+  const{data,error}=await sb.rpc("username_available",{p_username:u,p_email:email||null});
+  if(error)throw error;
+  return data||{available:false,reason:"error",username:u};
+}
+function usernameStatusText(r,current){
+  if(!r)return"";
+  if(current&&r.username===usernameNorm(current))return"Este es tu @user actual.";
+  if(r.available)return"✓ @"+r.username+" está disponible.";
+  if(r.reason==="invalid")return"Usa 3 a 20 caracteres: letras minúsculas, números y guion bajo. No puede empezar por guion bajo ni ser una palabra reservada.";
+  if(r.reason==="taken")return"Ese @user ya lo tiene otra cuenta. Prueba con otro.";
+  if(r.reason==="reserved")return"Ese @user está reservado en un registro en curso. Prueba con otro o espera unos minutos.";
+  return"No pudimos comprobar ese @user. Prueba otra vez.";
+}
+function bindUsernameLive(input,statusEl,getEmail,current){
+  if(!input||input.dataset.usernameBound)return;
+  input.dataset.usernameBound="1";
+  let timer=null,seq=0;
+  const run=async()=>{
+    const mine=++seq;
+    const v=usernameNorm(input.value);
+    input.value=v;
+    if(!v){statusEl.textContent="";input.dataset.usernameOk="";return;}
+    if(current&&v===usernameNorm(current)){statusEl.textContent="Este es tu @user actual.";input.dataset.usernameOk="1";return;}
+    if(!usernameValid(v)){statusEl.textContent=usernameStatusText({available:false,reason:"invalid",username:v});input.dataset.usernameOk="";return;}
+    statusEl.textContent="Comprobando @"+v+"…";
+    try{
+      const r=await usernameCheck(v,getEmail?getEmail():"");
+      if(mine!==seq)return;
+      statusEl.textContent=usernameStatusText(r,current);
+      input.dataset.usernameOk=r.available?"1":"";
+    }catch{
+      if(mine!==seq)return;
+      statusEl.textContent="No pudimos comprobar ese @user. Revisa tu conexión.";
+      input.dataset.usernameOk="";
+    }
+  };
+  input.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(run,400);});
+  input.addEventListener("blur",run);
+}
+function usernamePanelHTML(){
+  if(profile()?.is_kids)return"";
+  return `<div class="panel" style="max-width:560px;margin-bottom:16px"><h3>Tu @user</h3>
+  <p class="small" style="margin:8px 0 14px">Es el nombre de tu cuenta en VREK, único y sin repetidos. Se usa en el chat del sorteo desde tu perfil principal. Solo puedes cambiarlo cada 7 días.</p>
+  <form class="username-form"><div class="field"><label>@user</label>
+  <input class="input" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="tu-user" required></div>
+  <p class="small" data-username-status role="status"></p>
+  <p class="small" data-username-next style="margin-top:6px"></p>
+  <button class="btn red" style="margin-top:14px">Guardar @user</button></form></div>`;
+}
+async function loadUsernamePanels(){
+  const forms=document.querySelectorAll(".username-form");
+  if(!forms.length||!state.user||profile()?.is_kids)return;
+  let me=null;
+  try{const{data,error}=await sb.rpc("username_me");if(error)throw error;me=data;}catch{me=null;}
+  forms.forEach(form=>{
+    const input=form.querySelector('[name="username"]');
+    const status=form.querySelector("[data-username-status]");
+    const next=form.querySelector("[data-username-next]");
+    if(me?.username&&document.activeElement!==input)input.value=me.username;
+    if(status)status.textContent=me?.username?"Tu @user actual es @"+me.username+".":"Todavía no tienes @user: elige uno.";
+    if(next)next.textContent=!me?.username?"":me.can_change
+      ?(me.changed_at?"Ya puedes cambiarlo otra vez.":"Tu primer cambio es libre; después solo cada 7 días.")
+      :"Podrás cambiarlo otra vez el "+usernameDate(me.next_change_at)+".";
+    form.dataset.current=me?.username||"";
+    bindUsernameLive(input,status,()=>state.user?.email||"",me?.username||"");
+  });
+}
+
 function authHTML(){
   const mode=state.authMode,step=state.authStep;
   let form="";
@@ -2989,8 +3068,10 @@ function authHTML(){
     <button class="btn red" style="width:100%;justify-content:center">Iniciar sesión</button></form>
     <p class="small" style="margin-top:16px;text-align:center"><button class="link-btn" data-action="auth-reset">¿Olvidaste tu contraseña?</button></p>`;
   }else{
-    form=`<h2>Crea tu cuenta</h2><p class="muted" style="margin-top:8px">Un correo, un código y listo. Sin formularios eternos.</p>
+    form=`<h2>Crea tu cuenta</h2><p class="muted" style="margin-top:8px">Un correo, tu @user, un código y listo. Sin formularios eternos.</p>
     <form id="signup-form"><div class="field"><label>Correo</label><input class="input" name="email" type="email" autocomplete="email" required placeholder="tu@correo.com" value="${esc(state.authEmail)}"></div>
+    <div class="field"><label>Elige tu @user</label><input class="input" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required placeholder="tu-user" value="${esc(state.authUsername)}">
+    <p class="small" data-signup-username-status role="status" style="margin-top:8px">Será único en VREK, sin repetidos. Solo podrás cambiarlo cada 7 días.</p></div>
     <button class="btn red" style="width:100%;justify-content:center">Enviarme el código</button></form>`;
   }
   return `<div class="auth-bg" aria-hidden="true">${["mDfJG3LC3Dqb67AZ52x3Z0jU0uB","zZqpAXxVSBtxV9qPBcscfXBcL2w","fAccm71iLrz8MTZ5ite2hgWV7I4","ih2xVgeMS8R5WUetYE8Mr9hVTlB","8fnYJPoXxwAN4valDLgz2whMGTH","8HHJUncPJ30rmYAuSRYjHpz2B3R"].map(p=>`<img src="https://image.tmdb.org/t/p/w780/${p}.jpg" alt="" decoding="async">`).join("")}</div><div class="auth-wrap">
@@ -3964,6 +4045,9 @@ async function renderDev(){
 }
 function busy(btn,on=true){if(btn){btn.disabled=on;if(on){btn.dataset.txt=btn.textContent;btn.textContent="Un momento…";}else if(btn.dataset.txt)btn.textContent=btn.dataset.txt;}}
 function bindAuth(){
+  const signupUserInput=$('#signup-form [name="username"]');
+  if(signupUserInput)bindUsernameLive(signupUserInput,$("[data-signup-username-status]"),
+    ()=>String($('#signup-form [name="email"]')?.value||"").trim().toLowerCase(),"");
   $("#login-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     state.authEmail=String(f.get("email")).trim().toLowerCase();
     try{const {error}=await sb.auth.signInWithPassword({email:state.authEmail,password:String(f.get("password"))});
@@ -3971,7 +4055,16 @@ function bindAuth(){
       toast("Sesión iniciada");goPickProfile();}catch(err){authError(err);}finally{busy(btn,false);}});
   $("#signup-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     state.authEmail=String(f.get("email")).trim().toLowerCase();state.authPurpose="signup";
-    try{const r=await callAuthCode({action:"send",email:state.authEmail,purpose:"signup"});if(r?.skip_code){state.authCode="";state.authStep="password";renderAccount();toast("Cuenta de prueba: crea tu contraseña, sin código.");}else{state.authStep="code";renderAccount();toast("Código enviado a tu correo.");}}catch(err){authError(err);}finally{busy(btn,false);}});
+    state.authUsername=usernameNorm(f.get("username"));
+    try{
+      if(!usernameValid(state.authUsername))throw new Error("Elige un @user válido: 3 a 20 caracteres, letras minúsculas, números y guion bajo.");
+      const{data:res,error:resErr}=await sb.rpc("username_reserve",{p_username:state.authUsername,p_email:state.authEmail});
+      if(resErr)throw resErr;
+      if(!res?.ok)throw new Error(res?.error==="taken"?"Ese @user ya lo tiene otra cuenta. Prueba con otro.":
+        res?.error==="reserved"?"Ese @user está reservado en un registro en curso. Prueba con otro o espera unos minutos.":
+        res?.error==="too_many"?"Ya tienes varias reservas de @user con ese correo. Espera a que venzan.":
+        "Ese @user no se puede usar. Prueba con otro.");
+      const r=await callAuthCode({action:"send",email:state.authEmail,purpose:"signup"});if(r?.skip_code){state.authCode="";state.authStep="password";renderAccount();toast("Cuenta de prueba: crea tu contraseña, sin código.");}else{state.authStep="code";renderAccount();toast("Código enviado a tu correo.");}}catch(err){authError(err);}finally{busy(btn,false);}});
   $("#auth-code-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     state.authCode=String(f.get("code")).trim();
     try{await callAuthCode({action:"verify",email:state.authEmail,purpose:state.authPurpose,code:state.authCode});state.authStep="password";renderAccount();}catch(err){authError(err);}finally{busy(btn,false);}});
@@ -3980,7 +4073,11 @@ function bindAuth(){
     try{if(password!==String(f.get("confirm")))throw new Error("Las contraseñas no coinciden.");
       await callAuthCode({action:"complete",email:state.authEmail,purpose:state.authPurpose,code:state.authCode,password});
       const {error}=await sb.auth.signInWithPassword({email:state.authEmail,password});if(error)throw error;
-      if(state.authPurpose==="signup"){const {data}=await sb.auth.getUser();if(data.user)await sb.from("telemetry_consent").upsert({user_id:data.user.id,enabled:!!f.get("consent"),updated_at:new Date().toISOString()});}
+      if(state.authPurpose==="signup"){const {data}=await sb.auth.getUser();if(data.user)await sb.from("telemetry_consent").upsert({user_id:data.user.id,enabled:!!f.get("consent"),updated_at:new Date().toISOString()});
+        if(state.authUsername){try{const{data:me}=await sb.rpc("username_me");
+          if(me?.username&&me.username!==state.authUsername)toast("Tu @user quedó como @"+me.username+". Puedes cambiarlo en Configuración cuando pasen 7 días.",true);
+          else if(me?.username)toast("Tu @user es @"+me.username);
+        }catch{}}}
       state.authStep="main";toast(state.authPurpose==="reset"?"Contraseña actualizada":"Cuenta creada");goPickProfile();}catch(err){authError(err);}finally{busy(btn,false);}});
 }
 async function saveSettingsObject(next){
@@ -3994,6 +4091,35 @@ async function saveExtras(mutator){
   await saveSettingsObject({...state.settings,extras});toast("Guardado y sincronizado");if(vrekRoute().startsWith("app"))renderApp();else renderAccount();
 }
 function bindAccountForms(){
+  loadUsernamePanels();
+  document.querySelectorAll(".username-form").forEach(form=>{
+    if(form.dataset.bound)return;form.dataset.bound="1";
+    form.addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;busy(btn);
+      const input=form.querySelector('[name="username"]');
+      const status=form.querySelector("[data-username-status]");
+      const next=form.querySelector("[data-username-next]");
+      const wanted=usernameNorm(input.value);
+      try{
+        if(profile()?.is_kids)throw new Error("En modo Niños no se cambia el @user.");
+        if(!usernameValid(wanted))throw new Error("Usa 3 a 20 caracteres: letras minúsculas, números y guion bajo, sin empezar por guion bajo.");
+        const{data,error}=await sb.rpc("username_set",{p_username:wanted});
+        if(error)throw error;
+        if(!data?.ok){
+          if(data?.error==="cooldown")throw new Error("Solo puedes cambiar tu @user cada 7 días. Podrás cambiarlo otra vez el "+usernameDate(data.next_change_at)+".");
+          if(data?.error==="taken")throw new Error("Ese @user ya lo tiene otra cuenta. Prueba con otro.");
+          if(data?.error==="reserved")throw new Error("Ese @user está reservado en un registro en curso. Prueba con otro o espera unos minutos.");
+          throw new Error("Ese @user no se puede usar. Prueba con otro.");
+        }
+        form.dataset.current=data.username;
+        input.value=data.username;
+        if(status)status.textContent="Listo: tu @user ahora es @"+data.username+".";
+        if(next)next.textContent=data.next_change_at
+          ?"Podrás cambiarlo otra vez el "+usernameDate(data.next_change_at)+"."
+          :"Tu primer cambio es libre; después solo cada 7 días.";
+        toast("Tu @user es @"+data.username);
+      }catch(err){if(status)status.textContent=err?.message||String(err);fail(err);}
+      finally{busy(btn,false);}});
+  });
   $("#settings-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.submitter;busy(btn);
     try{const next={...state.settings};
       for(const [,fields] of SETTING_GROUPS)for(const [key,,type] of fields){
@@ -5545,7 +5671,7 @@ function configPageHTML(slug){
     <div style="margin-top:16px">${customListsHTML()}</div>
     <div style="margin-top:16px">${accountDataHTML()}</div>`;
   }
-  else if(slug==="seguridad")inner=`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
+  else if(slug==="seguridad")inner=usernamePanelHTML()+`<div class="panel" style="max-width:560px"><h3>Cambiar contraseña</h3><form id="password-form"><div class="field"><label>Contraseña actual</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>Nueva contraseña</label><input class="input" name="next" type="password" autocomplete="new-password" minlength="6" required></div><button class="btn red">Cambiar contraseña</button></form><h3 style="margin-top:28px">Cambiar correo</h3><form id="email-form"><div class="field"><label>Nuevo correo</label><input class="input" name="email" type="email" required></div><button class="btn ghost">Enviar confirmación</button></form></div>`;
   else if(slug==="perfiles")inner=profilesGridHTML()+`<p class="config-sub" style="margin-top:20px">Máximo 5 perfiles. Principal solo adulto y Niños fijo; cada perfil guarda lo suyo y el PIN se edita en cada perfil.</p>`;
   else if(slug==="vorek")return isAdminAccount()?configHomeHTML():chatHTML("direct");
   else if(slug==="soporte")return chatHTML("support");

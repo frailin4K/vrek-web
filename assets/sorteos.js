@@ -529,22 +529,23 @@
     ".vs-page a:focus-visible,.vs-modal a:focus-visible,.vs-page button:focus-visible{outline:2px solid #fff;outline-offset:2px}",
 
     /* Página */
-    ".vs-page{max-width:1240px;margin:0 auto;padding:104px clamp(18px,4vw,44px) 40px;color:#f4f5f7;",
+    ".vs-page{max-width:1520px;margin:0 auto;padding:104px clamp(18px,4vw,44px) 40px;color:#f4f5f7;",
     " font-family:inherit;box-sizing:border-box}",
     ".vs-page *,.vs-modal *{box-sizing:border-box}",
-    ".vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
+    /* #view-app section{padding:0} de la app ganaba por especificidad: el hero va con selector fuerte */
+    "#view-app .vs-page .vs-hero,.vs-page .vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
     " background:#0b0b0f;",
     " border:1px solid #23232b;padding:clamp(50px,4vw,64px) clamp(44px,4vw,64px)}",
-    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(210px,280px) minmax(250px,290px);gap:clamp(30px,2.8vw,40px);align-items:stretch;position:relative}",
+    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px) minmax(230px,260px);gap:clamp(26px,2.4vw,36px);align-items:stretch;position:relative}",
     ".vs-hero-main{min-width:0;display:flex;flex-direction:column;justify-content:center;padding-block:10px}",
     ".vs-hero-cover-wrap{display:flex;align-items:center;justify-content:center;min-width:0}",
-    ".vs-hero-cover{width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;display:block;",
+    ".vs-hero-cover{width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;display:block;align-self:center;",
     " border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#14141a;box-shadow:0 24px 60px rgba(0,0,0,.45)}",
     ".vs-hero-cover-fallback{display:grid;place-items:center;color:#ff8a80;",
     " background:radial-gradient(420px 300px at 50% 0%,rgba(229,9,20,.35),transparent 65%),#141016}",
-    ".vs-hero-panel{background:#141419;border:1px solid #26262e;border-radius:22px;padding:40px 36px;display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-panel{background:#141419;border:1px solid #26262e;border-radius:22px;padding:36px 28px;display:flex;flex-direction:column;justify-content:center}",
     ".vs-hero-panel .vs-panel-label{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ff8a80}",
-    ".vs-hero-panel .vs-panel-cd{margin:8px 0 2px;font-size:clamp(34px,4vw,48px);font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}",
+    ".vs-hero-panel .vs-panel-cd{margin:8px 0 2px;font-size:clamp(32px,3.4vw,42px);font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}",
     ".vs-hero-panel .vs-panel-sub{color:rgba(244,245,247,.78);font-size:14px;line-height:1.5;margin:6px 0 0}",
     ".vs-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}",
     ".vs-panel-stats div{background:#1b1b22;border:1px solid #26262e;border-radius:14px;padding:11px 13px}",
@@ -726,6 +727,78 @@
     ".vs-foot{margin-top:34px;text-align:center;color:#7d8494;font-size:13.5px;line-height:1.6}",
     ".vs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
 
+
+    /* Layout página + chat en vivo a la derecha */
+    ".vs-layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;",
+    " grid-template-areas:'main chat' 'rest chat';gap:22px;align-items:start}",
+    ".vs-maincol{grid-area:main;min-width:0}.vs-restcol{grid-area:rest;min-width:0}",
+    ".vs-restcol .vs-sec:first-child{margin-top:38px}",
+    "@media(max-width:1240px){.vs-layout{grid-template-columns:minmax(0,1fr) 332px}}",
+    "@media(max-width:940px){.vs-layout{grid-template-columns:minmax(0,1fr);",
+    " grid-template-areas:'main' 'chat' 'rest'}}",
+    ".vs-chat{grid-area:chat;position:sticky;top:92px;height:min(760px,calc(100dvh - 116px));",
+    " min-height:540px;display:flex;flex-direction:column;background:#0b0b0f;",
+    " border:1px solid #23232b;border-radius:26px;overflow:hidden;color:#f4f5f7}",
+    "@media(max-width:940px){.vs-chat{position:static;height:540px;min-height:440px}}",
+    ".vs-chat.collapsed{height:auto;min-height:0}",
+    ".vs-chat.collapsed .vs-chat-body{display:none}",
+    ".vs-chat-head{display:flex;align-items:center;gap:10px;padding:18px 20px;",
+    " background:#111116;border-bottom:1px solid #23232b;flex:none}",
+    ".vs-chat-head .vs-chat-dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;",
+    " box-shadow:0 0 10px rgba(46,204,113,.8);flex:none}",
+    ".vs-chat-head .vs-chat-dot.off{background:#ff5a4d;box-shadow:0 0 10px rgba(255,90,77,.7)}",
+    ".vs-chat-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.01em}",
+    ".vs-chat-head .vs-chat-sub{margin:2px 0 0;font-size:12.5px;color:#9ba3b4;font-weight:650}",
+    ".vs-chat-toggle{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;",
+    " border-radius:50%;border:1px solid #2c2c35;background:#1c1c22;color:#fff;cursor:pointer;flex:none}",
+    ".vs-chat-toggle:hover{background:#26262e}",
+    ".vs-chat-body{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}",
+    ".vs-chat-list{flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;",
+    " flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}",
+    ".vs-chat-empty{margin:auto;text-align:center;color:#9ba3b4;padding:24px 14px;max-width:270px}",
+    ".vs-chat-empty .vs-ico{color:#ff8a80}",
+    ".vs-chat-empty b{display:block;color:#fff;font-size:16px;margin:12px 0 6px}",
+    ".vs-chat-empty p{margin:0;font-size:14px;line-height:1.55}",
+    ".vs-chat-msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}",
+    ".vs-chat-av{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;",
+    " place-items:center;font-weight:900;font-size:15px;color:#fff;background:#26262b;flex:none}",
+    ".vs-chat-av img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".vs-chat-bubble{background:#17171e;border:1px solid #26262e;border-radius:16px;",
+    " border-top-left-radius:6px;padding:10px 13px;min-width:0}",
+    ".vs-chat-msg.mine .vs-chat-bubble{background:rgba(229,9,20,.14);border-color:rgba(229,9,20,.4)}",
+    ".vs-chat-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.25}",
+    ".vs-chat-user{font-weight:900;font-size:13.5px;color:#fff;overflow-wrap:anywhere}",
+    ".vs-chat-admin{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;",
+    " color:#2a1c00;background:linear-gradient(100deg,#ffd60a,#ffb300);",
+    " padding:2px 7px;border-radius:999px}",
+    ".vs-chat-time{font-size:11.5px;color:#7d8494;font-weight:650;font-variant-numeric:tabular-nums}",
+    ".vs-chat-del{margin-left:auto;border:0;background:transparent;color:#7d8494;cursor:pointer;",
+    " font:inherit;font-size:12px;font-weight:750;padding:2px 4px;border-radius:6px}",
+    ".vs-chat-del:hover{color:#ffb3ab}",
+    ".vs-chat-text{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:#e8e9ee;",
+    " overflow-wrap:anywhere;white-space:pre-wrap}",
+    ".vs-chat-newbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:3;",
+    " border:1px solid rgba(255,90,80,.55);background:#1c0d10;color:#ffb3ab;cursor:pointer;",
+    " font:inherit;font-size:13px;font-weight:850;padding:8px 15px;border-radius:999px;",
+    " box-shadow:0 10px 26px rgba(0,0,0,.5)}",
+    ".vs-chat-foot{flex:none;border-top:1px solid #23232b;background:#111116;padding:14px}",
+    ".vs-chat-form{display:flex;gap:9px;align-items:flex-end}",
+    ".vs-chat-input{flex:1;min-width:0;background:#141419;border:1px solid #2c2c35;",
+    " border-radius:16px;color:#fff;font:inherit;font-size:14.5px;padding:12px 14px;outline:none}",
+    ".vs-chat-input:focus{border-color:rgba(255,90,80,.65)}",
+    ".vs-chat-send{flex:none;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:850;",
+    " color:#fff;background:linear-gradient(100deg,#e50914,#ff5a1f);",
+    " padding:12px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(229,9,20,.35)}",
+    ".vs-chat-send[disabled]{opacity:.55;cursor:default}",
+    ".vs-chat-note{font-size:13.5px;line-height:1.55;color:#b9bfcc}",
+    ".vs-chat-note b{color:#fff}",
+    ".vs-chat-note .vs-btn,.vs-chat-note .vs-btn-ghost{margin-top:11px;padding:11px 19px;font-size:14px}",
+    ".vs-chat-note .vs-btn-ghost{margin-left:8px}",
+    ".vs-chat-err{display:none;margin-top:10px;font-size:13px;line-height:1.45;color:#ffc9c2}",
+    ".vs-chat-err.show{display:block}",
+    ".vs-chat-count{margin-top:7px;text-align:right;font-size:11.5px;color:#7d8494;",
+    " font-variant-numeric:tabular-nums}",
+
     /* Modal de invitación */
     ".vs-modal-wrap{display:none!important;pointer-events:none!important;",
     " padding:22px;background:rgba(4,4,7,.72);backdrop-filter:blur(10px);",
@@ -769,7 +842,7 @@
     " .vs-hero{border-radius:22px}.vs-cta-row .vs-btn{flex:1 1 100%}",
     " .vs-cta-row .vs-btn-ghost{flex:1 1 auto}.vs-status{width:100%}",
     " .vs-modal-body{padding:22px 22px 24px}.vs-modal-hero{padding:24px 22px;min-height:150px}",
-    " .vs-hero{padding:42px 30px}.vs-hero-grid{gap:36px}.vs-hero-panel{padding:32px 28px}.vs-card{padding:22px}}",
+    " #view-app .vs-page .vs-hero,.vs-page .vs-hero{padding:42px 30px}.vs-hero-grid{gap:36px}.vs-hero-panel{padding:32px 28px}.vs-card{padding:22px}}",
     "@media(prefers-reduced-motion:reduce){",
     " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-home-card::before,.vs-badge.live,.vs-tier.pro,",
     " .vs-marquee-track,.vs-winner,.vs-winner.pending .vs-ico,.vs-loading .vs-ico,",
@@ -1045,6 +1118,350 @@
       try { S._modalReturnFocus.focus({ preventScroll: true }); } catch (e) { /* ok */ }
     }
     S._modalReturnFocus = null;
+  }
+
+
+  /* ------------------------------------------------------------------ */
+  /* Chat en vivo del sorteo (panel derecho)                             */
+  /* Solo escribe el propietario en su perfil principal; invitados leen. */
+  /* Polling ligero con after_id: solo llegan mensajes nuevos.           */
+  /* ------------------------------------------------------------------ */
+  var CHAT = {
+    raffleId: "", msgs: [], lastId: 0, loaded: false, loading: false,
+    error: "", sending: false, draft: "", online: null, meAdmin: false,
+    me: null, collapsed: false, pollTimer: null, beatTimer: null,
+    composerKey: "", newBelow: false
+  };
+  function chatSessionKey() {
+    try {
+      var k = localStorage.getItem("vrek-raffle-chat-session");
+      if (!k || !/^[A-Za-z0-9_-]{8,80}$/.test(k)) {
+        k = "s" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        localStorage.setItem("vrek-raffle-chat-session", k);
+      }
+      return k;
+    } catch (e) { return "sesion-temporal"; }
+  }
+  function activeProfileId() {
+    try { return localStorage.getItem("vrek-web-profile") || null; }
+    catch (e) { return null; }
+  }
+  function chatAvatarHTML(m) {
+    var av = String(m.avatar || "");
+    var foto = av.match(/^foto:([a-z0-9-]+)$/i);
+    if (foto) {
+      return '<span class="vs-chat-av"><img src="/assets/avatars/' + esc(foto[1]) +
+        '.jpg" alt="" loading="lazy" decoding="async"></span>';
+    }
+    var colors = { red: "#e50914", crimson: "#be0c18", ruby: "#ff2635",
+      white: "#71717a", gray: "#52525b", carbon: "#3f3f46" };
+    var name = String(m.username || m.display_name || "V");
+    return '<span class="vs-chat-av" style="background:' +
+      (colors[String(m.color || "").toLowerCase()] || "#26262b") + '">' +
+      esc(name.charAt(0).toUpperCase()) + "</span>";
+  }
+  function chatTime(v) {
+    var t = parseTime(v);
+    if (!t) return "";
+    try {
+      return new Intl.DateTimeFormat("es-DO", { hour: "numeric", minute: "2-digit" })
+        .format(new Date(t));
+    } catch (e) { return ""; }
+  }
+  function chatMsgHTML(m) {
+    var user = m.username ? "@" + m.username : (m.display_name || "Usuario VREK");
+    return '<div class="vs-chat-msg' + (m.is_mine ? " mine" : "") +
+      '" data-vs-chat-id="' + esc(m.id) + '">' + chatAvatarHTML(m) +
+      '<div class="vs-chat-bubble"><div class="vs-chat-meta">' +
+      '<span class="vs-chat-user">' + esc(user) + "</span>" +
+      (m.is_admin ? '<span class="vs-chat-admin">Admin</span>' : "") +
+      '<span class="vs-chat-time">' + esc(chatTime(m.created_at)) + "</span>" +
+      ((m.is_mine || CHAT.meAdmin)
+        ? '<button type="button" class="vs-chat-del" data-vs-action="chat-delete" data-id="' +
+          esc(m.id) + '" aria-label="Borrar mensaje">Borrar</button>' : "") +
+      '</div><p class="vs-chat-text">' + esc(m.body) + "</p></div></div>";
+  }
+  function chatListHTML() {
+    if (!CHAT.loaded && !CHAT.error) {
+      return '<div class="vs-chat-empty">' + icon("live", 34) +
+        "<b>Cargando el chat…</b><p>Un momento, conectando con el sorteo.</p></div>";
+    }
+    if (CHAT.error && !CHAT.msgs.length) {
+      return '<div class="vs-chat-empty">' + icon("live", 34) +
+        "<b>No pudimos cargar el chat</b><p>" + esc(CHAT.error) + "</p>" +
+        '<p style="margin-top:12px"><button type="button" class="vs-btn" ' +
+        'data-vs-action="chat-retry">Reintentar</button></p></div>';
+    }
+    if (!CHAT.msgs.length) {
+      return '<div class="vs-chat-empty">' + icon("sparkles", 34) +
+        "<b>Todavía nadie ha hablado</b>" +
+        "<p>Sé la primera persona en saludar y desear suerte en el sorteo.</p></div>";
+    }
+    return CHAT.msgs.map(chatMsgHTML).join("");
+  }
+  function chatComposerHTML(ph) {
+    var user = sessionUser();
+    if (ph === "cancelled") {
+      return '<div class="vs-chat-note"><b>Chat cerrado.</b> Este sorteo fue cancelado.</div>';
+    }
+    if (!user) {
+      return '<div class="vs-chat-note"><b>Estás leyendo como invitado.</b><br>' +
+        "Crea tu cuenta gratis o inicia sesión para hablar en el chat del sorteo." +
+        '<br><a class="vs-btn" href="/cuenta/registro">Crear cuenta gratis</a>' +
+        '<a class="vs-btn-ghost" href="/cuenta">Iniciar sesión</a></div>';
+    }
+    if (!CHAT.me) {
+      return '<div class="vs-chat-note">Conectando tu cuenta con el chat…</div>';
+    }
+    if (!CHAT.me.can_write) {
+      return '<div class="vs-chat-note"><b>Entra al perfil principal para hablar.</b><br>' +
+        "El chat del sorteo es de tu cuenta" +
+        (CHAT.me.username ? " (@" + esc(CHAT.me.username) + ")" : "") +
+        " y solo se escribe desde el perfil principal." +
+        '<br><button type="button" class="vs-btn" data-vs-action="chat-main"' +
+        (CHAT.me.main_profile_id ? "" : " disabled") +
+        ">Entrar al perfil principal</button></div>";
+    }
+    return '<form class="vs-chat-form" data-vs-chat-form>' +
+      '<input class="vs-chat-input" data-vs-chat-input data-vs-action="chat-input" ' +
+      'type="text" maxlength="280" autocomplete="off" ' +
+      'placeholder="Habla como @' + esc(CHAT.me.username || "tu-user") + '…" ' +
+      'aria-label="Mensaje del chat del sorteo" value="' + esc(CHAT.draft) + '">' +
+      '<button type="submit" class="vs-chat-send" data-vs-action="chat-send"' +
+      (CHAT.sending ? " disabled" : "") + ">" +
+      (CHAT.sending ? "Enviando…" : "Enviar") + "</button></form>" +
+      '<div class="vs-chat-err" data-vs-chat-err role="alert"></div>' +
+      '<div class="vs-chat-count"><span data-vs-chat-count>' +
+      CHAT.draft.length + "</span>/280</div>";
+  }
+  function chatHTML(r, ph) {
+    var online = CHAT.online == null ? "" :
+      CHAT.online + (CHAT.online === 1 ? " en línea" : " en línea");
+    return '<aside class="vs-chat' + (CHAT.collapsed ? " collapsed" : "") +
+      '" aria-label="Chat en vivo del sorteo">' +
+      '<div class="vs-chat-head"><span class="vs-chat-dot' +
+      (CHAT.error ? " off" : "") + '" data-vs-chat-dot aria-hidden="true"></span>' +
+      "<div><h2>Chat en vivo</h2>" +
+      '<p class="vs-chat-sub"><span data-vs-chat-online>' + esc(online) + "</span>" +
+      '<span data-vs-chat-state>' + (CHAT.error ? " · Reconectando…" : "") + "</span></p></div>" +
+      '<button type="button" class="vs-chat-toggle" data-vs-action="chat-toggle" ' +
+      'aria-label="' + (CHAT.collapsed ? "Abrir chat" : "Plegar chat") + '">' +
+      icon(CHAT.collapsed ? "sparkles" : "x", 17) + "</button></div>" +
+      '<div class="vs-chat-body">' +
+      '<div class="vs-chat-list" data-vs-chat-list aria-live="polite">' +
+      chatListHTML() + "</div>" +
+      '<button type="button" class="vs-chat-newbtn" data-vs-action="chat-bottom" ' +
+      'data-vs-chat-newbtn hidden>Mensajes nuevos ↓</button>' +
+      '<div class="vs-chat-foot" data-vs-chat-composer>' +
+      chatComposerHTML(ph) + "</div></div></aside>";
+  }
+  function chatEl(sel) { return document.querySelector(sel); }
+  function chatNearBottom(list) {
+    return !list || (list.scrollHeight - list.scrollTop - list.clientHeight < 90);
+  }
+  function renderChatList(forceBottom) {
+    var list = chatEl("[data-vs-chat-list]");
+    if (!list) return;
+    var near = chatNearBottom(list);
+    list.innerHTML = chatListHTML();
+    if (forceBottom || near) {
+      list.scrollTop = list.scrollHeight;
+      CHAT.newBelow = false;
+    } else if (CHAT.msgs.length) {
+      CHAT.newBelow = true;
+    }
+    var btn = chatEl("[data-vs-chat-newbtn]");
+    if (btn) btn.hidden = !CHAT.newBelow;
+  }
+  function updateChatHead() {
+    var on = chatEl("[data-vs-chat-online]");
+    if (on) on.textContent = CHAT.online == null ? "" :
+      CHAT.online + " en línea";
+    var st = chatEl("[data-vs-chat-state]");
+    if (st) st.textContent = CHAT.error ? " · Reconectando…" : "";
+    var dot = chatEl("[data-vs-chat-dot]");
+    if (dot) dot.classList.toggle("off", !!CHAT.error);
+  }
+  function updateChatComposer(force) {
+    var box = chatEl("[data-vs-chat-composer]");
+    if (!box) return;
+    var user = sessionUser();
+    var key = [phase(), user ? user.id : "guest",
+      CHAT.me ? [CHAT.me.can_write, CHAT.me.username, CHAT.me.main_profile_id].join(":") : "loading",
+      CHAT.sending].join("|");
+    if (!force && key === CHAT.composerKey) return;
+    CHAT.composerKey = key;
+    var input = box.querySelector("[data-vs-chat-input]");
+    var hadFocus = input && document.activeElement === input;
+    box.innerHTML = chatComposerHTML(phase());
+    if (hadFocus) {
+      var next = box.querySelector("[data-vs-chat-input]");
+      if (next) {
+        next.focus({ preventScroll: true });
+        try { next.setSelectionRange(next.value.length, next.value.length); } catch (e) {}
+      }
+    }
+  }
+  function chatFriendly(e) {
+    var m = String((e && e.message) || e || "");
+    if (/perfil_principal/.test(m)) return "Entra al perfil principal para hablar en el chat.";
+    if (/sin_enlaces/.test(m)) return "En el chat del sorteo no se permiten enlaces.";
+    if (/muy_rapido/.test(m)) return "Vas muy rápido. Espera unos segundos y prueba otra vez.";
+    if (/mensaje_repetido/.test(m)) return "Ese mensaje ya lo enviaste hace un momento.";
+    if (/mensaje_largo/.test(m)) return "El mensaje es muy largo: máximo 280 caracteres.";
+    if (/mensaje_vacio/.test(m)) return "Escribe algo primero.";
+    if (/sin_sesion|auth|jwt|token/.test(m)) return "Tu sesión venció. Inicia sesión otra vez.";
+    if (/chat_cerrado/.test(m)) return "Este chat ya está cerrado.";
+    if (/failed to fetch|network|abort|load failed/i.test(m)) {
+      return "No se pudo conectar. Revisa tu internet y prueba otra vez.";
+    }
+    return "No se pudo enviar. Prueba otra vez en un momento.";
+  }
+  function pollChat(initial) {
+    var r = raffle();
+    if (!r || !isSorteosRoute() || isKids() || CHAT.loading) return;
+    if (document.hidden && !initial) return;
+    CHAT.loading = true;
+    rpc("raffle_chat_list", {
+      p_raffle_id: r.id,
+      p_after_id: initial ? 0 : CHAT.lastId,
+      p_limit: 50,
+      p_profile_id: activeProfileId()
+    }).then(function (j) {
+      CHAT.loading = false;
+      CHAT.error = "";
+      CHAT.loaded = true;
+      CHAT.online = j && j.online != null ? num(j.online) : CHAT.online;
+      CHAT.meAdmin = !!(j && j.me_admin);
+      CHAT.me = (j && j.me) || CHAT.me;
+      var incoming = arr(j && j.messages);
+      var deleted = {};
+      arr(j && j.deleted_ids).forEach(function (id) { deleted[String(id)] = true; });
+      var changed = false;
+      if (initial) {
+        CHAT.msgs = incoming.slice();
+        changed = true;
+      } else {
+        var seen = {};
+        CHAT.msgs.forEach(function (m) { seen[String(m.id)] = true; });
+        incoming.forEach(function (m) {
+          if (!seen[String(m.id)]) { CHAT.msgs.push(m); changed = true; }
+        });
+        if (CHAT.msgs.length > 160) CHAT.msgs = CHAT.msgs.slice(-160);
+      }
+      var before = CHAT.msgs.length;
+      CHAT.msgs = CHAT.msgs.filter(function (m) { return !deleted[String(m.id)]; });
+      if (CHAT.msgs.length !== before) changed = true;
+      CHAT.msgs.forEach(function (m) {
+        if (num(m.id) > CHAT.lastId) CHAT.lastId = num(m.id);
+      });
+      updateChatHead();
+      updateChatComposer(false);
+      if (changed) renderChatList(!!initial);
+    }).catch(function (e) {
+      CHAT.loading = false;
+      CHAT.error = chatFriendly(e);
+      updateChatHead();
+      if (!CHAT.loaded) renderChatList(false);
+    });
+  }
+  function beatChat() {
+    var r = raffle();
+    if (!r || !isSorteosRoute() || isKids() || document.hidden) return;
+    rpc("raffle_chat_heartbeat", { p_raffle_id: r.id, p_session: chatSessionKey() })
+      .then(function (j) {
+        if (j && j.online != null) { CHAT.online = num(j.online); updateChatHead(); }
+      }).catch(function () { /* el poll ya marca reconexión */ });
+  }
+  function stopChat() {
+    clearInterval(CHAT.pollTimer);
+    clearInterval(CHAT.beatTimer);
+    CHAT.pollTimer = null;
+    CHAT.beatTimer = null;
+  }
+  function ensureChat() {
+    var r = raffle();
+    if (!r || !isSorteosRoute() || isKids() || !chatEl(".vs-chat")) {
+      stopChat();
+      return;
+    }
+    if (CHAT.raffleId !== String(r.id)) {
+      CHAT.raffleId = String(r.id);
+      CHAT.msgs = [];
+      CHAT.lastId = 0;
+      CHAT.loaded = false;
+      CHAT.error = "";
+      CHAT.me = null;
+      CHAT.composerKey = "";
+      renderChatList(true);
+      updateChatComposer(true);
+      pollChat(true);
+      beatChat();
+    }
+    if (!CHAT.pollTimer) {
+      CHAT.pollTimer = setInterval(function () { pollChat(false); }, 3500);
+    }
+    if (!CHAT.beatTimer) {
+      CHAT.beatTimer = setInterval(beatChat, 20000);
+    }
+  }
+  function sendChat() {
+    var r = raffle();
+    var input = chatEl("[data-vs-chat-input]");
+    var body = String((input && input.value) || CHAT.draft || "").trim();
+    var err = chatEl("[data-vs-chat-err]");
+    if (!r || CHAT.sending) return;
+    if (!body) {
+      if (err) { err.textContent = "Escribe algo primero."; err.classList.add("show"); }
+      return;
+    }
+    CHAT.sending = true;
+    updateChatComposer(true);
+    rpc("raffle_chat_send", {
+      p_raffle_id: r.id, p_body: body, p_profile_id: activeProfileId()
+    }).then(function (m) {
+      CHAT.sending = false;
+      CHAT.draft = "";
+      if (m && m.id && !CHAT.msgs.some(function (x) { return String(x.id) === String(m.id); })) {
+        CHAT.msgs.push(m);
+        if (num(m.id) > CHAT.lastId) CHAT.lastId = num(m.id);
+      }
+      updateChatComposer(true);
+      renderChatList(true);
+      var next = chatEl("[data-vs-chat-input]");
+      if (next) next.focus({ preventScroll: true });
+    }).catch(function (e) {
+      CHAT.sending = false;
+      updateChatComposer(true);
+      var err2 = chatEl("[data-vs-chat-err]");
+      if (err2) { err2.textContent = chatFriendly(e); err2.classList.add("show"); }
+      if (/perfil_principal/.test(String(e && e.message))) pollChat(false);
+    });
+  }
+  function deleteChat(id) {
+    rpc("raffle_chat_delete", { p_id: num(id) }).then(function () {
+      CHAT.msgs = CHAT.msgs.filter(function (m) { return String(m.id) !== String(id); });
+      renderChatList(false);
+    }).catch(function (e) {
+      var err = chatEl("[data-vs-chat-err]");
+      if (err) { err.textContent = chatFriendly(e); err.classList.add("show"); }
+    });
+  }
+  function goMainProfile() {
+    var mainId = CHAT.me && CHAT.me.main_profile_id;
+    if (!mainId) return;
+    if (typeof window.selectProfile === "function") {
+      Promise.resolve(window.selectProfile(mainId)).then(function (ok) {
+        if (ok !== false) {
+          CHAT.me = null;
+          CHAT.composerKey = "";
+          setTimeout(function () { pollChat(false); }, 350);
+        }
+      }).catch(function () {});
+    } else {
+      try { localStorage.setItem("vrek-web-profile", mainId); } catch (e) {}
+      location.reload();
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -1422,7 +1839,7 @@
         ? '<img class="vs-hero-cover" src="' + esc(img) + '" alt="Portada del sorteo" decoding="async">'
         : '<div class="vs-hero-cover vs-hero-cover-fallback" aria-hidden="true">' + icon("gift", 64) + "</div>") +
       "</div>";
-    return '<div class="vs-page">' +
+    return '<div class="vs-page"><div class="vs-layout"><div class="vs-maincol">' +
       '<section class="vs-hero">' +
         '<div class="vs-hero-grid"><div class="vs-hero-main">' +
         '<div class="vs-badges">' + phaseBadge(ph) +
@@ -1436,6 +1853,7 @@
         "</div>" + cover + panel + "</div>" +
       "</section>" +
       stageHTML(r, ph) +
+      "</div>" + chatHTML(r, ph) + '<div class="vs-restcol">' +
       prizesHTML(r) +
       '<section class="vs-sec"><div class="vs-cols">' +
         '<div class="vs-card"><h3>' + icon("calendar", 19) + "Fechas y cupos</h3>" +
@@ -1446,7 +1864,7 @@
       historyHTML(ph === "finished" ? r.id : null) +
       '<p class="vs-foot">Participar es gratis, sin membresía previa. ' +
       "Los ganadores se revelan en vivo en esta página.</p>" +
-      "</div>";
+      "</div></div></div>";
   }
   function pageSignature() {
     var r = raffle();
@@ -1472,7 +1890,17 @@
     var active = document.activeElement;
     var focusAction = active && el.contains(active)
       ? active.getAttribute("data-vs-action") : null;
+    var oldList = el.querySelector("[data-vs-chat-list]");
+    var chatScroll = oldList ? oldList.scrollTop : null;
+    var chatWasNear = chatNearBottom(oldList);
     el.innerHTML = pageHTML();
+    var newList = el.querySelector("[data-vs-chat-list]");
+    if (newList) {
+      newList.scrollTop = chatWasNear || chatScroll == null
+        ? newList.scrollHeight : chatScroll;
+    }
+    CHAT.composerKey = "";
+    ensureChat();
     el.setAttribute("data-vs-sig", sig);
     el.setAttribute("data-vs-page-root", "1");
     if (focusAction) {
@@ -1714,6 +2142,7 @@
     }, pollDelay());
   }
   function tick() {
+    if (!isSorteosRoute()) stopChat();
     if (document.hidden) return;
     /* Cambio de sesión en la misma pestaña (login/logout del monolito) */
     var u = sessionUser();
@@ -1774,10 +2203,51 @@
       if (action === "enter") { e.preventDefault(); enter("page"); return; }
       if (action === "leave") { e.preventDefault(); leave(el); return; }
       if (action === "retry") { e.preventDefault(); S.error = null; applyUI(); fetchState(); return; }
+      if (action === "chat-send") { e.preventDefault(); sendChat(); return; }
+      if (action === "chat-delete") { e.preventDefault(); deleteChat(el.getAttribute("data-id")); return; }
+      if (action === "chat-main") { e.preventDefault(); goMainProfile(); return; }
+      if (action === "chat-retry") { e.preventDefault(); CHAT.error = ""; pollChat(!CHAT.loaded); return; }
+      if (action === "chat-bottom") {
+        e.preventDefault();
+        var list = chatEl("[data-vs-chat-list]");
+        if (list) list.scrollTop = list.scrollHeight;
+        CHAT.newBelow = false;
+        el.hidden = true;
+        return;
+      }
+      if (action === "chat-toggle") {
+        e.preventDefault();
+        CHAT.collapsed = !CHAT.collapsed;
+        var panel = chatEl(".vs-chat");
+        if (panel) panel.classList.toggle("collapsed", CHAT.collapsed);
+        el.innerHTML = icon(CHAT.collapsed ? "sparkles" : "x", 17);
+        el.setAttribute("aria-label", CHAT.collapsed ? "Abrir chat" : "Plegar chat");
+        if (!CHAT.collapsed) renderChatList(true);
+        return;
+      }
     }
     if (e.target.classList && e.target.classList.contains("vs-modal-wrap")) closeModal();
   }, true);
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.matches && e.target.matches("[data-vs-chat-form]")) {
+      e.preventDefault();
+      sendChat();
+    }
+  }, true);
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.matches && e.target.matches("[data-vs-chat-input]")) {
+      CHAT.draft = e.target.value;
+      var count = chatEl("[data-vs-chat-count]");
+      if (count) count.textContent = CHAT.draft.length;
+    }
+  }, true);
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.matches &&
+        e.target.matches("[data-vs-chat-input]")) {
+      e.preventDefault();
+      sendChat();
+      return;
+    }
     if (e.key === "Escape" && S.modalFor) closeModal();
     if (e.key === "Tab" && S.modalFor) {
       var wrap = document.querySelector(".vs-modal-wrap");
