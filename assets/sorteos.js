@@ -4,7 +4,7 @@
    monolito. Se integra con UNA línea en index.html (después de supabase.js):
        <script src="/assets/sorteos.js" defer></script>
    Expone window.VrekSorteos = { renderPage(el), refresh() } y se auto-inicia:
-   pastilla superior en .app-top, modal de invitación 1 vez por sorteo y día,
+   pastilla superior en .app-top (sin overlay/modal global: retirado por orden de Frailin),
    y página /app/sorteos pintada sobre #app-root tras el render del monolito.
 
    Contratos backend (RPC de Supabase, tal cual fueron especificados):
@@ -679,7 +679,7 @@
     ".vs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
 
     /* Modal de invitación */
-    ".vs-modal-wrap{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;",
+    ".vs-modal-wrap{display:none!important;pointer-events:none!important;",
     " padding:22px;background:rgba(4,4,7,.72);backdrop-filter:blur(10px);",
     " animation:vsFade .25s ease both}",
     "@keyframes vsFade{from{opacity:0}to{opacity:1}}",
@@ -810,6 +810,10 @@
     return "vrek-sorteos-invite:" + id + ":" + day;
   }
   function modalEligible() {
+    /* Overlay global retirado por orden de Frailin (29/12/2026): nunca
+       debe aparecer encima de detalle/reproducción ni bloquear reproducir.
+       Quedan sección Sorteos, pastilla RGB, banner y notificaciones. */
+    return false;
     var r = raffle();
     if (!r || !isPublicActive() || isKids() || document.hidden) return false;
     var ph = phase();
@@ -831,6 +835,8 @@
     return true;
   }
   function maybeShowModal() {
+    if (S.modalFor || document.querySelector(".vs-modal-wrap")) closeModal();
+    return; /* overlay global retirado: no mostrar nunca */
     if (S.modalFor || !modalEligible()) return;
     var now = Date.now();
     if (now - S.lastModalTry < 4000) return;
@@ -1543,7 +1549,7 @@
   }
   function applyUI() {
     injectCSS();
-    if (isKids() && S.modalFor) closeModal();
+    if (S.modalFor || document.querySelector(".vs-modal-wrap")) closeModal();
     ensurePill();
     ensureBanner();
     ensurePage();
@@ -1706,7 +1712,7 @@
         if (S.modalFor) closeModal();
         document.querySelectorAll(".vs-pill").forEach(function (p) { p.remove(); });
       }
-      if (playerOpen() && S.modalFor) closeModal();
+      if (S.modalFor || document.querySelector(".vs-modal-wrap")) closeModal();
       ensurePill();
       ensurePage();
     });
