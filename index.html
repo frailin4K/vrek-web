@@ -4564,7 +4564,7 @@ function appShell(active,body){
    ${kids?`<span class="kids-badge">${lic("sparkles",16)} Niños</span>`:""}
    <nav class="app-nav">${nav.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   ${kids?"":`${noAds()||(state.user&&vrekPremium===null)?"":`<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>`}<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
+   ${kids?"":`${!state.user||noAds()||vrekPremium===null?"":`<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>`}<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    ${kids?`<button type="button" class="app-user" data-action="kids-exit" aria-label="Cambiar de perfil">${avatarHTML(p)}<span class="name">Cambiar</span></button>`
          :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${displayNameHTML(p?.name||"Perfil")}</span></a>`}</div></div>
@@ -4596,7 +4596,7 @@ const CONFIG_CATS=[
  ["acerca","Acerca de","Versión y actualizaciones","info"]];
 const cfgIco=n=>lic(n,22);
 function configHomeHTML(){
-  const cats=!state.user?CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda"].includes(slug)):isAdminAccount()?CONFIG_CATS.filter(([slug])=>slug!=="vorek"):CONFIG_CATS;
+  const cats=!state.user?CONFIG_CATS.filter(([slug])=>!["vorek","soporte","ayuda","plus","comunidad"].includes(slug)):isAdminAccount()?CONFIG_CATS.filter(([slug])=>slug!=="vorek"):CONFIG_CATS;
   return `<div class="app-page config-page">
    <p class="config-kicker">PREFERENCIAS</p><h1>Configuración</h1>
    <label class="config-search">${lic('search',20)}<input id="config-search" placeholder="Buscar ajuste" autocomplete="off"></label>
@@ -5477,10 +5477,7 @@ function membershipHTML(){
 }
 
 function configPageHTML(slug){
-  if(slug==="plus")return membershipHTML();
-  if(!state.user&&slug==="plus"){
-    return `<div class="app-page config-page"><section class="membership-hero"><span class="membership-kicker">MEMBRESÍAS VREK</span><h2>Sin anuncios.<br>Apoya el proyecto.</h2><p>Elige tu nivel y disfruta VREK limpio en web, iOS, PC y Android.</p><div class="pay-chips"><span class="pay-chip">PayPal</span><span class="pay-chip">Tarjeta</span><span class="pay-chip">Pago seguro en Ko-fi</span></div></section><div class="tier-grid">${[["VREK+","1","/assets/vrek-plus.jpg",["Sin anuncios en web, iOS, PC y Android","Apoyas directamente el proyecto"]],["VREK Fan","3","/assets/vrek-fan.jpg",["Todo VREK+","Insignia Fan en tu perfil","Tu nombre en créditos de apoyo"]],["VREK Pro","5","/assets/vrek-pro.jpg",["Todo VREK Fan","Betas antes que nadie","Voto de la próxima función"]]].map(([name,price,img,feats],i)=>`<article class="tier-card ${i===1?"popular":""}"><img src="${img}" alt="Portada ${name}"><div class="tc">${i===1?'<span class="tier-pop">EL FAVORITO</span>':""}<h4>${name}</h4><div class="price">US$${price}<small>/mes</small></div><ul>${feats.map(f=>`<li><span class="tier-check">✓</span> ${f}</li>`).join("")}</ul><a class="btn ${i===0?"red":""}" href="/cuenta/registro">Crear cuenta y unirme</a></div></article>`).join("")}</div><div class="member-tools"><section class="member-tool"><h3>¿Tienes un código de regalo?</h3><p class="config-sub">Crea tu cuenta gratis y canjéalo en Membresías.</p><a class="btn red" href="/cuenta/registro" style="text-decoration:none">Crear cuenta</a></section><section class="member-tool"><h3>¿Ya pagaste en Ko-fi?</h3><p class="config-sub">Entra con el mismo correo y se activa solo. Si pagaste con otro, reclámalo dentro.</p><a class="btn ghost" href="/cuenta" style="text-decoration:none">Iniciar sesión</a></section></div></div>`;
-  }
+  if(slug==="plus"&&state.user)return membershipHTML();
   if(!state.user){
     return `<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>La configuración, las notificaciones y los chats con VOREK y soporte son de tu cuenta. Inicia sesión para seguir tu conversación en la web, la PC y Android.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta">Iniciar sesión</a><a class="btn" href="/cuenta/registro">Crear cuenta</a></div></div></div>`;
   }
@@ -5779,12 +5776,15 @@ async function renderApp(){
   }
   else if((page==="config"&&parts[1]==="comunidad")||page==="comunidad"){
     if(isPhoneView()){history.replaceState(null,"","/app");return renderApp();}
-    active="Comunidad";body=communityHTML();
+    active="Comunidad";
+    body=!state.user?`<div class="app-page"><div class="guest-card"><h1>Estás como invitado</h1><p>La comunidad es para cuentas VREK. Crea tu cuenta gratis o inicia sesión para entrar.</p><div class="hero-auth" style="justify-content:center"><a class="btn red" href="/cuenta/registro">Crear cuenta</a><a class="btn" href="/cuenta">Iniciar sesión</a></div></div></div>`:communityHTML();
   }
   else if(page==="config"){
+    if(!state.user&&parts[1]==="plus"){history.replaceState(null,"","/app");return renderApp();}
     active="Perfiles";body=configPageHTML(parts[1]||"apariencia");
   }
   else if(page==="membresias"){
+    if(!state.user){history.replaceState(null,"","/app");return renderApp();}
     active="Perfiles";body=configPageHTML("plus");
   }
   root.innerHTML=appShell(active,body);
@@ -6019,7 +6019,7 @@ function supportPromptBlocked(){
 }
 function supportPromptCheckTier(){
   const uid=state.user?.id||null;
-  if(!uid)return true;
+  if(!uid)return false; // invitados: ninguna referencia a pagar
   if(supportPromptTier.uid!==uid)supportPromptTier={uid,known:false,member:false,checking:false,retryAt:0};
   if(vrekTier||vrekPremium===true){supportPromptTier.known=true;supportPromptTier.member=true;}
   if(supportPromptTier.known)return !supportPromptTier.member;
@@ -6035,7 +6035,7 @@ function supportPromptCheckTier(){
   return false; // sin confirmar nivel no se muestra: cero parpadeo a miembros
 }
 function supportPromptEligible(){
-  if(supportPromptShown||document.hidden||!state.authChecked)return false;
+  if(supportPromptShown||document.hidden||!state.authChecked||!state.user)return false;
   if(document.body.dataset.view!=="app"||!supportPromptRouteAllowed()||!supportPromptDue())return false;
   if(isAdminAccount()||profile()?.is_kids||document.body.classList.contains("kids-mode"))return false;
   if(state.user&&!profile())return false;
