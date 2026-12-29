@@ -938,7 +938,6 @@ body[data-view="app"] #view-app{display:block}
 .detail-stars button{font-size:0;padding:3px;color:#55554f}
 .detail-stars button.on{color:#ffc107}
 .detail-watch svg{width:20px;height:20px}
-.detail-watch-note{margin:12px auto 0;max-width:560px;text-align:center;color:var(--muted,#a8a8a2);font-size:14.5px;line-height:1.45}
 .detail-back svg{width:22px;height:22px}
 .app-btn.circle svg{width:22px;height:22px}
 .search-head h2 svg{width:20px;height:20px}
@@ -2730,8 +2729,7 @@ function toast(msg,error=false){
 }
 function fail(e,fallback="No se pudo completar. Intenta de nuevo."){
   console.error(e);
-  const raw=(typeof e==="string"&&e.trim())?e:(e?.message||fallback);
-  const msg=translateError(raw);
+  const msg=translateError(e?.message||fallback);
   toast(msg,true);
   // Error de formulario: también inline donde ya haya hueco para ello.
   const inline=$("#dialog-error")||$("#auth-error");
@@ -2904,9 +2902,6 @@ function translateError(m=""){const s=String(m).toLowerCase();
   if(s.includes("already registered")||s.includes("already exists"))return "Ya existe una cuenta con este correo.";
   if(s.includes("password")&&s.includes("6"))return "La contraseña debe tener al menos 6 caracteres.";
   if(s.includes("failed to fetch")||s.includes("network"))return "No se pudo conectar. Revisa tu internet.";
-  if(s.includes("abort")||s.includes("timeout")||s.includes("timed out"))return "El servidor tardó demasiado en responder. Espera unos segundos e intenta de nuevo.";
-  if(s.includes("429")||s.includes("too many requests")||s.includes("rate limit"))return "El servidor está recibiendo muchas solicitudes ahora mismo. Espera unos segundos e intenta de nuevo.";
-  if(/\b50[0-9]\b/.test(s)||s.includes("edge function"))return "El servidor cortó la respuesta. Espera unos segundos e intenta de nuevo.";
   if(s.includes("row-level security")||s.includes("permission denied"))return "Tu cuenta no tiene permiso para eso.";
   if(s.includes("max")&&s.includes("profile"))return "Ya tienes el máximo de 5 perfiles.";
   return m||"Algo salió mal.";
@@ -4309,7 +4304,7 @@ const CATS=[
  ["anime","Anime","Su propio apartado","anime"],
  ["novelas","Novelas","Capítulo a capítulo","novel"],
  ["wwe","WWE","Eventos y luchas","wwe"]];
-const appState={heroIdx:0,catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36,detailKey:null,detail:null,detailUnavailable:null,detailError:null};
+const appState={heroIdx:0,catalog:null,loading:false,genre:"",tab:"lista",query:"",searchType:"",searchLimit:30,page:1,loadingMore:false,noMore:false,gridLimit:36,catLimit:36,detailKey:null,detail:null,detailUnavailable:null};
 const stripHtml=s=>String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 const imgSize=(u,kind)=>{if(!u)return u;u=String(u);
   if(u.includes("image.tmdb.org/t/p/"))return u.replace(/\/t\/p\/[^/]+\//,"/t/p/"+(kind==="hero"?"w1280":kind==="logo"?"w500":"w342")+"/");
@@ -5728,13 +5723,11 @@ async function renderApp(){
     if(!base){body=`<div class="app-page"><h1>No encontrado</h1><p class="lead">Este título ya no está en el catálogo web.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;}
     else{
       const key=base.type+":"+base.id;
-      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;appState.detailUnavailable=null;appState.detailError=null;loadDetail(base);}
-      if(appState.detailError===key&&!appState.detail&&!base.verified){
-        body=`<div class="app-page"><h1>No pudimos cargar la ficha</h1><p class="lead">El servidor cortó la respuesta o va muy lento ahora mismo. Tu sesión sigue guardada; espera unos segundos y reintenta.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="app-btn red" data-app-action="detail-retry">Reintentar</button><a class="app-btn" href="/descargas">Ver en la app</a><a class="app-btn" href="/app">Volver a Inicio</a></div></div>`;
-      }else if(appState.detailUnavailable===key&&!appState.detail){
-        body=`<div class="app-page"><h1>Ficha no disponible</h1><p class="lead">Este título no está en el catálogo web ahora mismo. Puedes buscarlo en la app de VREK para PC y Android.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="app-btn red" href="/descargas">Ver en la app</a><a class="app-btn" href="/app">Volver a Inicio</a></div></div>`;
+      if(appState.detailKey!==key){appState.detailKey=key;appState.detail=null;appState.detailUnavailable=null;loadDetail(base);}
+      if(appState.detailUnavailable===key){
+        body=`<div class="app-page"><h1>No disponible</h1><p class="lead">Este título no supera la verificación de disponibilidad de VREK (la misma regla que la app de PC) y no está disponible para reproducir.</p><a class="app-btn red" href="/app">Volver a Inicio</a></div>`;
       }else if(!base.verified&&!appState.detail){
-        body=`<div class="app-page"><div class="app-loading">Cargando ficha…</div></div>`;
+        body=`<div class="app-page"><div class="app-loading">Verificando disponibilidad…</div></div>`;
       }else{
       const x={...base,...(appState.detail||{})};
       if(isKidsMode()&&!kidsSafeItem(x)){
@@ -5753,9 +5746,7 @@ async function renderApp(){
         ${(x.genres||[]).length?`<p class="detail-genres">${esc(x.genres.join(" · "))}</p>`:""}
         </div></div>
       <div class="detail-body">
-        <a class="detail-watch" href="/descargas">${lic("play",20,true)} Ver en la app</a>
-        <p class="detail-watch-note">${isKidsMode()?"Pide a un adulto que abra la app de VREK para verlo.":"La reproducción está en la app de VREK para PC y Android. En la web puedes ver la ficha, las temporadas y los episodios."}</p>
-        ${appState.detailError===key?`<p class="detail-watch-note">La ficha completa tardó en cargar porque el servidor va lento. <button class="chip-btn" data-app-action="detail-retry">Reintentar</button></p>`:""}
+        <a class="detail-watch" href="#" data-app-action="play" data-type="${esc(x.type)}" data-id="${esc(x.id)}">${lic("play",20,true)} Reproducir</a>
         <div class="detail-actions">
           <button class="${inLibrary("list",x)?"on":""}" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic(inLibrary("list",x)?"check":"plus",24)}</span>Mi lista</button>
           <button class="${inLibrary("favorite",x)?"on":""}" data-app-action="toggle-list" data-kind="favorite" data-id="${esc(x.id)}" data-type="${esc(x.type)}"><span class="dico">${lic("heart",24,inLibrary("favorite",x))}</span>Favoritos</button>
@@ -5880,54 +5871,31 @@ async function ensureHeroLogo(x){
 window.__vrekEnsureHeroLogo=ensureHeroLogo;
 async function loadDetail(base){
   const key=base.type+":"+base.id;
-  const cacheKey="vrek-detail-meta-v1:"+key;
-  const rerender=()=>{if(appState.detailKey===key&&vrekRoute().startsWith("app/detalle"))renderApp();};
-  // Caché local de metadatos (6 h): la ficha pinta al instante por enlace
-  // directo y se refresca en segundo plano.
   try{
-    const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
-    if(cached?.item&&Date.now()-(cached.at||0)<6*3600*1000){
-      appState.detail=normItem({...cached.item,type:base.type},"tmdb");
-      appState.detailUnavailable=null;
-    }
-  }catch{}
-  let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
+    const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}});
     if(appState.detailKey!==key)return;
-    try{
-      const {data,error}=await Promise.race([
-        sb.functions.invoke("catalogo",{body:{action:"detail",type:base.type,id:base.id}}),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout detalle")),12000))
-      ]);
-      if(appState.detailKey!==key)return;
-      if(error)throw error;
-      if(data?.item){
-        appState.detailError=null;appState.detailUnavailable=null;
-        appState.detail=normItem({...data.item,type:base.type},"tmdb");
-        try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),item:data.item}));}catch{}
-        rerender();return;
-      }
-      // Respuesta válida sin ficha: no es un corte del servidor.
-      if(!appState.detail)appState.detailUnavailable=key;
-      appState.detailError=null;rerender();return;
-    }catch(e){
-      lastError=e;
-      if(attempt<2)await new Promise(r=>setTimeout(r,attempt?1500:600));
+    if(error||!data?.item||data.available!==true){
+      appState.detail=null;appState.detailUnavailable=key;
+      if(vrekRoute().startsWith("app/detalle"))renderApp();
+      return;
     }
+    appState.detailUnavailable=null;
+    appState.detail=normItem({...data.item,type:base.type},"videoapi");
+    if(vrekRoute().startsWith("app/detalle"))renderApp();
+  }catch(e){
+    if(appState.detailKey!==key)return;
+    appState.detail=null;appState.detailUnavailable=key;
+    if(vrekRoute().startsWith("app/detalle"))renderApp();
   }
-  if(appState.detailKey!==key)return;
-  console.warn("Detalle: el servidor cortó tras reintentos",lastError);
-  appState.detailError=key; // mensaje claro + Reintentar, nunca aviso genérico
-  rerender();
 }
 async function loadEpisodes(x){
   const el=$("#app-episodes");if(!el||!x)return;
-  // Metadatos TMDB de temporadas/episodios que devuelve la Edge Function.
+  // Solo episodios que la Edge Function verificó con /public/exists (regla de PC).
   const seasons=(Array.isArray(x.seasons)?x.seasons:[]).filter(s=>s&&Array.isArray(s.episodes)&&s.episodes.length);
   if(!seasons.length)return;
-  el.innerHTML=`<h2 style="margin-top:44px">Temporadas y episodios</h2>`+seasons.map(s=>
+  el.innerHTML=`<h2 style="margin-top:44px">Episodios disponibles</h2>`+seasons.map(s=>
     `<h3 style="margin:26px 0 6px">Temporada ${esc(s.number)}</h3>`+s.episodes.map(e=>
-      `<div class="ep-row"><div class="n">${esc(e.number||"–")}</div><div><b>${esc(e.title||("Episodio "+e.number))}</b><span>${esc(e.air_date||"")}${e.runtime?` · ${esc(e.runtime)} min`:""}</span></div></div>`).join("")).join("");
+      `<button class="ep-row" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;text-align:left;cursor:pointer" data-app-action="play" data-type="${esc(x.type)}" data-id="${esc(x.id)}" data-season="${esc(s.number)}" data-episode="${esc(e.number)}"><div class="n">${esc(e.number||"–")}</div><div><b>${esc(e.title||("Episodio "+e.number))}</b><span>${esc(e.air_date||"")}${e.runtime?` · ${esc(e.runtime)} min`:""}</span></div></button>`).join("")).join("");
 }
 async function loadCalendar(){
   const el=$("#app-calendar");if(!el)return;
@@ -6025,10 +5993,26 @@ document.addEventListener("click",async e=>{
       await loadAccount(false);renderApp();
       }catch(e){el.classList.toggle("on");throw e;}
     }
-    else if(a==="detail-retry"){
-      const parts=vrekRoute().split("/");
-      const base=findItem(parts[2],parts[3])||(parts[2]&&parts[3]?{type:parts[2],id:parts[3],title:"",verified:false}:null);
-      if(base){appState.detailError=null;appState.detailUnavailable=null;renderApp();loadDetail(base);}
+    else if(a==="play"){
+      const type=el.dataset.type;const id=el.dataset.id;const x=findItem(type,id);
+      if(!x){fail("No se encontró el título en el catálogo.");return;}
+      if(!state.user){vrekGo("cuenta");return;}
+      const p=profile();if(!p){toast("Selecciona un perfil para reproducir","info");return;}
+      const isSeries=(x.type==="tv"||x.type==="anime"||x.type==="novel");
+      const det=appState.detailKey===x.type+":"+String(x.id)?appState.detail:null;
+      let season=el.dataset.season?Number(el.dataset.season):null;
+      let episode=el.dataset.episode?Number(el.dataset.episode):null;
+      if(isSeries&&(season==null||episode==null)){
+        season=det?.default_season??x.default_season??null;
+        episode=det?.default_episode??x.default_episode??null;
+      }
+      // Misma comprobación que resolve_playback de VREK PC antes de abrir el reproductor:
+      // /public/exists + /public/validate-embed. Si no se confirma, no se reproduce.
+      try{
+        const {data,error}=await sb.functions.invoke("catalogo",{body:{action:"verify",type:x.type,id:Number(x.id),season:isSeries?season:null,episode:isSeries?episode:null}});
+        if(error||!data?.available){toast("No hay un reproductor disponible para este título por el momento.","info");return;}
+        window.vaOpenPlayer(Number(x.id),x.type,season,episode,x.title);
+      }catch(e){toast("No hay un reproductor disponible para este título por el momento.","info");}
     }
   }catch(err){fail(err);}
 });
