@@ -728,6 +728,9 @@ body[data-view="app"] #view-app{display:block}
 }
 </style>
 <style>
+/* Buscar visible en la barra inferior del celular (antes solo lupa arriba, oculta en vertical) */
+@media(orientation:portrait){.app-bottom a{font-size:10.5px;padding-left:0;padding-right:0}}
+@media(orientation:portrait) and (max-width:360px){.app-bottom a{font-size:9.5px}.app-bottom a svg{width:22px;height:22px}}
 /* Buscar = app móvil (captura Frailin) */
 .search-page{padding-top:74px}
 .search-field{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:rgba(28,28,31,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px}
@@ -4560,7 +4563,8 @@ function appShell(active,body){
   <nav class="app-bottom">
    <a href="/app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
    <a href="/app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
-   ${kids?`<a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>`:`<a href="/app/comunidad" class="${active==="Comunidad"?"on":""}">${ico('users')}Comunidad</a>`}
+   <a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
+   ${kids?"":`<a href="/app/comunidad" class="${active==="Comunidad"?"on":""}">${ico('users')}Comunidad</a>`}
    <a href="/app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
    ${kids?`<button type="button" data-action="kids-exit">${ico('users')}Cambiar</button>`
          :`<a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>`}
