@@ -731,6 +731,14 @@ body[data-view="app"] #view-app{display:block}
 /* Buscar visible en la barra inferior del celular (antes solo lupa arriba, oculta en vertical) */
 @media(orientation:portrait){.app-bottom a{font-size:10.5px;padding-left:0;padding-right:0}}
 @media(orientation:portrait) and (max-width:360px){.app-bottom a{font-size:9.5px}.app-bottom a svg{width:22px;height:22px}}
+/* Comunidad oculta en celulares (orden de Frailin 28/12/2026): sin pestaña,
+   sin fila en Configuración y sin botones de entrada en membresías.
+   En PC/horizontal grande sigue visible como siempre. */
+@media(orientation:portrait),(max-width:700px){
+ .app-bottom a[href="/app/comunidad"],
+ a.config-row[href="/app/config/comunidad"],
+ a.mem-cta[href="/app/comunidad"]{display:none!important}
+}
 /* Buscar = app móvil (captura Frailin) */
 .search-page{padding-top:74px}
 .search-field{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:rgba(28,28,31,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px}
@@ -4545,6 +4553,7 @@ function heroHTML(x,idx=0,total=1){
    </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
 window.__vrekHeroHTML=heroHTML;window.__vrekAppState=appState;
+const isPhoneView=()=>window.matchMedia("(orientation: portrait)").matches||window.innerWidth<=700;
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/comunidad","Comunidad","users"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
   const p=profile(),kids=isKidsMode();
@@ -4564,7 +4573,6 @@ function appShell(active,body){
    <a href="/app" class="${active==="Inicio"?"on":""}">${ico('home')}Inicio</a>
    <a href="/app/explorar" class="${active==="Explorar"?"on":""}">${ico('compass')}Explorar</a>
    <a href="/app/buscar" class="${active==="Buscar"?"on":""}">${ico('search')}Buscar</a>
-   ${kids?"":`<a href="/app/comunidad" class="${active==="Comunidad"?"on":""}">${ico('users')}Comunidad</a>`}
    <a href="/app/mi-lista" class="${active==="Mi lista"?"on":""}">${ico('bookmark')}Mi lista</a>
    ${kids?`<button type="button" data-action="kids-exit">${ico('users')}Cambiar</button>`
          :`<a href="/app/perfiles" class="${active==="Perfiles"?"on":""}">${ico('user')}Perfil</a>`}
@@ -5769,14 +5777,12 @@ async function renderApp(){
   else if(page==="perfiles"||page==="ajustes"){
     active="Perfiles";body=configHomeHTML();
   }
-  else if(page==="config"&&parts[1]==="comunidad"){
+  else if((page==="config"&&parts[1]==="comunidad")||page==="comunidad"){
+    if(isPhoneView()){history.replaceState(null,"","/app");return renderApp();}
     active="Comunidad";body=communityHTML();
   }
   else if(page==="config"){
     active="Perfiles";body=configPageHTML(parts[1]||"apariencia");
-  }
-  else if(page==="comunidad"){
-    active="Comunidad";body=communityHTML();
   }
   else if(page==="membresias"){
     active="Perfiles";body=configPageHTML("plus");
