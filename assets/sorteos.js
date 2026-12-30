@@ -372,6 +372,144 @@
       return !t || t <= now;
     });
   }
+  /* Persona pública: @user grande y aparte; correo medio censurado debajo. */
+  function personAt(p) {
+    if (!p) return "";
+    var u = String(p.username || "").replace(/^@+/, "").trim();
+    return u ? "@" + u : String(p.email_masked || "Ganador VREK");
+  }
+  function personKey(p) {
+    return String((p && (p.username || p.email_masked)) || "");
+  }
+  function wheelEntries(r) {
+    var people = arr(r.finalists).slice();
+    arr(r.winners).forEach(function (w) {
+      if (!people.some(function (f) { return personKey(f) === personKey(w); })) people.push(w);
+    });
+    return people.map(function (f) {
+      return { id: personKey(f), label: personAt(f), sub: f.email_masked || "" };
+    });
+  }
+  function prizeSlots(r) {
+    var slots = [];
+    arr(r.prizes).forEach(function (p) {
+      for (var i = 0; i < Math.max(1, num(p.winners_count, 1)); i++) slots.push(p);
+    });
+    return slots;
+  }
+  function slotPrizeTitle(r, idx) {
+    var slots = prizeSlots(r);
+    var p = slots[Math.min(idx, slots.length - 1)];
+    return p ? prizeTitle(p) : "Premio VREK";
+  }
+  /* Presentación de la ruleta: el ganador viene decidido del servidor;
+     aquí solo se gira y se aterriza exacto en él, uno a uno. */
+  var P = { key: "", ctrl: null, entriesKey: "", shown: 0, queue: [],
+            busy: false, suspenseFor: -1, init: false };
+  function visibleWinners(r) {
+    var rev = revealedWinners(r);
+    if (!P.init || P.key !== String(r.id)) return rev;
+    return rev.slice(0, Math.min(P.shown, rev.length));
+  }
+  function syncPresentation(r, ph) {
+    if (!r) return;
+    var rev = revealedWinners(r);
+    if (P.key !== String(r.id) || !P.init) {
+      P.key = String(r.id); P.init = true; P.queue = []; P.busy = false;
+      P.suspenseFor = -1;
+      var now = serverNow();
+      if (ph === "live" || ph === "finished") {
+        P.shown = rev.filter(function (w, i) {
+          var t = revealAtOf(r, w, i);
+          return t && t < now - 25000;
+        }).length;
+        P.queue = rev.slice(P.shown);
+      } else {
+        P.shown = 0;
+      }
+      return;
+    }
+    var accounted = P.shown + P.queue.length + (P.busy ? 1 : 0);
+    if (rev.length > accounted) P.queue = P.queue.concat(rev.slice(accounted));
+  }
+  function nextRevealEstimate(r) {
+    var exp = expectedWinners(r) || 0;
+    var rev = revealedWinners(r).length;
+    var drawn = parseTime(r.drawn_at);
+    if (!drawn || !exp || rev >= exp) return null;
+    var step = exp > 1 ? (num(r.reveal_seconds) * 1000) / exp : 0;
+    return drawn + rev * step;
+  }
+  function processPresentation() {
+    var r = raffle();
+    if (!r || !P.ctrl || P.busy || isKids()) return;
+    var ph = phase();
+    if (P.queue.length) {
+      var w = P.queue.shift();
+      var slot = P.shown;
+      P.busy = true; P.suspenseFor = -1;
+      P.ctrl.setEntries(wheelEntries(r));
+      P.ctrl.setPrize(slotPrizeTitle(r, slot));
+      P.ctrl.setStatus("La ruleta está girando<span class=\"vs-dots\"><i></i><i></i><i></i></span>");
+      P.ctrl.spinTo(personKey(w)).then(function () {
+        P.busy = false;
+        P.shown = Math.min(P.shown + 1, revealedWinners(r).length);
+        P.ctrl.setStatus("¡Ganador revelado!");
+        announce("Ganador revelado: " + personAt(w) + ". " +
+          (w.prize_title || tierName(w.tier)));
+        confettiBurst();
+        applyUI();
+      });
+      return;
+    }
+    if (ph === "live") {
+      var exp = expectedWinners(r) || 0;
+      var rev = revealedWinners(r).length;
+      if (exp && rev < exp) {
+        var est = nextRevealEstimate(r);
+        if ((est == null || est - serverNow() <= 14000) && P.suspenseFor !== rev) {
+          P.suspenseFor = rev;
+          P.ctrl.setEntries(wheelEntries(r));
+          P.ctrl.setPrize(slotPrizeTitle(r, rev));
+          P.ctrl.setStatus("Girando por este premio<span class=\"vs-dots\"><i></i><i></i><i></i></span>");
+          P.ctrl.suspense();
+        }
+        return;
+      }
+    }
+    if (ph === "finished" && P.shown >= revealedWinners(r).length && rev > 0) {
+      var last = revealedWinners(r)[rev - 1];
+      P.ctrl.setEntries(wheelEntries(r));
+      P.ctrl.setPrize(slotPrizeTitle(r, rev - 1));
+      P.ctrl.setStatus("¡Ganadores revelados!");
+      P.ctrl.landStatic(personKey(last));
+    }
+  }
+  function ensureWheel() {
+    var slot = document.querySelector("[data-vs-wheel-slot]");
+    var r = raffle();
+    if (!slot || !r || !window.VrekRuleta) return;
+    var ph = phase();
+    var entries = wheelEntries(r);
+    var eKey = JSON.stringify(entries);
+    if (!P.ctrl || !slot.querySelector(".vrk")) {
+      if (P.ctrl) P.ctrl.destroy();
+      P.ctrl = window.VrekRuleta.mount(slot, {
+        entries: entries,
+        prizeLabel: slotPrizeTitle(r, Math.min(P.shown, Math.max(0, (expectedWinners(r) || 1) - 1))),
+        statusText: ph === "countdown" ? "Los finalistas entran en cuanto empiece el sorteo."
+          : ph === "closed" ? "Lista sellada. La ruleta gira en vivo a la hora del sorteo."
+          : ph === "finished" ? "¡Ganadores revelados!" : "La ruleta está lista."
+      });
+      P.entriesKey = eKey;
+      if (ph === "finished" && !P.queue.length && !P.busy) processPresentation();
+    } else if (P.entriesKey !== eKey && !P.busy) {
+      P.ctrl.setEntries(entries);
+      P.entriesKey = eKey;
+    }
+    processPresentation();
+  }
+
   function phase() {
     var r = raffle();
     if (!r) return "";
@@ -701,35 +839,32 @@
     " -webkit-background-clip:text;background-clip:text;color:transparent;",
     " filter:drop-shadow(0 10px 34px rgba(229,9,20,.35))}",
     ".vs-stage p.vs-stage-sub{margin:8px auto 0;color:#c7cbd6;font-size:15.5px;line-height:1.55;max-width:600px}",
-    ".vs-roulette{margin:26px auto 6px;max-width:620px;padding:26px 20px;border-radius:20px;",
-    " background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);position:relative;overflow:hidden}",
-    ".vs-roulette::before,.vs-roulette::after{content:'';position:absolute;left:50%;transform:translateX(-50%);",
-    " border-left:9px solid transparent;border-right:9px solid transparent;z-index:2}",
-    ".vs-roulette::before{top:0;border-top:11px solid #ff5a4d}",
-    ".vs-roulette::after{bottom:0;border-bottom:11px solid #ff5a4d}",
-    ".vs-roulette-name{font-size:clamp(20px,4.6vw,34px);font-weight:900;letter-spacing:-.01em;",
-    " font-variant-numeric:tabular-nums;min-height:1.25em;word-break:break-all}",
-    ".vs-roulette-name.tick{animation:vsTick .13s ease}",
-    "@keyframes vsTick{from{transform:translateY(7px);opacity:.35}to{transform:none;opacity:1}}",
-    ".vs-marquee{margin:20px -8px 0;overflow:hidden;",
-    " -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);",
-    " mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}",
-    ".vs-marquee-track{display:flex;gap:10px;width:max-content;animation:vsMarquee 26s linear infinite}",
-    "@keyframes vsMarquee{to{transform:translateX(-50%)}}",
-    ".vs-finalists{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:22px}",
-    ".vs-fin{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;max-width:100%;overflow-wrap:anywhere;text-align:left;line-height:1.35;",
-    " background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);",
-    " font-size:13.5px;font-weight:700;color:#e8e9ee;font-variant-numeric:tabular-nums}",
-    ".vs-fin .vs-rank{color:#ff8a80;font-weight:900;font-size:12px}",
-    ".vs-fin.won{background:rgba(255,196,0,.15);border-color:rgba(255,196,0,.6);color:#ffe98a}",
-    ".vs-fin.out{opacity:.42;text-decoration:line-through}",
+    ".vs-wheel-slot{margin:30px auto 4px;max-width:560px}",
+    ".vs-frozen{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:center;",
+    " margin:24px auto 0;max-width:760px;padding:16px 22px;border-radius:18px;text-align:left;",
+    " background:rgba(8,8,12,.72);border:1px solid rgba(255,255,255,.14)}",
+    ".vs-frozen .vs-frozen-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;",
+    " color:#ffd60a;background:rgba(255,196,0,.12);border:1px solid rgba(255,196,0,.45)}",
+    ".vs-frozen b{display:block;font-size:15.5px}",
+    ".vs-frozen span{color:#b9bfcc;font-size:13.5px;line-height:1.5}",
+    ".vs-frozen code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#ffe98a;",
+    " background:rgba(255,196,0,.1);border:1px solid rgba(255,196,0,.3);padding:3px 9px;border-radius:8px;",
+    " overflow-wrap:anywhere}",
+    ".vs-fin{animation:vsFinIn .55s cubic-bezier(.2,1.3,.4,1) both}",
+    "@keyframes vsFinIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}",
+    ".vs-fin .vs-fin-at{font-weight:900;color:#fff}",
+    ".vs-fin .vs-fin-mail{color:#9ba3b4;font-size:12.5px}",
+    ".vs-winner .vs-w-at{margin:8px 0 2px;font-size:clamp(26px,4.4vw,36px);font-weight:950;",
+    " letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere;",
+    " background:linear-gradient(100deg,#fff7cc,#ffd60a 48%,#ff9d00);",
+    " -webkit-background-clip:text;background-clip:text;color:transparent}",
+    ".vs-winner .vs-w-email{margin:2px 0 4px;font-size:15px;font-weight:750;color:#c7cbd6;word-break:break-all}",
     ".vs-winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px;text-align:left;align-items:stretch}",
     ".vs-winner{position:relative;border-radius:20px;padding:22px;overflow:hidden;",
     " background:linear-gradient(160deg,rgba(255,196,0,.14),rgba(20,20,25,.4) 55%),#15151c;",
     " border:1px solid rgba(255,196,0,.42);animation:vsReveal .7s cubic-bezier(.2,1.4,.4,1) both}",
     "@keyframes vsReveal{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}",
     ".vs-winner .vs-w-rank{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffd60a;text-transform:uppercase}",
-    ".vs-winner .vs-w-email{margin:8px 0 4px;font-size:clamp(19px,3vw,24px);font-weight:900;word-break:break-all}",
     ".vs-winner .vs-w-prize{color:#ffb3ab;font-weight:800;font-size:15px}",
     ".vs-winner .vs-benefits{margin-top:12px}",
     ".vs-winner.pending{display:grid;place-items:center;min-height:150px;text-align:center;",
@@ -891,7 +1026,7 @@
     "@media(prefers-reduced-motion:reduce){",
     " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-home-card::before,.vs-badge.live,.vs-tier.pro,",
     " .vs-marquee-track,.vs-winner,.vs-winner.pending .vs-ico,.vs-loading .vs-ico,",
-    " .vs-modal-wrap,.vs-modal,.vs-confetti i,.vs-roulette-name.tick{animation:none!important}",
+    " .vs-modal-wrap,.vs-modal,.vs-confetti i,.vs-fin{animation:none!important}",
     " .vs-confetti{display:none}.vs-btn,.vs-pill{transition:none}}"
   ].join("\n");
 
@@ -1678,7 +1813,8 @@
     return '<article class="vs-winner">' +
       '<div class="vs-w-rank">' + icon("trophy", 14) + " Ganador" +
         (w.rank ? " · puesto " + esc(w.rank) : "") + "</div>" +
-      '<div class="vs-w-email">' + esc(w.email_masked || "Ganador VREK") + "</div>" +
+      '<div class="vs-w-at">' + esc(personAt(w)) + "</div>" +
+      (w.email_masked ? '<div class="vs-w-email">' + esc(w.email_masked) + "</div>" : "") +
       '<div class="vs-w-prize">' + esc(title) + (d && title.indexOf(d) < 0 ? " · " + esc(d) : "") + "</div>" +
       benefitsHTML(tier) +
       "</article>";
@@ -1703,53 +1839,53 @@
       (added || "Tu premio queda activado en tu cuenta VREK.") +
       (tier ? benefitsHTML(me.resulting_tier || tier) : "") + "</div>";
   }
+  function frozenHTML(r, ph) {
+    var hash = String(r.frozen_hash || "");
+    var sealed = !!hash || ph === "closed" || ph === "countdown" || ph === "live" || ph === "finished";
+    if (!sealed) return "";
+    return '<div class="vs-frozen">' +
+      '<span class="vs-frozen-ico">' + icon("shield", 22) + "</span>" +
+      "<div><b>Lista " + (hash ? "congelada y sellada" : "cerrada") + "</b>" +
+      "<span>" + r.entry_count + " participantes dentro. Ya nadie entra ni sale: " +
+      "los ganadores salen de esta lista.</span></div>" +
+      (hash ? "<code title=\"Huella de la lista congelada\">#" +
+        esc(hash.slice(0, 16)) + "…</code>" : "") +
+      "</div>";
+  }
   function stageHTML(r, ph) {
-    if (ph === "countdown") {
+    if (ph === "closed" || ph === "countdown") {
       var t = countdownTarget();
       return '<section class="vs-stage" aria-label="Cuenta regresiva del sorteo">' +
-        '<div class="vs-stage-label">El sorteo empieza en</div>' +
+        '<div class="vs-stage-label">' +
+          (ph === "countdown" ? "El sorteo empieza en" : "Cupos cerrados · lista sellada") + "</div>" +
         '<div class="vs-big-cd" data-vs-cd="' + (t ? t.at : "") + '" data-vs-cd-format="full">' +
           esc(t ? fullLeft(t.at - serverNow()) : "") + "</div>" +
         '<p class="vs-stage-sub">Cupos cerrados con <b data-vs-entry-count>' + r.entry_count +
-          "</b> participantes. Quédate aquí: la ruleta gira en vivo en cuanto llegue a cero.</p>" +
+          "</b> participantes. Quédate aquí: los finalistas entran a la ruleta " +
+          "y gira en vivo en cuanto llegue a cero.</p>" +
+        frozenHTML(r, ph) +
+        '<div class="vs-wheel-slot" data-vs-wheel-slot></div>' +
         finalistsHTML(r, ph) + "</section>";
     }
     if (ph === "live" || ph === "finished") {
-      var rev = revealedWinners(r);
-      var exp = expectedWinners(r) || Math.max(rev.length, arr(r.winners).length);
+      var revAll = revealedWinners(r);
+      var rev = visibleWinners(r);
+      var exp = expectedWinners(r) || Math.max(revAll.length, arr(r.winners).length);
       var pending = Math.max(0, exp - rev.length);
       var st = myStatus(r);
       var head = ph === "live"
         ? '<div class="vs-stage-label">' + icon("live", 15) + " En vivo · girando la ruleta</div>"
         : '<div class="vs-stage-label">' + icon("trophy", 15) + " Ganadores del sorteo</div>";
-      var roulette = "";
-      if (ph === "live") {
-        var names = arr(r.finalists).map(function (f) { return f.email_masked; }).filter(Boolean);
-        roulette = '<div class="vs-roulette" aria-hidden="true">' +
-          '<div class="vs-roulette-name" data-vs-roulette>' +
-            esc(names.length ? names[0] : "Sorteando entre " + r.entry_count + " participantes…") +
-          "</div></div>" +
-          (names.length > 2
-            ? '<div class="vs-marquee" aria-hidden="true"><div class="vs-marquee-track">' +
-              names.concat(names).map(function (n) {
-                return '<span class="vs-fin">' + esc(n) + "</span>";
-              }).join("") + "</div></div>"
-            : "");
-      }
       var winners = "";
       if (rev.length || pending) {
         var shownPending = Math.min(pending, 3);
         var extraPending = pending - shownPending;
         winners = '<div class="vs-winners">' +
           rev.map(function (w, i) { return winnerCardHTML(r, w, i); }).join("") +
-          Array.from({ length: shownPending }).map(function () {
-            var nt = countdownTarget();
+          Array.from({ length: shownPending }).map(function (_, i) {
             return '<article class="vs-winner pending"><div>' + icon("sparkles", 30) +
-              "<p><b>Premio por revelar…</b>" +
-              (nt && ph === "live"
-                ? '<br>En <span data-vs-cd="' + nt.at + '">' +
-                  esc(compactLeft(nt.at - serverNow())) + "</span>"
-                : "") + "</p></div></article>";
+              "<p><b>" + (i === 0 && ph === "live" ? "La ruleta está girando…" : "Premio por revelar…") +
+              "</b><br>" + esc(slotPrizeTitle(r, rev.length + i)) + "</p></div></article>";
           }).join("") +
           (extraPending > 0
             ? '<article class="vs-winner pending"><div>' + icon("gift", 30) +
@@ -1758,7 +1894,7 @@
           "</div>";
       }
       var mine = "";
-      if (st === "winner") mine = myWinHTML(r);
+      if (st === "winner" && rev.length >= revAll.length) mine = myWinHTML(r);
       else if (ph === "finished" && (st === "entered" || st === "finalist" || st === "left")) {
         mine = '<div class="vs-mine" role="status"><b>Esta vez no tocó.</b><br>' +
           "Gracias por participar. En el próximo sorteo la suerte puede girar para ti.</div>";
@@ -1770,9 +1906,11 @@
           "Mira la revelación en vivo: los ganadores aparecen aquí en cuanto salgan.</div>";
       }
       return '<section class="vs-stage" aria-label="' +
-        (ph === "live" ? "Sorteo en vivo" : "Ganadores del sorteo") + '">' + head + roulette +
+        (ph === "live" ? "Sorteo en vivo" : "Ganadores del sorteo") + '">' + head +
+        frozenHTML(r, ph) +
+        '<div class="vs-wheel-slot" data-vs-wheel-slot></div>' +
         (ph === "live" && !rev.length
-          ? '<p class="vs-stage-sub">Revelando ganadores uno a uno, con su correo medio censurado.</p>' : "") +
+          ? '<p class="vs-stage-sub">Revelando ganadores uno a uno, con su @ y su correo medio censurado.</p>' : "") +
         winners + mine + finalistsHTML(r, ph) + "</section>";
     }
     return "";
@@ -1780,14 +1918,17 @@
   function finalistsHTML(r, ph) {
     var fins = arr(r.finalists);
     if (!fins.length) return "";
-    var wonMasked = {};
-    revealedWinners(r).forEach(function (w) { if (w.email_masked) wonMasked[w.email_masked] = true; });
-    return '<div class="vs-finalists" aria-label="Finalistas">' + fins.map(function (f) {
-      var won = !!wonMasked[f.email_masked];
+    var wonKeys = {};
+    visibleWinners(r).forEach(function (w) { wonKeys[personKey(w)] = true; });
+    return '<div class="vs-finalists" aria-label="Finalistas">' + fins.map(function (f, i) {
+      var won = !!wonKeys[personKey(f)];
       var cls = won ? " won" : (ph === "finished" ? " out" : "");
-      return '<span class="vs-fin' + cls + '">' +
+      return '<span class="vs-fin' + cls + '" style="animation-delay:' + (i * 90) + 'ms">' +
         (f.rank ? '<span class="vs-rank">#' + esc(f.rank) + "</span>" : "") +
-        esc(f.email_masked || "Finalista") + (won ? " " + icon("trophy", 14) : "") + "</span>";
+        '<span class="vs-fin-at">' + esc(personAt(f)) + "</span>" +
+        (f.email_masked && personAt(f) !== f.email_masked
+          ? '<span class="vs-fin-mail">' + esc(f.email_masked) + "</span>" : "") +
+        (won ? " " + icon("trophy", 14) : "") + "</span>";
     }).join("") + "</div>";
   }
   function historyHTML(excludeId) {
@@ -1811,7 +1952,7 @@
                 var title = w.prize_title ||
                   prizeTitle({ tier: w.tier, duration_days: w.duration_days, title: w.title });
                 return '<span class="vs-fin won">' + icon("trophy", 14) + " " +
-                  esc(w.email_masked || "Ganador VREK") + " · " + esc(title) +
+                  esc(personAt(w)) + (w.email_masked && personAt(w) !== w.email_masked ? " · " + esc(w.email_masked) : "") + " · " + esc(title) +
                   (d && title.indexOf(d) < 0 ? " (" + esc(d) + ")" : "") + "</span>";
               }).join("") + "</div>"
             : '<p class="vs-rules" style="margin:10px 0 0">Sin ganadores registrados.</p>') +
@@ -1962,7 +2103,7 @@
     }
     return JSON.stringify({
       r: slim, h: history(), ph: phase(), rev: r ? revealedWinners(r).length : 0,
-      u: S.userId, kids: isKids(), pv: previewId(),
+      u: S.userId, kids: isKids(), pv: previewId(), shown: P.shown, busy: P.busy,
       err: !S.data && !!S.error, loading: !S.data && !S.error
     });
   }
@@ -1980,7 +2121,11 @@
     var oldList = el.querySelector("[data-vs-chat-list]");
     var chatScroll = oldList ? oldList.scrollTop : null;
     var chatWasNear = chatNearBottom(oldList);
+    var oldSlot = el.querySelector("[data-vs-wheel-slot]");
+    if (oldSlot) oldSlot.remove();
     el.innerHTML = pageHTML();
+    var newSlot = el.querySelector("[data-vs-wheel-slot]");
+    if (oldSlot && newSlot) newSlot.replaceWith(oldSlot);
     var newList = el.querySelector("[data-vs-chat-list]");
     if (newList) {
       newList.scrollTop = chatWasNear || chatScroll == null
@@ -1988,6 +2133,7 @@
     }
     CHAT.composerKey = "";
     ensureChat();
+    ensureWheel();
     el.setAttribute("data-vs-sig", sig);
     el.setAttribute("data-vs-page-root", "1");
     if (focusAction) {
@@ -2164,7 +2310,9 @@
     ensurePill();
     ensureBanner();
     ensureHomeCard();
+    if (raffle()) syncPresentation(raffle(), phase());
     ensurePage();
+    ensureWheel();
     updateDynamicText();
     var r = raffle(), ph = phase();
     if (r && ph && ph !== S.lastPhase) {
@@ -2175,15 +2323,7 @@
       if (!first && ph === "finished") announce("El sorteo terminó. Ya están los ganadores.");
     }
     if (r) {
-      var rev = revealedWinners(r).length;
-      if (S.lastRevealed >= 0 && rev > S.lastRevealed && isSorteosRoute()) {
-        var w = revealedWinners(r)[rev - 1];
-        if (w) announce("Ganador revelado: " + (w.email_masked || "") + ". " +
-          (w.prize_title || tierName(w.tier)));
-        var key = r.id + ":" + rev;
-        if (S.burstKey !== key) { S.burstKey = key; confettiBurst(); }
-      }
-      S.lastRevealed = rev;
+      S.lastRevealed = revealedWinners(r).length;
     } else {
       S.lastPhase = "";
       S.lastRevealed = -1;
@@ -2216,7 +2356,8 @@
   function pollDelay() {
     var ph = phase();
     if (S.error && !S.data) return Math.min(60000, 15000 * Math.pow(2, Math.min(S.fails, 2)));
-    if (ph === "countdown" || ph === "live" || isSorteosRoute()) return 5000;
+    if (ph === "live") return 2000;
+    if (ph === "countdown" || isSorteosRoute()) return 5000;
     return 30000;
   }
   function schedulePoll() {
@@ -2229,7 +2370,7 @@
     }, pollDelay());
   }
   function tick() {
-    if (!isSorteosRoute()) stopChat();
+    if (!isSorteosRoute()) { stopChat(); if (P.ctrl) P.ctrl.stop(); }
     if (document.hidden) return;
     /* Cambio de sesión en la misma pestaña (login/logout del monolito) */
     var u = sessionUser();
@@ -2252,24 +2393,8 @@
       return;
     }
     updateDynamicText();
-    if (isSorteosRoute()) ensurePage();
+    if (isSorteosRoute()) { ensurePage(); ensureWheel(); }
   }
-  /* Ruleta: nombres de finalistas girando en el escenario en vivo */
-  function rouletteTick() {
-    if (REDUCED || document.hidden || !isSorteosRoute() || phase() !== "live") return;
-    var el = document.querySelector("[data-vs-roulette]");
-    var r = raffle();
-    if (!el || !r) return;
-    var names = arr(r.finalists).map(function (f) { return f.email_masked; }).filter(Boolean);
-    if (names.length < 2) return;
-    var next = names[Math.floor(Math.random() * names.length)];
-    if (next === el.textContent) next = names[(names.indexOf(next) + 1) % names.length];
-    el.textContent = next;
-    el.classList.remove("tick");
-    void el.offsetWidth;
-    el.classList.add("tick");
-  }
-
   /* ------------------------------------------------------------------ */
   /* Eventos globales                                                    */
   /* ------------------------------------------------------------------ */
@@ -2389,7 +2514,6 @@
       attributes: true, attributeFilter: ["class"]
     });
     setInterval(tick, 1000);
-    setInterval(rouletteTick, 140);
     fetchState();
     applyUI();
   }
