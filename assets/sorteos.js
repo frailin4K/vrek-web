@@ -534,30 +534,66 @@
     ".vs-page *,.vs-modal *{box-sizing:border-box}",
     /* #view-app section{padding:0} de la app ganaba por especificidad: el hero va con selector fuerte */
     "#view-app .vs-page .vs-hero,.vs-page .vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
-    " background:#0b0b0f;",
-    " border:1px solid #23232b;padding:clamp(50px,4vw,64px) clamp(44px,4vw,64px)}",
-    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px) minmax(230px,260px);gap:clamp(26px,2.4vw,36px);align-items:stretch;position:relative}",
-    ".vs-hero-main{min-width:0;display:flex;flex-direction:column;justify-content:center;padding-block:10px}",
-    ".vs-hero-cover-wrap{display:flex;align-items:center;justify-content:center;min-width:0}",
-    ".vs-hero-cover{width:100%;max-width:340px;aspect-ratio:1/1;object-fit:cover;display:block;align-self:center;",
-    " border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#14141a;box-shadow:0 24px 60px rgba(0,0,0,.45)}",
-    ".vs-hero-cover-fallback{display:grid;place-items:center;color:#ff8a80;",
-    " background:radial-gradient(420px 300px at 50% 0%,rgba(229,9,20,.35),transparent 65%),#141016}",
-    ".vs-hero-panel{background:#141419;border:1px solid #26262e;border-radius:22px;padding:36px 28px;display:flex;flex-direction:column;justify-content:center}",
-    ".vs-hero-panel .vs-panel-label{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ff8a80}",
-    ".vs-hero-panel .vs-panel-cd{margin:8px 0 2px;font-size:clamp(32px,3.4vw,42px);font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}",
-    ".vs-hero-panel .vs-panel-sub{color:rgba(244,245,247,.78);font-size:14px;line-height:1.5;margin:6px 0 0}",
-    ".vs-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}",
-    ".vs-panel-stats div{background:#1b1b22;border:1px solid #26262e;border-radius:14px;padding:11px 13px}",
-    ".vs-panel-stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}",
-    ".vs-panel-stats span{font-size:11.5px;color:#b9bfcc;font-weight:700;text-transform:uppercase;letter-spacing:.06em}",
-    ".vs-panel-dates{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px}",
+    " background:#0b0b0f;border:1px solid #23232b;padding:0}",
+    ".vs-hero-bg{position:absolute;inset:0;z-index:-2}",
+    ".vs-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:78% 32%;display:block;filter:brightness(.68) saturate(1.05)}",
+    ".vs-hero-shade{position:absolute;inset:0;z-index:-1;background:",
+    " linear-gradient(90deg,rgba(8,8,11,.98) 0%,rgba(8,8,11,.94) 36%,rgba(8,8,11,.62) 60%,rgba(8,8,11,.42) 100%),",
+    " linear-gradient(0deg,rgba(8,8,11,.96) 0%,rgba(8,8,11,.25) 42%,rgba(8,8,11,.35) 100%)}",
+    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);",
+    " gap:clamp(26px,3vw,48px);align-items:stretch;position:relative;",
+    " padding:clamp(44px,4vw,60px) clamp(36px,4vw,58px) clamp(34px,3vw,44px);min-height:560px}",
+    ".vs-hero-main{min-width:0;display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-side{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}",
+    ".vs-hero-panel{background:transparent;border:0;padding:0;display:flex;flex-direction:column}",
+    ".vs-hero-panel .vs-panel-label{font-size:12px;font-weight:900;letter-spacing:.2em;",
+    " text-transform:uppercase;color:#ff8a80;text-shadow:0 2px 14px rgba(0,0,0,.8)}",
+    ".vs-hero-panel .vs-panel-cd{margin:6px 0 4px;font-size:clamp(44px,4.6vw,64px);font-weight:900;",
+    " line-height:1.02;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;",
+    " text-shadow:0 4px 26px rgba(0,0,0,.85),0 0 34px rgba(229,9,20,.35)}",
+    ".vs-hero-panel .vs-panel-sub{color:rgba(244,245,247,.85);font-size:14px;line-height:1.5;margin:6px 0 0}",
+    ".vs-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;max-width:380px}",
+    ".vs-panel-stats div{background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.18);",
+    " border-radius:16px;padding:13px 16px;backdrop-filter:blur(6px)}",
+    ".vs-panel-stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}",
+    ".vs-panel-stats span{font-size:11.5px;color:#c7cbd6;font-weight:700;text-transform:uppercase;letter-spacing:.07em}",
+    ".vs-panel-dates{display:grid;gap:9px;margin-top:18px;font-size:14px;max-width:380px;",
+    " text-shadow:0 2px 12px rgba(0,0,0,.85)}",
     ".vs-panel-dates div{display:flex;justify-content:space-between;gap:14px}",
-    ".vs-panel-dates span{color:#9ba3b4}.vs-panel-dates b{font-weight:750;text-align:right}",
-    "@media(max-width:1080px){.vs-hero-grid{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}",
-    " .vs-hero-cover-wrap{grid-column:1/-1;order:3}.vs-hero-cover{max-width:420px}}",
-    "@media(max-width:860px){.vs-hero-grid{grid-template-columns:1fr}.vs-hero-cover-wrap{order:2}.vs-hero-panel{order:3}",
-    " .vs-hero-cover{max-width:100%}}",
+    ".vs-panel-dates span{color:#d7dae2}.vs-panel-dates b{font-weight:800;text-align:right}",
+    ".vs-hero-note{display:flex;gap:14px;align-items:stretch;margin-top:30px}",
+    ".vs-hero-note .vs-cta-row{margin-top:0;align-items:center}",
+    ".vs-hero-note-txt{border-left:1px solid rgba(255,255,255,.22);padding-left:16px;",
+    " font-size:13.5px;line-height:1.55;color:#d7dae2;display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-note-txt b{color:#fff}",
+    ".vs-prizes-strip{position:relative;border-top:1px solid rgba(255,255,255,.1);",
+    " background:rgba(8,8,11,.88);padding:20px clamp(36px,4vw,58px) 26px}",
+    ".vs-prizes-strip-label{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:900;",
+    " letter-spacing:.2em;text-transform:uppercase;color:#ff8a80;margin-bottom:14px}",
+    ".vs-prizes-strip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}",
+    ".vs-prize-chip{display:flex;align-items:center;gap:15px;border:1px solid rgba(255,255,255,.13);",
+    " border-radius:18px;padding:16px 20px;background:rgba(255,255,255,.03)}",
+    ".vs-prize-chip.plus{border-color:rgba(229,9,20,.45);background:linear-gradient(100deg,rgba(229,9,20,.16),rgba(255,90,31,.05))}",
+    ".vs-prize-chip.fan{border-color:rgba(37,99,235,.4)}",
+    ".vs-prize-chip.pro{border-color:rgba(255,196,0,.5)}",
+    ".vs-prize-ico{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;",
+    " color:#fff;background:#26262e;border:1px solid rgba(255,255,255,.2)}",
+    ".vs-prize-chip.plus .vs-prize-ico{background:linear-gradient(140deg,#e50914,#ff5a1f);border-color:transparent}",
+    ".vs-prize-chip.fan .vs-prize-ico{background:linear-gradient(140deg,#1d4ed8,#38bdf8);border-color:transparent}",
+    ".vs-prize-chip.pro .vs-prize-ico{background:linear-gradient(140deg,#8a5a00,#ffd60a);color:#2a1c00;border-color:transparent}",
+    ".vs-prize-chip h3{margin:0;font-size:18px;letter-spacing:-.01em;white-space:nowrap}",
+    ".vs-prize-chip p{margin:3px 0 0;color:#b9bfcc;font-size:13.5px}",
+    ".vs-prize-chip .vs-prize-count{margin-left:auto;flex:none;font-size:11px;font-weight:900;",
+    " letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);",
+    " padding:6px 11px;border-radius:999px;color:#e8e9ee}",
+    "@media(max-width:1080px){.vs-hero-grid{grid-template-columns:1fr;min-height:0}",
+    " .vs-hero-side{justify-content:flex-start}.vs-hero-bg img{object-position:70% 20%}",
+    " .vs-hero-shade{background:linear-gradient(180deg,rgba(8,8,11,.82),rgba(8,8,11,.94) 62%),",
+    " linear-gradient(90deg,rgba(8,8,11,.9),rgba(8,8,11,.45))}}",
+    "@media(max-width:640px){.vs-hero-grid{padding:36px 24px 30px}",
+    " .vs-prizes-strip{padding:18px 24px 22px}.vs-hero-note{flex-direction:column;gap:16px}",
+    " .vs-hero-note-txt{border-left:0;padding-left:0}.vs-hero-panel .vs-panel-cd{font-size:42px}",
+    " .vs-prize-chip{padding:14px 16px;gap:12px}.vs-prize-ico{width:44px;height:44px}.vs-prize-chip h3{font-size:16px}}",
     ".vs-badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}",
     ".vs-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;",
     " font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;",
@@ -568,7 +604,7 @@
     ".vs-badge.live{background:#e50914;border-color:transparent;animation:vsLiveBlink 1.6s ease-in-out infinite}",
     ".vs-badge.draft{background:rgba(255,196,0,.16);border-color:rgba(255,196,0,.55);color:#ffd60a}",
     "@keyframes vsLiveBlink{50%{box-shadow:0 0 0 6px rgba(229,9,20,.22)}}",
-    ".vs-hero h1{margin:0;font-size:clamp(30px,3.4vw,44px);line-height:1.06;letter-spacing:-.028em;",
+    ".vs-hero h1{margin:0;font-size:clamp(36px,4vw,54px);line-height:1.06;letter-spacing:-.028em;",
     " font-weight:900;text-wrap:balance;overflow-wrap:break-word}",
     ".vs-hero h1 .vs-title-a,.vs-hero h1 .vs-title-b{display:block}",
     ".vs-hero h1 .vs-title-b{color:#ffb3ab}",
@@ -736,8 +772,8 @@
     "@media(max-width:1240px){.vs-layout{grid-template-columns:minmax(0,1fr) 332px}}",
     "@media(max-width:940px){.vs-layout{grid-template-columns:minmax(0,1fr);",
     " grid-template-areas:'main' 'chat' 'rest'}}",
-    ".vs-chat{grid-area:chat;position:sticky;top:92px;height:min(760px,calc(100dvh - 116px));",
-    " min-height:540px;display:flex;flex-direction:column;background:#0b0b0f;",
+    ".vs-chat{grid-area:chat;position:sticky;top:92px;height:min(900px,calc(100dvh - 116px));",
+    " min-height:640px;display:flex;flex-direction:column;background:#0b0b0f;",
     " border:1px solid #23232b;border-radius:26px;overflow:hidden;color:#f4f5f7}",
     "@media(max-width:940px){.vs-chat{position:static;height:540px;min-height:440px}}",
     ".vs-chat.collapsed{height:auto;min-height:0}",
@@ -747,36 +783,43 @@
     ".vs-chat-head .vs-chat-dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;",
     " box-shadow:0 0 10px rgba(46,204,113,.8);flex:none}",
     ".vs-chat-head .vs-chat-dot.off{background:#ff5a4d;box-shadow:0 0 10px rgba(255,90,77,.7)}",
-    ".vs-chat-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.01em}",
+    ".vs-chat-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}",
+    ".vs-chat-live{font-size:10px;font-weight:900;letter-spacing:.09em;color:#ff8a80;",
+    " border:1px solid rgba(229,9,20,.55);background:rgba(229,9,20,.14);padding:3px 8px;border-radius:999px}",
     ".vs-chat-head .vs-chat-sub{margin:2px 0 0;font-size:12.5px;color:#9ba3b4;font-weight:650}",
     ".vs-chat-toggle{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;",
     " border-radius:50%;border:1px solid #2c2c35;background:#1c1c22;color:#fff;cursor:pointer;flex:none}",
     ".vs-chat-toggle:hover{background:#26262e}",
     ".vs-chat-body{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}",
-    ".vs-chat-list{flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;",
-    " flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}",
+    ".vs-chat-list{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;",
+    " flex-direction:column;gap:1px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}",
     ".vs-chat-empty{margin:auto;text-align:center;color:#9ba3b4;padding:24px 14px;max-width:270px}",
     ".vs-chat-empty .vs-ico{color:#ff8a80}",
     ".vs-chat-empty b{display:block;color:#fff;font-size:16px;margin:12px 0 6px}",
     ".vs-chat-empty p{margin:0;font-size:14px;line-height:1.55}",
-    ".vs-chat-msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}",
-    ".vs-chat-av{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;",
-    " place-items:center;font-weight:900;font-size:15px;color:#fff;background:#26262b;flex:none}",
+    /* Mensajes planos estilo Twitch: sin fondo ni burbuja, @user de color */
+    ".vs-chat-msg{display:block;padding:5px 10px;",
+    " border-radius:6px;line-height:1.45}",
+    ".vs-chat-msg:hover{background:rgba(255,255,255,.045)}",
+    ".vs-chat-av{width:22px;height:22px;border-radius:50%;overflow:hidden;display:grid;",
+    " place-items:center;font-weight:900;font-size:11px;color:#fff;background:#26262b;",
+    " flex:none;margin-top:1px}",
     ".vs-chat-av img{width:100%;height:100%;object-fit:cover;display:block}",
-    ".vs-chat-bubble{background:#17171e;border:1px solid #26262e;border-radius:16px;",
-    " border-top-left-radius:6px;padding:10px 13px;min-width:0}",
-    ".vs-chat-msg.mine .vs-chat-bubble{background:rgba(229,9,20,.14);border-color:rgba(229,9,20,.4)}",
-    ".vs-chat-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.25}",
-    ".vs-chat-user{font-weight:900;font-size:13.5px;color:#fff;overflow-wrap:anywhere}",
-    ".vs-chat-admin{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;",
-    " color:#2a1c00;background:linear-gradient(100deg,#ffd60a,#ffb300);",
-    " padding:2px 7px;border-radius:999px}",
-    ".vs-chat-time{font-size:11.5px;color:#7d8494;font-weight:650;font-variant-numeric:tabular-nums}",
-    ".vs-chat-del{margin-left:auto;border:0;background:transparent;color:#7d8494;cursor:pointer;",
-    " font:inherit;font-size:12px;font-weight:750;padding:2px 4px;border-radius:6px}",
-    ".vs-chat-del:hover{color:#ffb3ab}",
-    ".vs-chat-text{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:#e8e9ee;",
+    ".vs-chat-line{min-width:0;font-size:14px;line-height:1.45;color:#efeff1;",
     " overflow-wrap:anywhere;white-space:pre-wrap}",
+    ".vs-chat-time{font-size:11px;color:#7d8494;font-weight:600;margin-right:6px;",
+    " font-variant-numeric:tabular-nums;white-space:nowrap}",
+    ".vs-chat-admin{display:inline-block;vertical-align:1px;font-size:9.5px;font-weight:900;",
+    " letter-spacing:.07em;text-transform:uppercase;color:#2a1c00;margin-right:6px;",
+    " background:linear-gradient(100deg,#ffd60a,#ffb300);padding:1.5px 6px;border-radius:4px}",
+    ".vs-chat-user{font-weight:800;overflow-wrap:anywhere;cursor:default}",
+    ".vs-chat-colon{color:#efeff1;font-weight:700;margin-right:5px}",
+    ".vs-chat-del{border:0;background:transparent;color:#7d8494;cursor:pointer;",
+    " font:inherit;font-size:11.5px;font-weight:700;padding:1px 5px;border-radius:5px;",
+    " margin-left:7px;opacity:0;transition:opacity .15s ease}",
+    ".vs-chat-msg:hover .vs-chat-del,.vs-chat-msg:focus-within .vs-chat-del{opacity:1}",
+    ".vs-chat-del:hover{color:#ffb3ab;background:rgba(229,9,20,.16)}",
+    "@media(hover:none){.vs-chat-del{opacity:.55}}",
     ".vs-chat-newbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:3;",
     " border:1px solid rgba(255,90,80,.55);background:#1c0d10;color:#ffb3ab;cursor:pointer;",
     " font:inherit;font-size:13px;font-weight:850;padding:8px 15px;border-radius:999px;",
@@ -842,7 +885,7 @@
     " .vs-hero{border-radius:22px}.vs-cta-row .vs-btn{flex:1 1 100%}",
     " .vs-cta-row .vs-btn-ghost{flex:1 1 auto}.vs-status{width:100%}",
     " .vs-modal-body{padding:22px 22px 24px}.vs-modal-hero{padding:24px 22px;min-height:150px}",
-    " #view-app .vs-page .vs-hero,.vs-page .vs-hero{padding:42px 30px}.vs-hero-grid{gap:36px}.vs-hero-panel{padding:32px 28px}.vs-card{padding:22px}}",
+    " .vs-card{padding:22px}}",
     "@media(prefers-reduced-motion:reduce){",
     " .vs-pill,.vs-pill::after,.vs-pill .vs-dot,.vs-home-card::before,.vs-badge.live,.vs-tier.pro,",
     " .vs-marquee-track,.vs-winner,.vs-winner.pending .vs-ico,.vs-loading .vs-ico,",
@@ -1168,18 +1211,30 @@
         .format(new Date(t));
     } catch (e) { return ""; }
   }
+  var CHAT_USER_COLORS = ["#ff7a59", "#ffd166", "#7cfc9b", "#4cc9f0",
+    "#b388ff", "#ff6ec7", "#00e5a0", "#ffa726", "#64b5f6", "#ff8a80",
+    "#ba68c8", "#4db6ac", "#aed581", "#f48fb1", "#90caf9", "#fff176"];
+  function chatUserColor(m) {
+    var key = String(m.username || m.display_name || "vrek").toLowerCase();
+    var h = 0;
+    for (var i = 0; i < key.length; i++) {
+      h = ((h << 5) - h + key.charCodeAt(i)) | 0;
+    }
+    return CHAT_USER_COLORS[Math.abs(h) % CHAT_USER_COLORS.length];
+  }
   function chatMsgHTML(m) {
     var user = m.username ? "@" + m.username : (m.display_name || "Usuario VREK");
     return '<div class="vs-chat-msg' + (m.is_mine ? " mine" : "") +
-      '" data-vs-chat-id="' + esc(m.id) + '">' + chatAvatarHTML(m) +
-      '<div class="vs-chat-bubble"><div class="vs-chat-meta">' +
-      '<span class="vs-chat-user">' + esc(user) + "</span>" +
+      '" data-vs-chat-id="' + esc(m.id) + '" title="' + esc(chatTime(m.created_at)) + '">' +
+      '<span class="vs-chat-line">' +
       (m.is_admin ? '<span class="vs-chat-admin">Admin</span>' : "") +
-      '<span class="vs-chat-time">' + esc(chatTime(m.created_at)) + "</span>" +
+      '<span class="vs-chat-user" style="color:' + chatUserColor(m) + '">' +
+      esc(user) + '</span><span class="vs-chat-colon">:</span>' +
+      esc(m.body) +
       ((m.is_mine || CHAT.meAdmin)
         ? '<button type="button" class="vs-chat-del" data-vs-action="chat-delete" data-id="' +
           esc(m.id) + '" aria-label="Borrar mensaje">Borrar</button>' : "") +
-      '</div><p class="vs-chat-text">' + esc(m.body) + "</p></div></div>";
+      "</span></div>";
   }
   function chatListHTML() {
     if (!CHAT.loaded && !CHAT.error) {
@@ -1241,7 +1296,7 @@
       '" aria-label="Chat en vivo del sorteo">' +
       '<div class="vs-chat-head"><span class="vs-chat-dot' +
       (CHAT.error ? " off" : "") + '" data-vs-chat-dot aria-hidden="true"></span>' +
-      "<div><h2>Chat en vivo</h2>" +
+      "<div><h2>Chat en vivo <span class=\"vs-chat-live\">● EN VIVO</span></h2>" +
       '<p class="vs-chat-sub"><span data-vs-chat-online>' + esc(online) + "</span>" +
       '<span data-vs-chat-state>' + (CHAT.error ? " · Reconectando…" : "") + "</span></p></div>" +
       '<button type="button" class="vs-chat-toggle" data-vs-action="chat-toggle" ' +
@@ -1505,6 +1560,24 @@
             benefitsHTML(p.tier) +
           "</div></article>";
       }).join("") + "</div></section>";
+  }
+  function prizesStripHTML(r) {
+    if (!arr(r.prizes).length) return "";
+    return '<div class="vs-prizes-strip"><div class="vs-prizes-strip-label">' +
+      icon("gift", 14) + " Premios</div>" +
+      '<div class="vs-prizes-strip-grid">' + arr(r.prizes).map(function (p) {
+        var k = tierKey(p.tier);
+        var name = k === "plus" ? "VREK+ Plus" : tierName(p.tier);
+        var days = Math.round(num(p.duration_days));
+        var sub = days === 7 ? "1 semana de membresía"
+          : (durationText(days) ? durationText(days) + " de membresía" : "Membresía VREK");
+        var count = num(p.winners_count);
+        return '<article class="vs-prize-chip ' + (k || "plus") + '">' +
+          '<span class="vs-prize-ico">' + icon("crown", 24) + "</span>" +
+          "<div><h3>" + esc(name) + "</h3><p>" + esc(sub) + "</p></div>" +
+          '<span class="vs-prize-count">' +
+          (count > 1 ? count + " ganadores" : "1 ganador") + "</span></article>";
+      }).join("") + "</div></div>";
   }
   function defaultRules() {
     return "<ul>" +
@@ -1834,27 +1907,36 @@
       "</div>" +
       (panelDates ? '<div class="vs-panel-dates">' + panelDates + "</div>" : "") +
       "</aside>";
-    var cover = '<div class="vs-hero-cover-wrap">' +
-      (img
-        ? '<img class="vs-hero-cover" src="' + esc(img) + '" alt="Portada del sorteo" decoding="async">'
-        : '<div class="vs-hero-cover vs-hero-cover-fallback" aria-hidden="true">' + icon("gift", 64) + "</div>") +
-      "</div>";
+    var bg = img
+      ? '<div class="vs-hero-bg" aria-hidden="true"><img src="' + esc(img) +
+        '" alt="" decoding="async"></div><div class="vs-hero-shade" aria-hidden="true"></div>'
+      : '<div class="vs-hero-shade" aria-hidden="true"></div>';
+    var noteDates = "";
+    if (closes) noteDates += "<span>Cupos cierran " + esc(fmtDateShort(closes)) + "</span>";
+    if (starts && ph !== "finished") {
+      noteDates += "<span>● Sorteo en vivo " + esc(fmtDateShort(starts)) + "</span>";
+    }
+    var heroNote = '<div class="vs-hero-note-txt"><b>Sin pagar nada por entrar</b>' +
+      noteDates + "</div>";
     return '<div class="vs-page"><div class="vs-layout"><div class="vs-maincol">' +
-      '<section class="vs-hero">' +
+      '<section class="vs-hero">' + bg +
         '<div class="vs-hero-grid"><div class="vs-hero-main">' +
         '<div class="vs-badges">' + phaseBadge(ph) +
           '<span class="vs-badge free">' + icon("gift", 14) + " Gratis</span>" +
+          ((ph === "open" || ph === "countdown" || ph === "live")
+            ? '<span class="vs-badge live">● En vivo</span>' : "") +
           (previewId() ? '<span class="vs-badge draft">' + icon("shield", 14) +
             " Borrador / Privado</span>" : "") +
         "</div>" +
         "<h1>" + titleHTML(r.title || "Sorteo VREK") + "</h1>" +
         (r.description ? '<p class="vs-desc">' + esc(r.description) + "</p>" : "") +
-        ctaHTML(r, ph) + ((ph === "open" || ph === "upcoming") && !isDraft(r) ? progressHTML(r) : "") +
-        "</div>" + cover + panel + "</div>" +
+        '<div class="vs-hero-note">' + ctaHTML(r, ph) + heroNote + "</div>" +
+        ((ph === "open" || ph === "upcoming") && !isDraft(r) ? progressHTML(r) : "") +
+        '</div><div class="vs-hero-side">' + panel + "</div></div>" +
+        prizesStripHTML(r) +
       "</section>" +
       stageHTML(r, ph) +
       "</div>" + chatHTML(r, ph) + '<div class="vs-restcol">' +
-      prizesHTML(r) +
       '<section class="vs-sec"><div class="vs-cols">' +
         '<div class="vs-card"><h3>' + icon("calendar", 19) + "Fechas y cupos</h3>" +
           factsHTML(r, ph) + "</div>" +
