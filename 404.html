@@ -27,7 +27,9 @@ const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descarga
 document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
 </script>
-<meta name="description" content="Descarga VREK para Android y PC. Las apps están en fase beta: solo versiones beta, directo desde los manifiestos oficiales.">
+<meta name="description" content="VREK — Todo el entretenimiento en un solo lugar. Películas, series, anime, novelas y WWE, en web, Android y PC.">
+<meta name="theme-color" content="#050607">
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
