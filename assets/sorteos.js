@@ -536,35 +536,36 @@
     "#view-app .vs-page .vs-hero,.vs-page .vs-hero{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;",
     " background:#0b0b0f;border:1px solid #23232b;padding:0}",
     ".vs-hero-bg{position:absolute;inset:0;z-index:-2}",
-    ".vs-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:78% 32%;display:block;filter:brightness(.68) saturate(1.05)}",
+    ".vs-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:82% 30%;display:block;filter:brightness(.4) saturate(.95)}",
     ".vs-hero-shade{position:absolute;inset:0;z-index:-1;background:",
-    " linear-gradient(90deg,rgba(8,8,11,.98) 0%,rgba(8,8,11,.94) 36%,rgba(8,8,11,.62) 60%,rgba(8,8,11,.42) 100%),",
-    " linear-gradient(0deg,rgba(8,8,11,.96) 0%,rgba(8,8,11,.25) 42%,rgba(8,8,11,.35) 100%)}",
-    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);",
-    " gap:clamp(26px,3vw,48px);align-items:stretch;position:relative;",
-    " padding:clamp(44px,4vw,60px) clamp(36px,4vw,58px) clamp(34px,3vw,44px);min-height:560px}",
+    " linear-gradient(90deg,rgba(7,7,10,.97) 0%,rgba(7,7,10,.94) 42%,rgba(7,7,10,.86) 72%,rgba(7,7,10,.8) 100%),",
+    " linear-gradient(0deg,rgba(7,7,10,.94) 0%,rgba(7,7,10,.45) 48%,rgba(7,7,10,.55) 100%)}",
+    ".vs-hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);",
+    " gap:clamp(30px,3.4vw,54px);align-items:center;position:relative;",
+    " padding:clamp(46px,4vw,62px) clamp(38px,4vw,60px) clamp(40px,3.4vw,52px);min-height:500px}",
     ".vs-hero-main{min-width:0;display:flex;flex-direction:column;justify-content:center}",
-    ".vs-hero-side{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}",
-    ".vs-hero-panel{background:transparent;border:0;padding:0;display:flex;flex-direction:column}",
+    ".vs-hero-side{min-width:0;display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-panel{background:rgba(10,10,15,.78);border:1px solid rgba(255,255,255,.14);",
+    " border-radius:24px;padding:28px 30px 26px;display:flex;flex-direction:column;",
+    " box-shadow:0 24px 60px rgba(0,0,0,.45)}",
     ".vs-hero-panel .vs-panel-label{font-size:12px;font-weight:900;letter-spacing:.2em;",
     " text-transform:uppercase;color:#ff8a80;text-shadow:0 2px 14px rgba(0,0,0,.8)}",
     ".vs-hero-panel .vs-panel-cd{margin:6px 0 4px;font-size:clamp(44px,4.6vw,64px);font-weight:900;",
     " line-height:1.02;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;",
     " text-shadow:0 4px 26px rgba(0,0,0,.85),0 0 34px rgba(229,9,20,.35)}",
     ".vs-hero-panel .vs-panel-sub{color:rgba(244,245,247,.85);font-size:14px;line-height:1.5;margin:6px 0 0}",
-    ".vs-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;max-width:380px}",
-    ".vs-panel-stats div{background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.18);",
-    " border-radius:16px;padding:13px 16px;backdrop-filter:blur(6px)}",
+    ".vs-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}",
+    ".vs-panel-stats div{background:#15151c;border:1px solid rgba(255,255,255,.12);",
+    " border-radius:16px;padding:14px 18px}",
     ".vs-panel-stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}",
     ".vs-panel-stats span{font-size:11.5px;color:#c7cbd6;font-weight:700;text-transform:uppercase;letter-spacing:.07em}",
-    ".vs-panel-dates{display:grid;gap:9px;margin-top:18px;font-size:14px;max-width:380px;",
-    " text-shadow:0 2px 12px rgba(0,0,0,.85)}",
+    ".vs-panel-dates{display:grid;gap:10px;margin-top:20px;padding-top:18px;",
+    " border-top:1px solid rgba(255,255,255,.1);font-size:14px}",
     ".vs-panel-dates div{display:flex;justify-content:space-between;gap:14px}",
     ".vs-panel-dates span{color:#d7dae2}.vs-panel-dates b{font-weight:800;text-align:right}",
-    ".vs-hero-note{display:flex;gap:14px;align-items:stretch;margin-top:30px}",
+    ".vs-hero-note{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:34px}",
     ".vs-hero-note .vs-cta-row{margin-top:0;align-items:center}",
-    ".vs-hero-note-txt{border-left:1px solid rgba(255,255,255,.22);padding-left:16px;",
-    " font-size:13.5px;line-height:1.55;color:#d7dae2;display:flex;flex-direction:column;justify-content:center}",
+    ".vs-hero-note-txt{font-size:13.5px;line-height:1.5;color:#c7cbd6;max-width:26ch}",
     ".vs-hero-note-txt b{color:#fff}",
     ".vs-prizes-strip{position:relative;border-top:1px solid rgba(255,255,255,.1);",
     " background:rgba(8,8,11,.88);padding:20px clamp(36px,4vw,58px) 26px}",
@@ -590,11 +591,12 @@
     " .vs-hero-side{justify-content:flex-start}.vs-hero-bg img{object-position:70% 20%}",
     " .vs-hero-shade{background:linear-gradient(180deg,rgba(8,8,11,.82),rgba(8,8,11,.94) 62%),",
     " linear-gradient(90deg,rgba(8,8,11,.9),rgba(8,8,11,.45))}}",
-    "@media(max-width:640px){.vs-hero-grid{padding:36px 24px 30px}",
+    "@media(max-width:640px){.vs-hero-grid{padding:38px 26px 32px;gap:30px}",
+    " .vs-hero-panel{padding:24px 22px 22px}",
     " .vs-prizes-strip{padding:18px 24px 22px}.vs-hero-note{flex-direction:column;gap:16px}",
     " .vs-hero-note-txt{border-left:0;padding-left:0}.vs-hero-panel .vs-panel-cd{font-size:42px}",
     " .vs-prize-chip{padding:14px 16px;gap:12px}.vs-prize-ico{width:44px;height:44px}.vs-prize-chip h3{font-size:16px}}",
-    ".vs-badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}",
+    ".vs-badges{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:26px}",
     ".vs-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;",
     " font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;",
     " background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;backdrop-filter:blur(8px)}",
@@ -604,12 +606,12 @@
     ".vs-badge.live{background:#e50914;border-color:transparent;animation:vsLiveBlink 1.6s ease-in-out infinite}",
     ".vs-badge.draft{background:rgba(255,196,0,.16);border-color:rgba(255,196,0,.55);color:#ffd60a}",
     "@keyframes vsLiveBlink{50%{box-shadow:0 0 0 6px rgba(229,9,20,.22)}}",
-    ".vs-hero h1{margin:0;font-size:clamp(36px,4vw,54px);line-height:1.06;letter-spacing:-.028em;",
-    " font-weight:900;text-wrap:balance;overflow-wrap:break-word}",
+    ".vs-hero h1{margin:0;font-size:clamp(40px,4.2vw,58px);line-height:1.04;letter-spacing:-.03em;",
+    " font-weight:900;text-wrap:balance;overflow-wrap:break-word;max-width:12ch}",
     ".vs-hero h1 .vs-title-a,.vs-hero h1 .vs-title-b{display:block}",
     ".vs-hero h1 .vs-title-b{color:#ffb3ab}",
-    ".vs-hero .vs-desc{margin:22px 0 0;color:rgba(244,245,247,.88);font-size:clamp(15px,1.6vw,17px);",
-    " line-height:1.65;max-width:42ch;white-space:pre-line;text-wrap:pretty}",
+    ".vs-hero .vs-desc{margin:20px 0 0;color:rgba(244,245,247,.9);font-size:clamp(15.5px,1.6vw,17.5px);",
+    " line-height:1.62;max-width:44ch;text-wrap:pretty}",
     ".vs-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;max-width:620px}",
     "@media(max-width:560px){.vs-meta{grid-template-columns:1fr}}",
     ".vs-chip{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;min-height:42px;line-height:1.3;",
@@ -1830,6 +1832,14 @@
       "</div>" + historyHTML(null) +
       '<p class="vs-foot">Sorteos VREK · Gratis, sin membresía previa.</p></div>';
   }
+  function shortDesc(text) {
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= 190) return clean;
+    var cut = clean.slice(0, 190);
+    var end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    if (end > 90) return cut.slice(0, end + 1);
+    return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+  }
   function titleHTML(title) {
     var parts = String(title || "").split(/\s+[—–-]\s+/);
     if (parts.length === 2 && parts[0] && parts[1]) {
@@ -1911,13 +1921,8 @@
       ? '<div class="vs-hero-bg" aria-hidden="true"><img src="' + esc(img) +
         '" alt="" decoding="async"></div><div class="vs-hero-shade" aria-hidden="true"></div>'
       : '<div class="vs-hero-shade" aria-hidden="true"></div>';
-    var noteDates = "";
-    if (closes) noteDates += "<span>Cupos cierran " + esc(fmtDateShort(closes)) + "</span>";
-    if (starts && ph !== "finished") {
-      noteDates += "<span>● Sorteo en vivo " + esc(fmtDateShort(starts)) + "</span>";
-    }
-    var heroNote = '<div class="vs-hero-note-txt"><b>Sin pagar nada por entrar</b>' +
-      noteDates + "</div>";
+    var heroNote = '<div class="vs-hero-note-txt"><b>Sin pagar nada por entrar.</b> ' +
+      "Si ya tienes VREK+, los días se suman a tu membresía.</div>";
     return '<div class="vs-page"><div class="vs-layout"><div class="vs-maincol">' +
       '<section class="vs-hero">' + bg +
         '<div class="vs-hero-grid"><div class="vs-hero-main">' +
@@ -1929,7 +1934,7 @@
             " Borrador / Privado</span>" : "") +
         "</div>" +
         "<h1>" + titleHTML(r.title || "Sorteo VREK") + "</h1>" +
-        (r.description ? '<p class="vs-desc">' + esc(r.description) + "</p>" : "") +
+        (r.description ? '<p class="vs-desc">' + esc(shortDesc(r.description)) + "</p>" : "") +
         '<div class="vs-hero-note">' + ctaHTML(r, ph) + heroNote + "</div>" +
         ((ph === "open" || ph === "upcoming") && !isDraft(r) ? progressHTML(r) : "") +
         '</div><div class="vs-hero-side">' + panel + "</div></div>" +
