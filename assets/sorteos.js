@@ -356,6 +356,19 @@
     var n = arr(r.prizes).reduce(function (a, p) { return a + num(p.winners_count); }, 0);
     return n > 0 ? n : null;
   }
+  function winnersText(r) {
+    var n = expectedWinners(r);
+    return n ? n + (n === 1 ? " ganador" : " ganadores") : "Premios para ganar";
+  }
+  function prizeSummary(r) {
+    var parts = arr(r.prizes).map(function (p) {
+      var tier = String(p.tier || "").toLowerCase();
+      var name = tier === "pro" ? "Pro" : tier === "fan" ? "Fan" : "Plus";
+      var d = durationText(p.duration_days);
+      return (d ? d + " de " : "") + name;
+    }).filter(Boolean);
+    return parts.length ? parts.join(" o ") : "una membresía VREK+";
+  }
   function revealAtOf(r, w, idx) {
     var t = parseTime(w && w.reveal_at);
     if (t) return t;
@@ -1129,7 +1142,8 @@
     var card = hero.querySelector(".vs-home-card");
     cards.forEach(function (c) { if (c !== card) c.remove(); });
     var closes = parseTime(r.closes_at);
-    if (card && card._vsRaffleId === String(r.id || "")) {
+    var prizesKey = JSON.stringify(arr(r.prizes).map(function (p) { return [p.tier, p.winners_count, p.duration_days]; }));
+    if (card && card._vsRaffleId === String(r.id || "") && card._vsPrizesKey === prizesKey) {
       var timeEl = card.querySelector("[data-vs-home-time]");
       if (timeEl && closes) {
         timeEl.setAttribute("data-vs-cd", String(closes));
@@ -1144,6 +1158,7 @@
     card.className = "vs-home-card";
     card.setAttribute("aria-label", "Sorteo gratis oficial de VREK");
     card._vsRaffleId = String(r.id || "");
+    card._vsPrizesKey = prizesKey;
     card.innerHTML =
       (img
         ? '<img class="vs-home-cover" src="' + esc(img) + '" alt="Portada del sorteo VREK" decoding="async">'
@@ -1151,9 +1166,9 @@
       '<div class="vs-home-copy">' +
         '<span class="vs-home-badge">' + icon("gift", 14) + " SORTEO EN MARCHA <i></i></span>" +
         "<h2><span class=\"vs-home-line\">Sorteo gratis</span><span class=\"vs-home-line\">oficial de <span class=\"vs-home-brand\">VREK</span></span></h2>" +
-        "<p>Gana 1 semana de <strong>Pro, Fan o Plus</strong></p>" +
+        "<p>Gana " + esc(prizeSummary(r)) + "</p>" +
         '<div class="vs-home-meta">' +
-          "<span>" + icon("users", 16) + "3 ganadores</span><span class=\"vs-home-sep\">|</span>" +
+          "<span>" + icon("users", 16) + esc(winnersText(r)) + "</span><span class=\"vs-home-sep\">|</span>" +
           "<span>" + icon("clock", 16) + "Cierra en&nbsp;<b data-vs-home-time" +
             (closes ? ' data-vs-cd="' + closes + '"' : "") + ">" +
             esc(closes ? compactLeft(closes - serverNow()) : "") + "</b></span>" +

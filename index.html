@@ -2639,7 +2639,7 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
 let vrekPremium=null,vrekTier="";
-async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}const ck="vrek-tier-"+state.user.id;try{const{data,error}=await Promise.race([sb.rpc("my_vrek_tier"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("premium_timeout")),4000))]);if(error)throw error;vrekTier=data||"";try{localStorage.setItem(ck,vrekTier)}catch(e){}}catch(e){try{vrekTier=localStorage.getItem(ck)||""}catch(_){vrekTier=""}}vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());applyPlusTheme();try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(noAds()||!state.user){if(b)b.remove();}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}}
+async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}const uid=state.user.id;const ck="vrek-tier-"+uid;try{const{data,error}=await Promise.race([sb.rpc("my_vrek_tier"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("premium_timeout")),4000))]);if(error)throw error;vrekTier=data||"";try{localStorage.setItem(ck,vrekTier)}catch(e){}}catch(e){try{vrekTier=localStorage.getItem(ck)||""}catch(_){vrekTier=""}}if(state.user?.id!==uid)return;vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());applyPlusTheme();try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(!state.user){if(b)b.remove();}else if(noAds()){if(b)b.textContent="Mi membresía"+(vrekTier?" · "+(vrekTier==="pro"?"Pro":vrekTier==="fan"?"Fan":"Plus"):"");}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}}
 const tierBadge=()=>vrekTier==="pro"?'<span class="tier-badge pro">VREK Pro</span>':vrekTier==="fan"?'<span class="tier-badge fan">VREK Fan</span>':vrekTier==="plus"?'<span class="tier-badge">VREK+</span>':"";
 async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${displayNameHTML(x.display_name,x.tier)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
  const v=$("#pro-vote-results");if(v){try{const{data}=await sb.rpc("vrek_pro_vote_results");v.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.choice)}</b></div><b>${x.votes}</b></div>`).join(""):"";}catch{}}}
@@ -4723,7 +4723,7 @@ function heroHTML(x,idx=0,total=1){
    <button class="app-btn circle hero-list ${inLibrary("list",x)?"on":""}" aria-label="Mi lista" title="Mi lista" data-app-action="toggle-list" data-kind="list" data-id="${esc(x.id)}" data-type="${esc(x.type)}">${lic(inLibrary("list",x)?"check":"plus",22)}</button></div>
    </div><div class="hero-dots" role="tablist" aria-label="Portadas destacadas">${Array.from({length:Math.max(1,total)},(_,i)=>`<button type="button" class="hero-dot${i===idx?" on":""}" data-hero-dot="${i}" role="tab" aria-selected="${i===idx}" aria-label="Portada ${i+1} de ${Math.max(1,total)}"><span class="hero-dot-fill"></span></button>`).join("")}</div></div>`;
 }
-window.__vrekHeroHTML=heroHTML;window.__vrekAppState=appState;
+window.__vrekHeroHTML=heroHTML;window.__vrekAppState=appState;window.selectProfile=selectProfile;
 const isPhoneView=()=>window.matchMedia("(orientation: portrait)").matches||window.innerWidth<=700;
 const NAVI=[["/app","Inicio","home"],["/app/categoria/peliculas","Películas","clapper"],["/app/categoria/series","Series","tv"],["/app/categoria/anime","Anime","sparkles"],["/app/categoria/novelas","Novelas","book"],["/app/categoria/wwe","WWE","trophy"],["/app/comunidad","Comunidad","users"],["/app/mi-lista","Mi lista","bookmark"]];
 function appShell(active,body){
@@ -4735,7 +4735,7 @@ function appShell(active,body){
    ${kids?`<span class="kids-badge">${lic("sparkles",16)} Niños</span>`:""}
    <nav class="app-nav">${nav.map(([h,l,d])=>`<a href="${h}" class="${active===l?"on":""}">${ico(d)}<span>${l}</span></a>`).join("")}</nav>
    <div class="app-right">
-   ${kids?"":`${!state.user||noAds()||vrekPremium===null?"":`<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>`}<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
+   ${kids?"":`${!state.user||vrekPremium===null?"":noAds()?`<a class="download-app-btn" href="/app/membresias">Mi membresía${vrekTier?" · "+(vrekTier==="pro"?"Pro":vrekTier==="fan"?"Fan":"Plus"):""}</a>`:`<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>`}<a class="download-app-btn" href="/descargas">Descargar app</a>${state.user?bellHTML():""}`}
    <a class="app-icon-btn" href="/app/buscar" aria-label="Buscar">${lic('search',21)}</a>
    ${kids?`<button type="button" class="app-user" data-action="kids-exit" aria-label="Cambiar de perfil">${avatarHTML(p)}<span class="name">Cambiar</span></button>`
          :`<a class="app-user" href="/app/perfiles" data-action="profile-top">${p?avatarHTML(p):""}<span class="name">${displayNameHTML(p?.name||"Perfil")}</span></a>`}</div></div>
@@ -5658,12 +5658,12 @@ function configPageHTML(slug){
   else if(slug==="inicio")inner=settingsHTML("Inicio");
   else if(slug==="notificaciones")inner=settingsHTML("Notificaciones y atajos");
   else if(slug==="busqueda"){
-    inner=`<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(profile().name)}</h3><p>Solo de este perfil, sincronizado.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
+    inner=`<div class="panel"><div class="section-head"><div><h3>Búsquedas de ${esc(profile()?.name||"tu perfil")}</h3><p>Solo de este perfil, sincronizado.</p></div>${state.searches.length?'<button class="btn danger smallbtn" data-action="clear-table" data-table="search_history">Borrar todo</button>':""}</div>
     ${state.searches.length?`<div class="list-rows">${state.searches.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.query)}</b><span>${x.search_count} vez/veces · ${fmtDate(x.last_searched_at)}</span></div><div class="row-actions"><button class="danger" data-action="row-remove" data-table="search_history" data-id="${x.id}">Quitar</button></div></div>`).join("")}</div>`:empty("Sin búsquedas guardadas.")}</div>
     <div style="margin-top:16px">${settingsHTML("Búsqueda e historial")}</div>`;
   }
   else if(slug==="biblioteca"){
-    inner=`<div class="panel"><div class="section-head"><div><h3>Datos de ${esc(profile().name)}</h3><p>Todo vive en tu cuenta y se sincroniza entre dispositivos.</p></div></div>
+    inner=`<div class="panel"><div class="section-head"><div><h3>Datos de ${esc(profile()?.name||"tu perfil")}</h3><p>Todo vive en tu cuenta y se sincroniza entre dispositivos.</p></div></div>
     <div class="list-rows">
      <div class="list-row"><div class="grow"><b>Mi lista y favoritos</b><span>${state.library.length} título(s)</span></div><div class="row-actions"><a class="chip-btn" href="/app/mi-lista" style="text-decoration:none">Abrir</a></div></div>
      <div class="list-row"><div class="grow"><b>Historial</b><span>${state.history.length} título(s)</span></div>${state.history.length?'<div class="row-actions"><button class="danger" data-action="clear-table" data-table="watch_history">Borrar</button></div>':""}</div>
@@ -5852,6 +5852,7 @@ async function renderApp(){
   else if(page==="buscar"){
     active="Buscar";
     const q=appState.query;
+    if(isKidsMode()&&!["","movie","tv"].includes(appState.searchType))appState.searchType="";
     const typeFilter=list=>appState.searchType?list.filter(x=>x.type===appState.searchType):list;
     let results=q?typeFilter(kidsFilter(items).map(x=>[x,searchScore(x,q)+((appState.remoteQuery===q&&(appState.remoteResults||[]).includes(x.type+":"+x.id))?120:0)]).filter(([,sc])=>sc>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x))
                  :typeFilter(kidsFilter(items));
@@ -6113,7 +6114,7 @@ document.addEventListener("click",async e=>{
       const elegido=resto[Math.floor(Math.random()*resto.length)]||pool[0];
       appState.ultimaSorpresa=elegido.type+":"+elegido.id;
       toast("Sorpresa: "+elegido.title);
-      location.href="/app/detalle/"+encodeURIComponent(elegido.type)+"/"+encodeURIComponent(elegido.id);
+      vrekGo("app/detalle/"+encodeURIComponent(elegido.type)+"/"+encodeURIComponent(elegido.id));renderApp();window.scrollTo({top:0});
     }
     else if(a==="search-type"){appState.searchType=el.dataset.type;appState.searchLimit=30;renderApp();}
     else if(a==="search-more"){appState.searchLimit+=30;renderApp();}
@@ -6285,6 +6286,7 @@ async function initAuth(){
         state.chats[kind]={msgs:[],conversationId:null,aiEnabled:null,waiting:false,loaded:false,loading:null,touchedAt:0,loadedAt:0,pendingImage:null};
       }
       window.__supportChat=[];window.__directChat=[];chatImgCache.clear();
+      vrekPremium=null;vrekTier="";applyPlusTheme();if(next)loadPremium().catch(()=>{});
       notifState.db=[];notifState.chatUnread={support:0,direct:0};
       if(!next)clearNotificationsOnSignOut();
     }
