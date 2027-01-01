@@ -8062,10 +8062,11 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(e.pointerType==="mouse"&&e.button!==0)return;
     lastPointerType=e.pointerType||"mouse";
     const closedMenu=!!menuOpen;
+    const startedIdle=modal.classList.contains("idle");
     if(closedMenu)closeMenus();
     press={
       x:e.clientX,y:e.clientY,t:Date.now(),pointerId:e.pointerId,type:e.pointerType||"mouse",
-      moved:false,swipeMode:null,closedMenu,
+      moved:false,swipeMode:null,closedMenu,startedIdle,
       startVol:s.muted?0:(Number(s.volume)||0),
       startBright:Number(s.brightness)||1,
       lastSend:0
@@ -8145,10 +8146,15 @@ initAuth().catch(e=>{console.error(e);setView();});
       return;
     }
     clearTapState();
-    lastTap={x:e.clientX,y:e.clientY,t:now,timer:null,touch:true};
+    // Si los controles estaban ocultos antes del toque, el pointerdown ya los
+    // mostró con pokeBar(); este toque debe dejarlos visibles (no ocultarlos
+    // otra vez a los 320 ms).
+    const wasIdle=!!p.startedIdle;
+    lastTap={x:e.clientX,y:e.clientY,t:now,timer:null,touch:true,wasIdle};
     lastTap.timer=setTimeout(()=>{
       lastTap=null;
       if(session!==s||s.closed)return;
+      if(wasIdle){pokeBar();return;}
       if(modal.classList.contains("idle"))pokeBar();
       else if(s.status==="playing"){
         if(menuOpen)closeMenus();
