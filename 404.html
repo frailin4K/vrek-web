@@ -4627,7 +4627,72 @@ function vrekAdSrcdoc(){
 [class$="__title"]{box-sizing:border-box!important;flex:0 0 auto!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0!important;padding:10px 14px!important;text-align:left!important;color:#f2f2f4!important;font-size:13.5px!important;font-weight:700!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
 [class$="__cancel-btn"],[class*="__report"]{display:none!important}
 @media(max-width:700px){[class$="__stand"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}[class$="__bn-container"]:nth-child(n+3){display:none!important}[class$="__bn"]{border-radius:12px!important}[class$="__img-container"]{border-radius:12px 12px 0 0!important}[class$="__title"]{height:48px!important;min-height:48px!important;max-height:48px!important;font-size:11.5px!important;line-height:1.3!important;padding:7px 9px!important}}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>${css}</style></head><body><script async data-cfasync="false" src="https://bancadeltempoidea.org/21/${VREK_AD_ID}"><\/script><div id="container-${VREK_AD_ID}"></div></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>${css}</style></head><body><script async data-cfasync="false" src="https://bancadeltempoidea.org/21/${VREK_AD_ID}"><\/script><div id="container-${VREK_AD_ID}"></div><!-- VREK overlay fin de año 2026: temporal, expira solo el 1/1/2027 6:00 a.m. RD -->
+<style>
+#vrek-findeano{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,4,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .45s ease;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+#vrek-findeano.vfa-on{opacity:1}
+#vrek-findeano .vfa-card{position:relative;max-width:520px;width:100%;text-align:center;color:#fff;background:linear-gradient(160deg,#14101f 0%,#0b0b14 55%,#1a0d12 100%);border:1px solid rgba(255,201,71,.45);border-radius:26px;padding:44px 36px 36px;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 70px rgba(255,183,0,.14);transform:translateY(14px) scale(.98);transition:transform .45s ease;overflow:hidden}
+#vrek-findeano.vfa-on .vfa-card{transform:none}
+#vrek-findeano .vfa-card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#e50914,#ffc947,#e50914)}
+#vrek-findeano .vfa-spark{position:absolute;border-radius:50%;pointer-events:none;animation:vfa-float 5s ease-in-out infinite}
+@keyframes vfa-float{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-16px);opacity:.35}}
+#vrek-findeano .vfa-emoji{font-size:54px;line-height:1;margin-bottom:14px}
+#vrek-findeano .vfa-kicker{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#ffc947;margin-bottom:12px}
+#vrek-findeano h2{font-size:clamp(28px,6vw,40px);line-height:1.12;font-weight:900;margin:0 0 14px;color:#fff}
+#vrek-findeano h2 .vfa-gold{color:#ffc947}
+#vrek-findeano p{font-size:16.5px;line-height:1.6;color:rgba(255,255,255,.86);margin:0 auto 26px;max-width:420px}
+#vrek-findeano .vfa-btn{display:inline-block;background:linear-gradient(135deg,#ffc947,#ff9d00);color:#1a1200;border:0;border-radius:999px;padding:15px 34px;font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 12px 34px rgba(255,170,0,.35);transition:transform .15s ease}
+#vrek-findeano .vfa-btn:hover{transform:translateY(-2px)}
+#vrek-findeano .vfa-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:17px;cursor:pointer;line-height:1;font-family:inherit}
+#vrek-findeano .vfa-firma{margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+@media (max-width:560px){#vrek-findeano .vfa-card{padding:38px 24px 30px}}
+@media (prefers-reduced-motion:reduce){#vrek-findeano,#vrek-findeano .vfa-card{transition:none}#vrek-findeano .vfa-spark{animation:none}}
+</style>
+<script>
+(function(){
+  var EXPIRA=Date.UTC(2027,0,1,10,0,0); /* 1 ene 2027, 6:00 a.m. RD */
+  if(Date.now()>EXPIRA)return;
+  try{if(sessionStorage.getItem("vrek-findeano-2026")==="1")return;}catch(e){}
+  function mostrar(){
+    if(document.getElementById("vrek-findeano"))return;
+    var sparks="",cols=["#ffc947","#e50914","#7cc4ff","#ffffff"];
+    for(var i=0;i<22;i++){
+      var s=3+Math.random()*5;
+      sparks+='<span class="vfa-spark" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*92)+'%;width:'+s+'px;height:'+s+'px;background:'+cols[i%4]+';animation-delay:'+(Math.random()*4)+'s"></span>';
+    }
+    var d=document.createElement("div");
+    d.id="vrek-findeano";
+    d.setAttribute("role","dialog");
+    d.setAttribute("aria-modal","true");
+    d.setAttribute("aria-label","Mensaje de fin de año de VREK");
+    d.innerHTML='<div class="vfa-card">'+sparks+
+      '<button class="vfa-x" type="button" aria-label="Cerrar">✕</button>'+
+      '<div class="vfa-emoji">🎆</div>'+
+      '<div class="vfa-kicker">Mensaje de VREK</div>'+
+      '<h2>¡Vayan a disfrutar<br>el <span class="vfa-gold">fin de año</span>!</h2>'+
+      '<p>Hoy no es noche de pantallas: es noche de familia, de risas y de abrazos. VREK los espera aquí, tranquilito, cuando vuelvan. Gracias por este año tan bonito. 💛</p>'+
+      '<button class="vfa-btn" type="button">¡Feliz Año Nuevo! 🎉</button>'+
+      '<div class="vfa-firma">Con cariño, el equipo VREK</div></div>';
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("vfa-on");});});
+    function cerrar(){
+      try{sessionStorage.setItem("vrek-findeano-2026","1");}catch(e){}
+      d.classList.remove("vfa-on");
+      setTimeout(function(){d.remove();},480);
+      document.removeEventListener("keydown",tecla);
+    }
+    function tecla(e){if(e.key==="Escape")cerrar();}
+    d.querySelector(".vfa-btn").addEventListener("click",cerrar);
+    d.querySelector(".vfa-x").addEventListener("click",cerrar);
+    document.addEventListener("keydown",tecla);
+    setTimeout(function(){var b=d.querySelector(".vfa-btn");if(b)b.focus({preventScroll:true});},520);
+  }
+  if(document.body)mostrar();
+  else document.addEventListener("DOMContentLoaded",mostrar);
+})();
+</script>
+
+</body></html>`;
 }
 function createAdBox(slot){
   const box=document.createElement("section");
