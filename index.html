@@ -1479,7 +1479,7 @@ img{background:rgba(255,255,255,.04)}
 
 /* Carga */
 .va-player-loading{
-  position:absolute;inset:0;z-index:4;display:none;place-items:center;padding:24px;text-align:center;
+  position:absolute;inset:0;z-index:5;display:none;place-items:center;padding:24px;text-align:center;
   background:radial-gradient(circle at 50% 44%,#15161a 0,#060607 56%,#000 100%);
 }
 .va-player-loading.show{display:grid}
@@ -1663,8 +1663,9 @@ img{background:rgba(255,255,255,.04)}
 .va-player-bigplay svg{width:38px;height:38px}
 .va-player-bigplay .ico-play{margin-left:3px}
 .va-player-modal.is-playing .va-player-center,
-.va-player-modal.is-ended .va-player-center,
-.va-player-modal.is-loading .va-player-center{display:none}
+.va-player-modal.is-ended .va-player-center{display:none}
+/* Cargando: el overlay de carga (z-index 5) tapa el centro; si ya se ocultó
+   pero el estado sigue en carga, el botón central oscuro sigue tapando al de vimeos. */
 
 /* Fin de contenido */
 .va-player-end{
@@ -1826,14 +1827,15 @@ img{background:rgba(255,255,255,.04)}
   --gl-shadow-sm:0 8px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.34);
 }
 
-/* Scrims más suaves para dejar ver el cristal */
+/* Scrims opacos: tapan los controles nativos de vimeos y su marca de agua;
+   el cristal de nuestra interfaz va encima, no debajo. */
 .va-player-scrim-top{
-  height:126px;
-  background:linear-gradient(180deg,rgba(0,0,0,.74) 0%,rgba(0,0,0,.48) 44%,rgba(0,0,0,.14) 78%,transparent 100%);
+  height:132px;
+  background:linear-gradient(180deg,#000 0%,#000 36%,rgba(0,0,0,.94) 58%,rgba(0,0,0,.58) 80%,transparent 100%);
 }
 .va-player-scrim-bottom{
-  height:216px;
-  background:linear-gradient(0deg,rgba(0,0,0,.80) 0%,rgba(0,0,0,.58) 36%,rgba(0,0,0,.24) 70%,transparent 100%);
+  height:222px;
+  background:linear-gradient(0deg,#000 0%,#000 44%,rgba(0,0,0,.97) 60%,rgba(0,0,0,.66) 80%,transparent 100%);
 }
 
 /* Cabecera */
@@ -2117,19 +2119,22 @@ img{background:rgba(255,255,255,.04)}
   text-shadow:0 0 14px rgba(229,9,20,.45),0 2px 10px rgba(0,0,0,.5);
 }
 
-/* Botón central sin fondo */
+/* Botón central: disco oscuro que tapa el botón nativo de vimeos al pausar */
 .va-player-bigplay,
 .va-player-bigplay:hover{
-  background:none!important;border:0!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-  color:#fff;
+  background:radial-gradient(circle at 50% 34%,rgba(22,24,31,.95),rgba(4,5,8,.97))!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  color:#fff!important;
 }
 .va-player-bigplay{filter:drop-shadow(0 8px 24px rgba(0,0,0,.55))}
 .va-player-bigplay:hover{
-  transform:scale(1.08);color:#ff5a64;
-  filter:drop-shadow(0 0 22px rgba(255,60,70,.6));
+  transform:scale(1.06);color:#fff!important;
+  background:radial-gradient(circle at 50% 34%,rgba(255,72,82,.94),rgba(190,6,16,.96))!important;
+  border-color:rgba(255,255,255,.32)!important;
+  filter:drop-shadow(0 0 22px rgba(255,60,70,.55));
 }
-
 /* HUD sin fondo */
 .va-player-hud{
   background:none!important;border:0!important;box-shadow:none!important;
@@ -8066,17 +8071,15 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(!s.iframe||!s.mountedAt)return;
     if(s.status==="playing")return;
     if(s.status==="error")return;
-    if((s.autoPlayAttempts||0)>=3)return;
+    if((s.autoPlayAttempts||0)>=18)return;
     const now=Date.now();
-    if(now-s.mountedAt>10000)return;
-    if(now-(s.lastAutoPlayAt||0)<1400)return;
-    if(s.status==="loading"&&!s.bridgeReady&&!s.ready)return;
+    if(now-s.mountedAt>25000)return;
+    if(now-(s.lastAutoPlayAt||0)<1200)return;
     s.autoPlayAttempts=(s.autoPlayAttempts||0)+1;
     s.lastAutoPlayAt=now;
+    // Sin tocar s.status: solo cuando el reproductor confirme "playing" se
+    // oculta nuestro botón central. Si aún no está listo, se reintenta.
     sendPlayerCommand(s,"play",{},"vrek-autoplay-"+s.autoPlayAttempts);
-    s.status="playing";
-    if(loading&&loading.classList.contains("show"))setLoading(false);
-    updateUI(s);
   }
 
   /* ---------------- Siguiente episodio / fin ---------------- */
