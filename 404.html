@@ -3126,14 +3126,14 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 
 </style>
 <style>
-/* VREK — intro de reproducción (onda luminosa): tapa el reproductor y sus
-   controles nativos hasta que el vídeo empieza a avanzar de verdad. */
-.vrek-loader{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:min(8vh,84px);box-sizing:border-box;opacity:1;transition:opacity .55s ease;overflow:hidden}
+/* VREK — carga del reproductor (onda luminosa): vive dentro del escenario,
+   tapa el reproductor y sus controles nativos hasta que el vídeo avanza. */
+.vrek-loader{position:absolute;inset:0;z-index:6;background:radial-gradient(circle at 50% 46%,#0d0e12 0,#050506 58%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;opacity:1;transition:opacity .45s ease;overflow:hidden}
 .vrek-loader.is-done{opacity:0;pointer-events:none}
-.vrek-loader__logo{width:min(490px,72vw);height:auto;display:block;user-select:none;-webkit-user-drag:none;animation:vrek-logo-in .8s cubic-bezier(.2,.8,.2,1) both}
-.vrek-loader__wave{width:min(480px,72vw);height:64px;margin-top:74px;display:block;overflow:visible}
-@keyframes vrek-logo-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
-@media(max-width:640px){.vrek-loader__logo{width:min(330px,76vw)}.vrek-loader__wave{width:min(330px,76vw);margin-top:52px}}
+.vrek-loader__logo{width:min(190px,34vw);height:auto;display:block;user-select:none;-webkit-user-drag:none;animation:vrek-logo-in .7s cubic-bezier(.2,.8,.2,1) both}
+.vrek-loader__wave{width:min(190px,34vw);height:28px;margin-top:24px;display:block;overflow:visible}
+@keyframes vrek-logo-in{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:640px){.vrek-loader__logo{width:min(140px,38vw)}.vrek-loader__wave{width:min(140px,38vw);height:22px;margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.vrek-loader__logo{animation:none}.vrek-loader{transition:none}}
 </style>
 </head>
@@ -8038,7 +8038,8 @@ initAuth().catch(e=>{console.error(e);setView();});
         '<path class="vrek-loader__glow" fill="none" stroke="#E50914" stroke-width="7" stroke-linecap="round" opacity=".22"/>'+
         '<path class="vrek-loader__path" fill="none" stroke="url(#vrek-wave-gradient)" stroke-width="2.4" stroke-linecap="round"/>'+
       '</svg>';
-    document.body.appendChild(root);
+    const host=document.getElementById("va-player-stage")||document.body;
+    host.appendChild(root);
     introRoot=root;
     introPath=root.querySelector(".vrek-loader__path");
     introGlow=root.querySelector(".vrek-loader__glow");
