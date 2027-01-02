@@ -18,6 +18,14 @@ document.addEventListener("pointerdown",e=>{if(e.button>0)return;const t=e.targe
 ["pointerup","pointercancel"].forEach(ev=>window.addEventListener(ev,()=>release(false),{capture:true,passive:true}));
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target.closest){const el=e.target.closest(SEL);if(el){press(el);setTimeout(()=>release(false),140);}}},true);})();</script>
 <base href="/">
+<script>/* Carga rápida: catálogo y portada arrancan en paralelo desde el head, antes de parsear el resto de la página. */
+(()=>{try{const p=location.pathname;if(!(p==="/"||p.startsWith("/app")))return;
+const K="sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl",U="https://awkmefvkzsaencazhpyt.supabase.co";
+const H={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};
+window.__vrekEarlyCatalogAt=Date.now();
+window.__vrekEarlyCatalog=fetch(U+"/functions/v1/catalogo",{method:"POST",headers:H,body:JSON.stringify({action:"home",refresh:false})}).then(r=>r.ok?r.json():null).catch(()=>null);
+window.__vrekEarlyHero=fetch(U+"/rest/v1/rpc/web_home_hero",{method:"POST",headers:H,body:"{}"}).then(r=>r.ok?r.json():null).catch(()=>null);
+}catch(e){}})();</script>
 <title>VREK</title>
 <script>
 window.vrekRoute=()=>location.pathname.replace(/^\//,"").replace(/\/$/,"");
@@ -215,6 +223,9 @@ new MutationObserver(()=>setExpanded(!!(menu&&!menu.hidden&&menu.classList.conta
 <meta name="description" content="Descarga VREK para Android y PC. Las apps están en fase beta: solo versiones beta, directo desde los manifiestos oficiales.">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://awkmefvkzsaencazhpyt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+<link rel="preload" as="image" href="/assets/logo.png?v=2" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2589,7 +2600,7 @@ img{background:rgba(255,255,255,.04)}
 .app-loading.splash{position:fixed;inset:0;z-index:500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0;min-height:100dvh}
 .app-loading.splash::before{content:none}
 .splash-logo{display:flex;width:min(240px,62vw);aspect-ratio:520/177}
-.splash-logo span{flex:1;background-image:url("/assets/logo.png?v=2");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge 1.6s cubic-bezier(.22,1,.36,1) both!important}
+.splash-logo span{flex:1;background-image:url("/assets/logo.png?v=2");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge .85s cubic-bezier(.22,1,.36,1) both!important}
 .splash-logo span:nth-child(1){background-position:0% 0;--dx:-20px}
 .splash-logo span:nth-child(2){background-position:33.333% 0;--dx:-7px;animation-delay:.07s!important}
 .splash-logo span:nth-child(3){background-position:66.666% 0;--dx:7px;animation-delay:.14s!important}
@@ -2602,7 +2613,19 @@ img{background:rgba(255,255,255,.04)}
 .splash-dots i:nth-child(4){animation-delay:.45s!important}
 @keyframes splashDot{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.splash-logo span,.splash-dots i{animation:none!important;opacity:1}}
-#boot-splash{transition:opacity .35s ease}
+#boot-splash{transition:opacity .25s ease}
+.splash-wave{width:min(220px,56vw);height:26px;overflow:visible}
+.splash-wave path{fill:none;stroke:#e50914;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 240;animation:splashWave 1.15s linear infinite;filter:drop-shadow(0 0 7px rgba(229,9,20,.85))}
+.splash-wave .w2{stroke:rgba(255,255,255,.28);stroke-width:1.6;stroke-dasharray:none;animation:none;filter:none}
+@keyframes splashWave{to{stroke-dashoffset:-300}}
+@media (prefers-reduced-motion:reduce){.splash-wave path{animation:none}}
+.home-skel{padding:96px var(--pad,48px) 40px;max-width:1600px;margin:0 auto}
+.home-skel .sk-hero{height:min(52vh,460px);border-radius:24px;margin-bottom:34px}
+.home-skel .sk-row{display:flex;gap:14px;overflow:hidden;margin-bottom:30px}
+.home-skel .sk-card{flex:0 0 220px;aspect-ratio:16/9;border-radius:14px}
+.home-skel .sk-hero,.home-skel .sk-card{background:linear-gradient(100deg,#111 40%,#1d1d22 50%,#111 60%);background-size:200% 100%;animation:skShimmer 1.15s linear infinite}
+@keyframes skShimmer{to{background-position:-200% 0}}
+@media(max-width:860px){.home-skel{padding:22px 16px 110px}.home-skel .sk-card{flex-basis:150px}}
 #boot-splash.gone{opacity:0;pointer-events:none}
 /* Tipo app: nada se arrastra ni se selecciona (salvo campos de texto) */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -3325,8 +3348,8 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 </style>
 </head>
 <body>
-<div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<script>window.__vrekBootT=setTimeout(()=>{const b=document.getElementById('boot-splash');if(b)b.remove();},8000);</script>
+<div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><svg class="splash-wave" viewBox="0 0 300 26" aria-hidden="true"><path class="w2" d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/><path d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/></svg></div>
+<script>window.__vrekBootT=setTimeout(()=>{const b=document.getElementById('boot-splash');if(b)b.remove();},3500);</script>
 <div class="bg"></div>
 
 <!-- Reproductor embebido VREK (oculto hasta que se da Reproducir) -->
@@ -4132,7 +4155,7 @@ const state={
   realtime:null,poll:null,realtimeUser:null,realtimeStatus:"",realtimeRetry:null,realtimeFails:0
 };
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
-function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),400);}
+function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),280);}
 function setView(){
   const h=vrekRoute();
   if(state.user&&profile()?.is_kids&&!h.startsWith("app")){document.body.classList.add("kids-mode");vrekGo("app");return;}
@@ -5687,8 +5710,16 @@ async function fetchCatalogOnce(force=false){
     // Única fuente del catálogo web: Edge Function `catalogo`, que aplica la misma
     // regla de disponibilidad que VREK PC (feeds + /public/exists de VideoAPI).
     // Sin fallback a TVMaze ni a TMDB: lo que no se verifica, no se muestra.
-    const {data,error}=await Promise.race([sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("catalogo_timeout")),8000))]);
-    if(error)throw error;
+    let data=null;
+    if(!force&&window.__vrekEarlyCatalog&&Date.now()-(window.__vrekEarlyCatalogAt||0)<60000){
+      data=await Promise.race([window.__vrekEarlyCatalog,new Promise(r=>setTimeout(()=>r(null),5000))]);
+      window.__vrekEarlyCatalog=null;
+    }
+    if(!data?.items?.length){
+      const res=await Promise.race([sb.functions.invoke("catalogo",{body:{action:"home",refresh:!!force}}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("catalogo_timeout")),5000))]);
+      if(res.error)throw res.error;
+      data=res.data;
+    }
     items=(data?.items||[]).map(x=>normItem(x,"videoapi")).filter(x=>x&&x.verified);
   }catch(e){console.error("catálogo no verificado:",e);items=[];}
   items.sort((a,b)=>(b.rating||0)-(a.rating||0));
@@ -5699,7 +5730,7 @@ async function fetchCatalogOnce(force=false){
 /* Arranque degradado anti-cuelgue (28/12/2026): con Supabase lento por
    egress excedido, el Inicio pinta con el catálogo cacheado en el equipo
    y refresca en segundo plano. Ninguna petición deja el splash infinito. */
-function catalogCacheRead(){try{const c=JSON.parse(localStorage.getItem("vrek-catalog-cache")||"null");if(c&&Array.isArray(c.items)&&c.items.length&&Date.now()-c.at<6*3600*1000)return{items:c.items,source:"cache",cachedAt:c.at};}catch(e){}return null;}
+function catalogCacheRead(){try{const c=JSON.parse(localStorage.getItem("vrek-catalog-cache")||"null");if(c&&Array.isArray(c.items)&&c.items.length&&Date.now()-c.at<7*24*3600*1000)return{items:c.items,source:"cache",cachedAt:c.at};}catch(e){}return null;}
 function catalogCacheWrite(cat){try{if(cat?.items?.length)localStorage.setItem("vrek-catalog-cache",JSON.stringify({at:Date.now(),items:cat.items.slice(0,160)}));}catch(e){}}
 async function loadCatalog(force=false){
   if(appState.catalog?.items?.length&&!force)return appState.catalog;
@@ -5714,7 +5745,7 @@ async function loadCatalog(force=false){
   const run=(async()=>{
     let cat=await fetchCatalogOnce(force);
     if(!cat?.items?.length){
-      await new Promise(r=>setTimeout(r,900));
+      await new Promise(r=>setTimeout(r,300));
       cat=await fetchCatalogOnce(force);
     }
     if(cat?.items?.length)catalogCacheWrite(cat);
@@ -5797,7 +5828,8 @@ function loadPinnedHero(){
       try{localStorage.setItem("vrek-pinned-hero",JSON.stringify(data));}catch(e){}
       return normItem({...data,verified:true},"admin");
     }catch(e){return null}})();
-    const timed=await Promise.race([fetchPinned,new Promise(r=>setTimeout(()=>r("timeout"),2500))]);
+    if(cached?.id&&cached?.title){fetchPinned.catch(()=>{});return normItem({...cached,verified:true},"admin");}
+    const timed=await Promise.race([fetchPinned,new Promise(r=>setTimeout(()=>r("timeout"),400))]);
     if(timed!=="timeout")return timed;
     return cached?.id&&cached?.title?normItem({...cached,verified:true},"admin"):null;
   })();
@@ -7016,7 +7048,20 @@ async function renderApp(){
   if(["membresias","comunidad","config"].includes(page)&&state.user&&vrekPremium===null)await loadPremium();
   applyPlusTheme();
   if(needsCatalog&&!appState.catalog?.items?.length){
-    root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`);
+    const catalogWait=loadCatalog();
+    const quick=await Promise.race([catalogWait.then(()=>true),new Promise(r=>setTimeout(()=>r(false),850))]);
+    if(!quick&&!appState.catalog?.items?.length){
+      // Inicio usable ya: esqueleto con navegación real; el catálogo sigue
+      // en segundo plano y repinta solo al llegar (sin splash infinito).
+      hideBootSplash();
+      root.innerHTML=appShell("Inicio",`<div class="home-skel" aria-label="Cargando catálogo"><div class="sk-hero"></div><div class="sk-row">${"<div class=\"sk-card\"></div>".repeat(6)}</div><div class="sk-row">${"<div class=\"sk-card\"></div>".repeat(6)}</div></div>`);
+      catalogWait.then(()=>{if(document.body.dataset.view==="app"&&!document.querySelector(".wa-chat"))renderApp();}).catch(()=>{});
+      return;
+    }
+    if(vrekRoute()&&!vrekRoute().startsWith("app"))return;
+  }
+  if(false){
+    root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><svg class="splash-wave" viewBox="0 0 300 26" aria-hidden="true"><path class="w2" d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/><path d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/></svg></div>`);
     await loadCatalog();
     if(vrekRoute()&&!vrekRoute().startsWith("app"))return; // navegó fuera mientras cargaba
   }
@@ -7546,11 +7591,20 @@ window.addEventListener("popstate",()=>{
 })();
 
 async function initAuth(){
-  const {data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));state.user=data.session?.user||null;state.authChecked=true;if(state.user)state.forceMainProfile=true;
+  // Sesión local al instante: Inicio pinta sin esperar la confirmación de red.
+  try{const raw=localStorage.getItem("vrek-web-auth");const j=raw?JSON.parse(raw):null;
+    const s=j?.currentSession||j?.session||j;
+    if(s?.user?.id&&(!s.expires_at||s.expires_at*1000>Date.now()-60000)){state.user=s.user;state.forceMainProfile=true;}}catch(e){}
+  if(state.user){window.__vrekEarlyPainted=true;updateNav();setView();loadAccount(false).then(()=>loadDev().catch(()=>{})).catch(()=>{});setupRealtime();loadNotifications();}
+  const {data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:state.user?{user:state.user}:null}}),3000))]).catch(()=>({data:{session:state.user?{user:state.user}:null}}));
+  const confirmed=data.session?.user||null;
+  if(confirmed?.id!==state.user?.id){state.user=confirmed;if(state.user)state.forceMainProfile=true;}
+  state.authChecked=true;
   if(!state.user&&(vrekRoute().startsWith("app")||(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)))sessionStorage.setItem("vrek-guest","1");
   if(!vrekRoute()&&matchMedia("(orientation:landscape) and (min-width:1024px)").matches)vrekGo("app");
-  updateNav();setView();
-  if(state.user){loadAccount(false).then(()=>loadDev().catch(()=>{})).catch(()=>{});setupRealtime();loadNotifications();setView();}
+  updateNav();
+  if(!window.__vrekEarlyPainted){setView();
+    if(state.user){loadAccount(false).then(()=>loadDev().catch(()=>{})).catch(()=>{});setupRealtime();loadNotifications();setView();}}
   sb.auth.onAuthStateChange(async(event,session)=>{
     const next=session?.user||null,changed=next?.id!==state.user?.id;state.user=next;state.dev.checked=false;
     if(changed){
