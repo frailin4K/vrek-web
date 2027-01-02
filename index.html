@@ -1667,23 +1667,37 @@ img{background:rgba(255,255,255,.04)}
 /* Capa de gestos */
 .va-player-capture{position:absolute;inset:0;z-index:3;background:transparent;touch-action:none;cursor:pointer}
 
-/* Carga */
+/* Carga — estados reales de carga del contenido */
 .va-player-loading{
   position:absolute;inset:0;z-index:5;display:none;place-items:center;padding:24px;text-align:center;
-  background:radial-gradient(circle at 50% 44%,#15161a 0,#060607 56%,#000 100%);
+  background:radial-gradient(circle at 50% 44%,#0d0e12 0,#050506 55%,#000 100%);
 }
 .va-player-loading.show{display:grid}
-.va-player-loading-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+.va-player-loading-inner{display:flex;flex-direction:column;align-items:center;gap:16px}
 .va-player-loading .spin{
-  width:46px;height:46px;border-radius:50%;
-  background:conic-gradient(from 0deg,rgba(255,255,255,.08),rgba(229,9,20,.25) 35%,var(--vp-red) 72%,#ff8c92);
+  width:48px;height:48px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,255,255,.06),rgba(229,9,20,.2) 30%,var(--vp-red) 65%,#ff7a82);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
   mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);
-  animation:vaSpin .85s linear infinite!important;
+  animation:vaSpin .8s linear infinite!important;
 }
-.va-player-loading-text{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.56)}
+.va-player-loading-text{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.va-player-loading-sub{font-size:11px;color:rgba(255,255,255,.35);min-height:14px}
+.va-player-loading-progress{width:min(260px,70vw);height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.va-player-loading-progress i{display:block;width:0%;height:100%;background:linear-gradient(90deg,var(--vp-red),#ff5a64);transition:width .3s ease}
 .va-player-skeleton{width:min(230px,66vw);height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
 .va-player-skeleton i{display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,#ff4d57,transparent);animation:vaSkeleton 1.15s ease-in-out infinite!important}
+
+/* Buffering overlay durante reproducción */
+.va-player-buffering{
+  position:absolute;inset:0;z-index:6;display:none;place-items:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(8,9,14,.85) 0,rgba(0,0,0,.95) 100%);
+}
+.va-player-buffering.show{display:grid}
+.va-player-buffering-inner{display:flex;flex-direction:column;align-items:center;gap:14px}
+.va-player-buffering .spin{width:40px;height:40px}
+.va-player-buffering-text{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+
 @keyframes vaSpin{to{transform:rotate(360deg)}}
 @keyframes vaSkeleton{from{transform:translateX(-130%)}to{transform:translateX(340%)}}
 @keyframes vaMenuIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -3441,8 +3455,16 @@ document.addEventListener('DOMContentLoaded',paint);paint();})();
     <div class="va-player-loading" id="va-player-loading">
       <div class="va-player-loading-inner">
         <div class="spin"></div>
-        <div class="va-player-loading-text">Cargando reproductor…</div>
-        <div class="va-player-skeleton"><i></i></div>
+        <div class="va-player-loading-text">Cargando contenido…</div>
+        <div class="va-player-loading-sub" id="va-player-loading-sub"></div>
+        <div class="va-player-loading-progress"><i></i></div>
+      </div>
+    </div>
+
+    <div class="va-player-buffering" id="va-player-buffering">
+      <div class="va-player-buffering-inner">
+        <div class="spin"></div>
+        <div class="va-player-buffering-text">Buffering…</div>
       </div>
     </div>
 
@@ -7712,6 +7734,9 @@ initAuth().catch(e=>{console.error(e);setView();});
   const stage=$("#va-player-stage");
   const frame=$("#va-player-frame");
   const loading=$("#va-player-loading");
+  const loadingSub=$("#va-player-loading-sub");
+  const loadingProgress=$(".va-player-loading-progress i");
+  const buffering=$("#va-player-buffering");
   const capture=$("#va-player-capture");
 
   const elDirectExit=$("#va-player-direct-exit");
@@ -7931,11 +7956,24 @@ initAuth().catch(e=>{console.error(e);setView();});
     modal?.classList.toggle("is-loading",!!show);
     clearTimeout(loadFallback);
     if(show){
+      if(loadingSub)loadingSub.textContent="";
+      if(loadingProgress)loadingProgress.style.width="0%";
       loadFallback=setTimeout(()=>{
         if(loading)loading.classList.remove("show");
         modal?.classList.remove("is-loading");
       },12000);
+    }else{
+      if(loadingProgress)loadingProgress.style.width="100%";
     }
+  }
+  function setLoadingProgress(pct, text){
+    if(!loading || !loading.classList.contains("show"))return;
+    if(loadingProgress)loadingProgress.style.width=Math.max(0,Math.min(100,pct))+"%";
+    if(loadingSub && text)loadingSub.textContent=text;
+  }
+  function showBuffering(show){
+    if(!buffering)return;
+    buffering.classList.toggle("show",!!show);
   }
   function setIdle(idle){
     if(!modal)return;
@@ -8735,16 +8773,46 @@ initAuth().catch(e=>{console.error(e);setView();});
       s.seenProgress=true;
       s.lastStateAt=Date.now();
     }
-    if(duration!=null&&duration>0)s.duration=duration;
+    if(duration!=null&&duration>0){
+      s.duration=duration;
+      // Progreso de carga inicial al obtener duración
+      if(s.status==="loading" && !s.durationReceived){
+        s.durationReceived=true;
+        setLoadingProgress(75, "Vídeo listo, iniciando…");
+      }
+    }
     if(typeof data.player_status==="string"){
       if(data.player_status!=="loading"){
         s.bridgeReady=true;
+        if(s.status==="loading" && !s.bridgeReadyFired){
+          s.bridgeReadyFired=true;
+          setLoadingProgress(15, "Conectado al servidor…");
+        }
       }
       if(data.player_status==="completed"){s.ended=true;s.status="ended";}
       else if(data.player_status==="paused"&&syncBusy){/* pulso interno de sincronización: ignorar */}
-      else if(!s.ended||data.player_status==="playing"||data.player_status==="paused"){
-        s.status=data.player_status;
+      else if(data.player_status==="playing"){
+        s.status="playing";
+        if(s.status==="loading" && !s.playFired){
+          s.playFired=true;
+          setLoadingProgress(50, "Reproduciendo…");
+        }
+      }else if(data.player_status==="paused" && s.status!=="loading"){
+        s.status="paused";
       }
+    }
+    // Progreso por eventos específicos
+    if(evt==="bridge_ready" && s.status==="loading" && !s.bridgeReadyFired){
+      s.bridgeReadyFired=true;
+      setLoadingProgress(15, "Conectado al servidor…");
+    }
+    if(evt==="play" && s.status==="loading" && !s.playFired){
+      s.playFired=true;
+      setLoadingProgress(50, "Reproduciendo…");
+    }
+    if(evt==="ready" && s.status==="loading" && !s.readyFired){
+      s.readyFired=true;
+      setLoadingProgress(85, "Casi listo…");
     }
     if(typeof data.playing==="boolean"&&typeof data.player_status!=="string"){
       if(!(syncBusy&&!data.playing))s.status=data.playing?"playing":"paused";
@@ -8756,7 +8824,17 @@ initAuth().catch(e=>{console.error(e);setView();});
     }
     if(typeof data.muted==="boolean")s.muted=!!data.muted;
     if(typeof data.volume==="number"&&Number.isFinite(data.volume))s.volume=Math.max(0,Math.min(1,data.volume));
-    if(typeof data.buffered==="number"&&Number.isFinite(data.buffered))s.buffered=data.buffered;
+    if(typeof data.buffered==="number"&&Number.isFinite(data.buffered)){
+      s.buffered=data.buffered;
+    }
+    // Mostrar/ocultar buffering durante reproducción
+    if(s.status==="playing"&&s.duration>0){
+      const bufferedAhead=s.buffered - s.currentTime;
+      const isBuffering=bufferedAhead < 1.5 && s.buffered < s.duration - 2;
+      showBuffering(isBuffering);
+    }else{
+      showBuffering(false);
+    }
     if(Array.isArray(data.available_qualities)){
       s.qualities=data.available_qualities.filter(o=>o&&typeof o==="object").map(o=>({index:Number(o.index),label:String(o.label||"")}));
     }
@@ -8766,7 +8844,12 @@ initAuth().catch(e=>{console.error(e);setView();});
       s.subtitles=data.subtitles.filter(o=>o&&typeof o==="object").map(o=>({index:Number(o.index),label:String(o.label||""),lang:String(o.lang||"")}));
     }
     if(typeof data.subtitle_index==="number"&&Number.isFinite(data.subtitle_index))s.subtitleIndex=data.subtitle_index;
-    if(evt==="ready"||evt==="bridge_ready"||data.event_type==="ready")s.ready=true;
+    if(evt==="ready"||evt==="bridge_ready"||data.event_type==="ready"){
+      s.ready=true;
+      if(s.status==="loading"){
+        setLoadingProgress(85, "Casi listo…");
+      }
+    }
     // Un "ready" real (loadedmetadata) puede volver a marcar el wrapper como
     // paused; permitimos otra sincronización tras él.
     if(evt==="ready"){s.nativeUiSynced=false;}
@@ -8799,9 +8882,12 @@ initAuth().catch(e=>{console.error(e);setView();});
       finishIntro(s,true);
       showWarning("No se pudo reproducir este título. Inténtalo de nuevo más tarde.",8000);
     }
-    if(s.status==="playing"||s.status==="paused"||s.status==="ended"||s.status==="error"||s.duration>0){
-      if(loading&&loading.classList.contains("show"))setLoading(false);
-    }
+    // Solo ocultar loading cuando el vídeo está realmente reproduciéndose con buffer
+    // o en estados finales/error. No ocultar solo por tener duration.
+    const readyToHide= s.status==="error" || s.status==="ended" ||
+      (s.status==="playing" && (s.currentTime||0) > 0.5) ||
+      (s.status==="paused" && s.seenProgress);
+    if(readyToHide && loading&&loading.classList.contains("show"))setLoading(false);
     if(!s.resumeApplied)maybeApplyResume(s);
     if(s.resumeApplied&&s.seenProgress)scheduleSave(s,false);
     updateUI(s);
@@ -9125,7 +9211,11 @@ initAuth().catch(e=>{console.error(e);setView();});
       nativeSyncTimer:0,
       nativeSyncTimer2:0,
       introDone:false,
-      introLastProgress:null
+      introLastProgress:null,
+      durationReceived:false,
+      bridgeReadyFired:false,
+      playFired:false,
+      readyFired:false
     };
     session=currentSession;
     updateUI(currentSession);
@@ -9176,6 +9266,7 @@ initAuth().catch(e=>{console.error(e);setView();});
             finishIntro(currentSession,true);
             updateUI(currentSession);
           }else{
+            // No ocultar loading aquí: se oculta en applyPlayerState cuando el vídeo está listo
             maybeApplyResume(currentSession);
             maybeAutoPlay(currentSession);
           }
