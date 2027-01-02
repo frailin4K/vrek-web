@@ -10036,30 +10036,39 @@ window.VREK_CF_API='https://vrek-api-beta.vrek.workers.dev';
  var badge=document.createElement('div');badge.id='cf-beta-badge';
  badge.innerHTML='☁️ BETA Cloudflare <span style="opacity:.65;font-weight:500">prueba, no oficial</span><button id="cf-beta-open">Probar API</button>';
  var panel=document.createElement('div');panel.id='cf-beta-panel';
- panel.innerHTML='<h3>Backend Cloudflare (beta)</h3><div style="opacity:.7">Datos de prueba en D1. La web oficial sigue en Supabase.</div>'
+ panel.innerHTML='<h3>Backend Cloudflare (beta)</h3><div style="opacity:.7">Híbrido: Cloudflare cachea lecturas, Supabase sigue siendo cuentas y datos reales.</div>'
   +'<div class="row"><span>Health</span><b id="cf-h">…</b></div>'
-  +'<div class="row"><span>Hero D1</span><b id="cf-hero">…</b></div>'
-  +'<div class="row"><span>Sorteos D1</span><b id="cf-raf">…</b></div>'
-  +'<div class="row"><span>Anuncios D1</span><b id="cf-ads">…</b></div>'
-  +'<input id="cf-email" type="email" placeholder="tu correo para código (beta)">'
-  +'<button class="go" id="cf-login">Enviarme código</button><div id="cf-beta-msg"></div>';
+  +'<div class="row"><span>Catálogo caché</span><b id="cf-hero">…</b></div>'
+  +'<div class="row"><span>Sesión</span><b id="cf-raf">sin entrar</b></div>'
+  +'<div class="row"><span>Anuncios caché</span><b id="cf-ads">…</b></div>'
+  +'<input id="cf-email" type="email" autocomplete="email" placeholder="tu correo">'
+  +'<input id="cf-pass" type="password" autocomplete="current-password" placeholder="tu contraseña">'
+  +'<button class="go" id="cf-login">Entrar con contraseña</button>'
+  +'<button class="go" id="cf-register" style="background:#26262e;color:#fff;margin-top:8px">Crear cuenta</button>'
+  +'<button class="go" id="cf-logout" style="display:none;background:#3a1414;color:#ffb3b3;margin-top:8px">Cerrar sesión beta</button><div id="cf-beta-msg"></div>';
  function mount(){if(!document.getElementById('cf-beta-badge'))document.body.appendChild(badge);if(!document.getElementById('cf-beta-panel'))document.body.appendChild(panel);} mount(); setInterval(mount,1000);
  function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
  async function check(){
    try{var r=await fetch(window.VREK_CF_API+'/health');var d=await r.json();set('cf-h',d.ok?'OK ✅':'falló');}catch(e){set('cf-h','sin conexión ❌');}
-   try{var r2=await fetch(window.VREK_CF_API+'/api/home/hero');var d2=await r2.json();set('cf-hero',d2&&d2.title?d2.title:'vacío');}catch(e){set('cf-hero','error');}
-   try{var r3=await fetch(window.VREK_CF_API+'/api/raffles/public');var d3=await r3.json();set('cf-raf',(d3.raffles||[]).length+' de prueba');}catch(e){set('cf-raf','error');}
-   try{var r4=await fetch(window.VREK_CF_API+'/api/ads/config?platform=web');var d4=await r4.json();set('cf-ads',(d4.ads||[]).length+' activos');}catch(e){set('cf-ads','error');}
+   try{var r2=await fetch(window.VREK_CF_API+'/api/hybrid/catalog/home');var d2=await r2.json();set('cf-hero',((d2.items||[]).length)+' títulos '+(r2.headers.get('x-vrek-cache')||''));}catch(e){set('cf-hero','error');}
+   try{var ses=JSON.parse(localStorage.getItem('vrek-cf-hybrid-session')||'null');set('cf-raf',ses&&ses.user?ses.user.email:'sin entrar');document.getElementById('cf-logout').style.display=ses?'block':'none';}catch(e){set('cf-raf','sin entrar');}
+   try{var r4=await fetch(window.VREK_CF_API+'/api/hybrid/ads?platform=web');var d4=await r4.json();set('cf-ads',(Array.isArray(d4)?d4.length:(d4.ads||[]).length)+' '+(r4.headers.get('x-vrek-cache')||''));}catch(e){set('cf-ads','error');}
  }
  document.getElementById('cf-beta-open').onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';check();};
- document.getElementById('cf-login').onclick=async function(){
-   var email=document.getElementById('cf-email').value.trim(),msg=document.getElementById('cf-beta-msg');
-   if(!email){msg.textContent='Escribe tu correo primero.';return;}
-   msg.textContent='Pidiendo código…';
-   try{var r=await fetch(window.VREK_CF_API+'/api/auth/code/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:email})});
-       var d=await r.json();msg.textContent=d.message||(d.ok?'Código enviado ✅':'No se pudo todavía.');}
+ async function cfAuth(path,label){
+   var email=document.getElementById('cf-email').value.trim(),pass=document.getElementById('cf-pass').value,msg=document.getElementById('cf-beta-msg');
+   if(!email||!pass){msg.textContent='Escribe correo y contraseña.';return;}
+   msg.textContent=label+'…';
+   try{var r=await fetch(window.VREK_CF_API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:email,password:pass})});
+       var d=await r.json();
+       if(r.ok&&d.session&&d.session.access_token){localStorage.setItem('vrek-cf-hybrid-session',JSON.stringify({session:d.session,user:d.user}));msg.textContent='Sesión iniciada ✅ '+(d.user?d.user.email:'');check();}
+       else if(r.ok){msg.textContent='Cuenta creada. Revisa tu correo si pide confirmación.';}
+       else msg.textContent=d.message||'No se pudo entrar.';}
    catch(e){msg.textContent='Sin conexión con la beta.';}
- };
+ }
+ document.getElementById('cf-login').onclick=function(){cfAuth('/api/auth/login','Entrando');};
+ document.getElementById('cf-register').onclick=function(){cfAuth('/api/auth/register','Creando cuenta');};
+ document.getElementById('cf-logout').onclick=async function(){try{var ses=JSON.parse(localStorage.getItem('vrek-cf-hybrid-session')||'null');if(ses)await fetch(window.VREK_CF_API+'/api/auth/logout',{method:'POST',headers:{authorization:'Bearer '+ses.session.access_token}});}catch(e){}localStorage.removeItem('vrek-cf-hybrid-session');document.getElementById('cf-beta-msg').textContent='Sesión cerrada.';check();};
 })();
 </script>
 </body>
