@@ -4889,6 +4889,46 @@ function searchCard(x){
     <h3>${esc(x.title)}</h3><p>${isKidsMode()?esc(typeName(x.type)):[x.year,x.rating?`${starIco()} ${Number(x.rating).toFixed(1)}`:""].filter(Boolean).join(" · ")}</p></a>`;
 }
 const VREK_AD_ID="5816d7ceae8c98c00cdf3f99ca31919c";
+/* Anuncios controlados desde Admin (tabla ad_slots): toggle 1 click por
+   proveedor/ubicación. Si la config carga, manda ella; si falla la red,
+   respaldo = Adsterra actual para no romper nada. */
+let vrekAdsCfg=null,vrekAdsCfgPromise=null;
+function loadAdsCfg(){
+ if(vrekAdsCfgPromise)return vrekAdsCfgPromise;
+ vrekAdsCfgPromise=(async()=>{try{
+   const{data,error}=await Promise.race([sb.rpc("ads_config",{p_platform:"web"}),
+     new Promise((_,rej)=>setTimeout(()=>rej(new Error("ads_timeout")),3500))]);
+   if(error)throw error;
+   vrekAdsCfg=Array.isArray(data)?data:[];
+ }catch(e){vrekAdsCfg=null}
+  return vrekAdsCfg})();
+ return vrekAdsCfgPromise;
+}
+function adCfgFor(slot){
+ if(vrekAdsCfg===null)return{provider:"Adsterra",placement:slot,kind:"native_script",
+   script_url:"https://bancadeltempoidea.org/21/"+VREK_AD_ID,container_id:"container-"+VREK_AD_ID};
+ return vrekAdsCfg.find(a=>a.placement===slot)||null;
+}
+function adCapOk(cfg){
+ try{
+  const day=vrekAdDay();
+  if(cfg.max_per_day>0){const k="vrek-ad-day-"+cfg.placement;
+    const v=JSON.parse(localStorage.getItem(k)||"null");
+    if(v&&v.day===day&&v.n>=cfg.max_per_day)return false;}
+  if(cfg.max_per_session>0){const n=parseInt(sessionStorage.getItem("vrek-ad-sess-"+cfg.placement)||"0");
+    if(n>=cfg.max_per_session)return false;}
+ }catch(e){}
+ return true;
+}
+function adCapCount(cfg){
+ try{
+  const day=vrekAdDay(),k="vrek-ad-day-"+cfg.placement;
+  const v=JSON.parse(localStorage.getItem(k)||"null");
+  localStorage.setItem(k,JSON.stringify({day,n:(v&&v.day===day?v.n:0)+1}));
+  const sk="vrek-ad-sess-"+cfg.placement;
+  sessionStorage.setItem(sk,String((parseInt(sessionStorage.getItem(sk)||"0"))+1));
+ }catch(e){}
+}
 const vrekAdDay=()=>new Date().toLocaleDateString("en-CA");
 const vrekAdClosed=()=>{try{return localStorage.getItem("vrek-ad-closed-day")===vrekAdDay();}catch(e){return false;}};
 // Adsterra solo da UNA unidad nativa por sitio y su contenedor tiene un id
@@ -4897,10 +4937,11 @@ const vrekAdClosed=()=>{try{return localStorage.getItem("vrek-ad-closed-day")===
 const vrekAdCache={};
 function adHTML(slot){
   if(isKidsMode()||vrekAdClosed()||noAds())return "";
+  if(vrekAdsCfg!==null&&!adCfgFor(slot))return "";
   return `<div data-vrek-ad-slot="${slot}"></div>`;
 }
 function homeAdHTML(){return adHTML("inicio-1");}
-function vrekAdSrcdoc(){
+function vrekAdSrcdoc(cfg){cfg=cfg||adCfgFor("inicio-1")||{};
   const css=`body{margin:0;background:transparent;font-family:Manrope,system-ui,sans-serif;overflow:hidden}
 [class$="__stand"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
 [class$="__bn-container"]{box-sizing:border-box!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden!important}
@@ -4912,9 +4953,9 @@ function vrekAdSrcdoc(){
 [class$="__title"]{box-sizing:border-box!important;flex:0 0 auto!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0!important;padding:10px 14px!important;text-align:left!important;color:#f2f2f4!important;font-size:13.5px!important;font-weight:700!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
 [class$="__cancel-btn"],[class*="__report"]{display:none!important}
 @media(max-width:700px){[class$="__stand"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}[class$="__bn-container"]:nth-child(n+3){display:none!important}[class$="__bn"]{border-radius:12px!important}[class$="__img-container"]{border-radius:12px 12px 0 0!important}[class$="__title"]{height:48px!important;min-height:48px!important;max-height:48px!important;font-size:11.5px!important;line-height:1.3!important;padding:7px 9px!important}}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>${css}</style></head><body><script async data-cfasync="false" src="https://bancadeltempoidea.org/21/${VREK_AD_ID}"><\/script><div id="container-${VREK_AD_ID}"></div></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>${css}</style></head><body><script async data-cfasync="false" src="${cfg.script_url||("https://bancadeltempoidea.org/21/"+VREK_AD_ID)}"><\/script><div id="${cfg.container_id||("container-"+VREK_AD_ID)}"></div></body></html>`;
 }
-function createAdBox(slot){
+function createAdBox(slot,cfg){cfg=cfg||adCfgFor(slot)||{};
   const box=document.createElement("section");
   box.className="vrek-ad";box.dataset.adSlot=slot;box.setAttribute("aria-label","Publicidad");
   box.innerHTML=`<span class="vrek-ad-label">Patrocinado</span><button class="vrek-ad-close" type="button" aria-label="Cerrar anuncio" data-ad-close>✕</button>`;
@@ -4928,7 +4969,7 @@ function createAdBox(slot){
     document.querySelectorAll(".vrek-ad").forEach(x=>x.remove());
   });
   let done=false,tries=0,observer=null,poll=null;
-  const container=()=>{try{return frame.contentDocument?.getElementById("container-"+VREK_AD_ID);}catch(e){return null;}};
+  const container=()=>{try{return frame.contentDocument?.getElementById(cfg.container_id||("container-"+VREK_AD_ID));}catch(e){return null;}};
   const filled=()=>{const c=container();return !!c&&(c.children.length>0||c.textContent.trim().length>0);};
   const fit=()=>{
     try{
@@ -4941,14 +4982,18 @@ function createAdBox(slot){
     if(done)return;done=true;
     if(observer)observer.disconnect();
     if(poll)clearInterval(poll);
-    if(ok&&document.body.contains(box)){box.classList.add("filled");fit();setTimeout(fit,350);}
+    if(ok&&document.body.contains(box)){box.classList.add("filled");adCapCount(cfg);fit();setTimeout(fit,350);}
     else{box.remove();delete vrekAdCache[slot];}
   };
   const check=()=>{if(filled())finish(true);};
   const load=()=>{
     if(done||!document.body.contains(box))return;
     tries++;
-    frame.srcdoc=vrekAdSrcdoc();
+    if(cfg.kind==="iframe"&&cfg.iframe_url){frame.src=cfg.iframe_url;frame.onload=()=>finish(true);return;}
+    if(cfg.kind==="image_link"&&cfg.image_url){
+      frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>body{margin:0;font-family:Manrope,system-ui,sans-serif}a{display:block;text-decoration:none;color:#f2f2f4;background:#17171c;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden}img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}p{margin:0;padding:10px 14px;font-size:13.5px;font-weight:700}</style></head><body><a href="${cfg.link_url||"#"}" rel="sponsored noopener"><img src="${cfg.image_url}" alt="">${cfg.title?`<p>${cfg.title}</p>`:""}</a></body></html>`;
+      frame.onload=()=>finish(true);return;}
+    frame.srcdoc=vrekAdSrcdoc(cfg);
     frame.onload=()=>{
       check();
       const c=container();
@@ -4971,14 +5016,17 @@ function createAdBox(slot){
   window.addEventListener("resize",()=>{if(box.classList.contains("filled"))fit();});
   return box;
 }
-function bindAds(){
+async function bindAds(){
   if(vrekPremium===null&&state.user)loadPremium();
+  if(vrekAdsCfg===null&&!vrekAdsCfgPromise){await loadAdsCfg();
+    document.querySelectorAll(".vrek-ad").forEach(x=>{const c=adCfgFor(x.dataset.adSlot);if(!c){x.remove();delete vrekAdCache[x.dataset.adSlot];}});}
   document.querySelectorAll("[data-vrek-ad-slot]").forEach(marker=>{
     const slot=marker.dataset.vrekAdSlot;
-    if(isKidsMode()||vrekAdClosed()||noAds()){marker.remove();return;}
+    const cfg=adCfgFor(slot);
+    if(isKidsMode()||vrekAdClosed()||noAds()||!cfg||!adCapOk(cfg)){marker.remove();return;}
     let box=vrekAdCache[slot];
     if(box&&document.body.contains(box)){marker.remove();return;}
-    if(!box){box=createAdBox(slot);vrekAdCache[slot]=box;}
+    if(!box){box=createAdBox(slot,cfg);vrekAdCache[slot]=box;}
     marker.replaceWith(box);
     if(slot==="inicio-1"||!("IntersectionObserver" in window))box.__vrekAdStart();
     else{
