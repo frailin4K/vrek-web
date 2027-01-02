@@ -2122,7 +2122,7 @@ img{background:rgba(255,255,255,.04)}
 /* Botón central: disco oscuro que tapa el botón nativo de vimeos al pausar */
 .va-player-bigplay,
 .va-player-bigplay:hover{
-  background:radial-gradient(circle at 50% 34%,rgba(22,24,31,.95),rgba(4,5,8,.97))!important;
+  background:radial-gradient(circle at 50% 34%,#16181f,#040508)!important;
   border:1px solid rgba(255,255,255,.22)!important;
   -webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important;
   box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)!important;
@@ -3124,6 +3124,17 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){#support-prompt[open]{animation:none}}
 
+</style>
+<style>
+/* VREK — intro de reproducción (onda luminosa): tapa el reproductor y sus
+   controles nativos hasta que el vídeo empieza a avanzar de verdad. */
+.vrek-loader{position:fixed;inset:0;z-index:2147483647;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:min(8vh,84px);box-sizing:border-box;opacity:1;transition:opacity .55s ease;overflow:hidden}
+.vrek-loader.is-done{opacity:0;pointer-events:none}
+.vrek-loader__logo{width:min(490px,72vw);height:auto;display:block;user-select:none;-webkit-user-drag:none;animation:vrek-logo-in .8s cubic-bezier(.2,.8,.2,1) both}
+.vrek-loader__wave{width:min(480px,72vw);height:64px;margin-top:74px;display:block;overflow:visible}
+@keyframes vrek-logo-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:640px){.vrek-loader__logo{width:min(330px,76vw)}.vrek-loader__wave{width:min(330px,76vw);margin-top:52px}}
+@media(prefers-reduced-motion:reduce){.vrek-loader__logo{animation:none}.vrek-loader{transition:none}}
 </style>
 </head>
 <body>
@@ -7976,6 +7987,90 @@ initAuth().catch(e=>{console.error(e);setView();});
     updateDebug(s);
   }
 
+  /* ---------------- Intro de reproducción (onda luminosa) ---------------- */
+  const introReduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let introRoot=null,introRaf=0,introPath=null,introGlow=null,introStarted=0,introRemoveTimer=0;
+  function introWavePath(phase){
+    const w=480,h=64,mid=h/2,points=[];
+    for(let x=0;x<=w;x+=4){
+      const t=x/w;
+      let envelope=Math.sin(Math.PI*t);
+      envelope=Math.pow(envelope,1.35);
+      const y=mid+Math.sin(t*Math.PI*5.2-phase)*18*envelope;
+      points.push((x===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(2));
+    }
+    return points.join(" ");
+  }
+  function introFrame(now){
+    if(!introRoot)return;
+    const phase=introReduced?0:((now-introStarted)/1000)*3.4;
+    const d=introWavePath(phase);
+    introPath.setAttribute("d",d);
+    introGlow.setAttribute("d",d);
+    introRaf=window.requestAnimationFrame(introFrame);
+  }
+  function destroyIntro(){
+    if(introRaf){try{window.cancelAnimationFrame(introRaf);}catch(e){}}
+    introRaf=0;
+    clearTimeout(introRemoveTimer);
+    introRemoveTimer=0;
+    if(introRoot&&introRoot.parentNode)introRoot.parentNode.removeChild(introRoot);
+    introRoot=null;introPath=null;introGlow=null;
+  }
+  function startIntro(){
+    destroyIntro();
+    const root=document.createElement("div");
+    root.className="vrek-loader";
+    root.setAttribute("role","status");
+    root.setAttribute("aria-label","VREK");
+    root.innerHTML=
+      '<img class="vrek-loader__logo" alt="VREK" draggable="false" src="/assets/logo.png?v=2">'+
+      '<svg class="vrek-loader__wave" viewBox="0 0 480 64" aria-hidden="true" focusable="false">'+
+        '<defs><linearGradient id="vrek-wave-gradient" x1="0" y1="0" x2="1" y2="0">'+
+          '<stop offset="0" stop-color="#E50914" stop-opacity="0"/>'+
+          '<stop offset=".18" stop-color="#8f0710" stop-opacity=".75"/>'+
+          '<stop offset=".42" stop-color="#ff8b96" stop-opacity="1"/>'+
+          '<stop offset=".55" stop-color="#ffd2d6" stop-opacity="1"/>'+
+          '<stop offset=".72" stop-color="#ff5966" stop-opacity="1"/>'+
+          '<stop offset=".88" stop-color="#8f0710" stop-opacity=".7"/>'+
+          '<stop offset="1" stop-color="#E50914" stop-opacity="0"/>'+
+        '</linearGradient></defs>'+
+        '<path class="vrek-loader__glow" fill="none" stroke="#E50914" stroke-width="7" stroke-linecap="round" opacity=".22"/>'+
+        '<path class="vrek-loader__path" fill="none" stroke="url(#vrek-wave-gradient)" stroke-width="2.4" stroke-linecap="round"/>'+
+      '</svg>';
+    document.body.appendChild(root);
+    introRoot=root;
+    introPath=root.querySelector(".vrek-loader__path");
+    introGlow=root.querySelector(".vrek-loader__glow");
+    introStarted=performance.now();
+    introRaf=window.requestAnimationFrame(introFrame);
+  }
+  function finishIntro(s,immediate){
+    if(s&&s.introDone)return;
+    if(s)s.introDone=true;
+    if(!introRoot)return;
+    const el=introRoot;
+    el.classList.add("is-done");
+    clearTimeout(introRemoveTimer);
+    const delay=introReduced||immediate?0:560;
+    introRemoveTimer=setTimeout(()=>{
+      if(introRoot===el)destroyIntro();
+    },delay+20);
+  }
+  // La película "empieza de verdad" cuando el progreso avanza de forma continua
+  // (saltos grandes = seek: se toman como nueva referencia).
+  function maybeFinishIntro(s){
+    if(!s||s.introDone)return;
+    if(s.ended){finishIntro(s);return;}
+    if(s.status!=="playing")return;
+    const p=Number(s.currentTime)||0;
+    const prev=s.introLastProgress;
+    if(prev==null){s.introLastProgress=p;return;}
+    const delta=p-prev;
+    if(delta>=0.25&&delta<=5){finishIntro(s);return;}
+    if(Math.abs(delta)>0.25)s.introLastProgress=p;
+  }
+
   /* ---------------- Clasificación por edad (overlay) ---------------- */
   function formatRatingLabel(rating){
     const value=String(rating||"").trim();
@@ -8278,9 +8373,35 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(menuOpen==="subtitles")renderSubsMenu(s);
     updateDebug(s);
   }
+  /* El reproductor de vimeos añade la clase "paused" a su wrapper cuando
+     CONFIG.autoplay=false (el proxy no lo activa), después de que nuestro
+     comando play ya haya empezado: su botón nativo central queda visible encima
+     del vídeo. Un pause+play seguido dispara su evento play y updatePlayState()
+     quita esa clase; lo hacemos una sola vez tras conocer la duración. */
+  function maybeSyncNativeUi(s){
+    if(!s||s.closed||s.direct||s.userPaused||s.ended)return;
+    if(s.nativeUiSynced||s.nativeSyncBusy)return;
+    if(s.status!=="playing"||!(s.duration>0))return;
+    if(!s.iframe||!s.mountedAt)return;
+    s.nativeUiSynced=true;
+    s.nativeSyncBusy=true;
+    clearTimeout(s.nativeSyncTimer);
+    s.nativeSyncTimer=setTimeout(()=>{
+      if(session!==s||s.closed||s.userPaused||s.ended){s.nativeSyncBusy=false;return;}
+      sendPlayerCommand(s,"pause",{},"vrek-nativesync-pause");
+      clearTimeout(s.nativeSyncTimer2);
+      s.nativeSyncTimer2=setTimeout(()=>{
+        if(session!==s||s.closed||s.userPaused||s.ended){s.nativeSyncBusy=false;return;}
+        sendPlayerCommand(s,"play",{},"vrek-nativesync-play");
+        clearTimeout(s.nativeSyncTimer2);
+        s.nativeSyncTimer2=setTimeout(()=>{s.nativeSyncBusy=false;},600);
+      },70);
+    },220);
+  }
   function applyPlayerState(s,data,eventName){
     if(!s||s.closed||!data||typeof data!=="object")return;
     const wasStatus=s.status;
+    const syncBusy=!!s.nativeSyncBusy;
     const evt=eventName&&eventName.indexOf("cmd:")!==0?eventName:"";
     const progress=toFinite(data.player_progress);
     const duration=toFinite(data.player_duration);
@@ -8295,12 +8416,13 @@ initAuth().catch(e=>{console.error(e);setView();});
         s.bridgeReady=true;
       }
       if(data.player_status==="completed"){s.ended=true;s.status="ended";}
+      else if(data.player_status==="paused"&&syncBusy){/* pulso interno de sincronización: ignorar */}
       else if(!s.ended||data.player_status==="playing"||data.player_status==="paused"){
         s.status=data.player_status;
       }
     }
     if(typeof data.playing==="boolean"&&typeof data.player_status!=="string"){
-      s.status=data.playing?"playing":"paused";
+      if(!(syncBusy&&!data.playing))s.status=data.playing?"playing":"paused";
     }
     // Un título marcado como visto que empieza a reproducirse de nuevo pasa a
     // estar en curso. Si solo se abre y queda en pausa, se conserva "visto".
@@ -8320,14 +8442,17 @@ initAuth().catch(e=>{console.error(e);setView();});
     }
     if(typeof data.subtitle_index==="number"&&Number.isFinite(data.subtitle_index))s.subtitleIndex=data.subtitle_index;
     if(evt==="ready"||evt==="bridge_ready"||data.event_type==="ready")s.ready=true;
+    // Un "ready" real (loadedmetadata) puede volver a marcar el wrapper como
+    // paused; permitimos otra sincronización tras él.
+    if(evt==="ready"){s.nativeUiSynced=false;}
     if(evt==="play"){
       if(s.ended){s.ended=false;}
       if(s.completed&&(s.duration<=0||s.currentTime<s.duration-15))s.completed=false;
       s.status="playing";
+      if(s.nativeSyncBusy)s.nativeSyncBusy=false;
     }
     if(evt==="pause"){
-      s.status="paused";
-      scheduleSave(s,true);
+      if(!syncBusy){s.status="paused";scheduleSave(s,true);}
     }
     if(evt==="seeked"){
       s.ended=false;
@@ -8356,6 +8481,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     updateUI(s);
     if(s.status==="playing"&&wasStatus!=="playing"&&!s.ended)pokeBar();
     maybeAutoPlay(s);
+    maybeSyncNativeUi(s);
   }
 
   /* ---------------- Controles de usuario ---------------- */
@@ -8497,6 +8623,8 @@ initAuth().catch(e=>{console.error(e);setView();});
     s.poll=null;
     clearTimeout(s.saveTimer);s.saveTimer=null;
     clearTimeout(s.retryTimer);s.retryTimer=null;
+    clearTimeout(s.nativeSyncTimer);s.nativeSyncTimer=null;
+    clearTimeout(s.nativeSyncTimer2);s.nativeSyncTimer2=null;
     if(s.nextTimer){clearInterval(s.nextTimer);s.nextTimer=null;}
     if(s.iframe){
       try{s.iframe.remove();}catch(e){}
@@ -8663,7 +8791,11 @@ initAuth().catch(e=>{console.error(e);setView();});
       ageLastTick:performance.now(),
       autoPlayAttempts:0,
       lastAutoPlayAt:0,
-      userPaused:false
+      userPaused:false,
+      nativeUiSynced:false,
+      nativeSyncBusy:false,
+      nativeSyncTimer:0,
+      nativeSyncTimer2:0
     };
     session=currentSession;
     updateUI(currentSession);
