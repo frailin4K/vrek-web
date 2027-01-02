@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VREK en Discord — Únete a la comunidad</title>
+<meta name="description" content="Comunidad oficial de VREK en Discord: películas, series, anime, novelas y WWE. Novedades, sorteos, recomendaciones y ver juntos.">
+<meta name="theme-color" content="#080808">
+<meta property="og:title" content="VREK en Discord">
+<meta property="og:description" content="Únete a la comunidad oficial de VREK: películas, series, anime, novelas, WWE, sorteos y ver juntos.">
+<meta property="og:image" content="https://vorek.lat/assets/vrek-pro.jpg">
+<meta property="og:url" content="https://vorek.lat/discord/">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:#080808;color:#fff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#080808}
+.bg img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) saturate(1.15) brightness(.5);transform:scale(1.05)}
+.bg::after{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 520px at 50% -10%,rgba(229,9,20,.34),transparent 62%),
+ radial-gradient(760px 480px at 88% 108%,rgba(88,101,242,.30),transparent 60%),
+ linear-gradient(180deg,rgba(8,8,8,.55),rgba(8,8,8,.82) 58%,#080808)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;background-image:radial-gradient(rgba(255,255,255,.5) .6px,transparent .7px);background-size:4px 4px;mix-blend-mode:overlay}
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,5vw,56px)}
+.top img{height:34px;width:auto;display:block}
+.top a.home{font-weight:800;font-size:14px;color:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.16);background:rgba(16,16,20,.45);backdrop-filter:blur(14px);padding:10px 16px;border-radius:999px;transition:.2s}
+.top a.home:hover{color:#fff;border-color:rgba(255,255,255,.34);transform:translateY(-1px)}
+main{position:relative;z-index:2;display:grid;place-items:center;padding:10px 18px 56px}
+.card{width:min(680px,100%);text-align:center;padding:clamp(30px,5vw,48px) clamp(22px,5vw,52px) clamp(28px,4vw,40px);
+ border-radius:30px;background:linear-gradient(180deg,rgba(26,26,32,.78),rgba(12,12,16,.86));
+ border:1px solid rgba(255,255,255,.11);box-shadow:0 34px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);
+ backdrop-filter:blur(22px) saturate(1.25);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.avatar{width:96px;height:96px;margin:0 auto 18px;border-radius:30px;display:grid;place-items:center;overflow:hidden;
+ background:#080808;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(229,9,20,.28),0 0 0 6px rgba(255,255,255,.04)}
+.avatar img{width:82%;height:auto;display:block}
+.kicker{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
+h1 .red{color:#e50914}
+.sub{margin:14px auto 0;max-width:520px;color:rgba(255,255,255,.78);font-size:16.5px;line-height:1.55;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:800;
+ color:rgba(255,255,255,.9);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11)}
+.pill i{width:7px;height:7px;border-radius:50%;background:#e50914;box-shadow:0 0 10px rgba(229,9,20,.9);flex:none}
+.pill.blue i{background:#5865f2;box-shadow:0 0 10px rgba(88,101,242,.9)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 26px;text-align:left}
+.benefit{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.benefit .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.28)}
+.benefit b{display:block;font-size:14.5px;margin-bottom:2px}
+.benefit span{font-size:13px;line-height:1.45;color:rgba(255,255,255,.66);font-weight:600}
+.join{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:17px 22px;border-radius:16px;
+ background:linear-gradient(180deg,#6b76f5,#5865f2);font-size:17px;font-weight:900;letter-spacing:.01em;
+ box-shadow:0 16px 38px rgba(88,101,242,.42),inset 0 1px 0 rgba(255,255,255,.28);transition:.2s}
+.join:hover{transform:translateY(-2px);box-shadow:0 20px 46px rgba(88,101,242,.52),inset 0 1px 0 rgba(255,255,255,.28)}
+.join:active{transform:translateY(0)}
+.join svg{width:26px;height:26px;flex:none}
+.note{margin:14px 0 0;font-size:13px;font-weight:700;color:rgba(255,255,255,.55)}
+.note b{color:rgba(255,255,255,.85)}
+.channels{margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,255,255,.09);text-align:left}
+.channels h2{margin:0 0 12px;font-size:12.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.52);text-align:center}
+.chan{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.chan span{font-size:13px;font-weight:800;color:rgba(255,255,255,.78);background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.09);padding:7px 11px;border-radius:10px}
+.chan span::before{content:"# ";color:#e50914;font-weight:900}
+footer{position:relative;z-index:2;text-align:center;padding:0 18px 30px;color:rgba(255,255,255,.42);font-size:13px;font-weight:700}
+footer a{color:rgba(255,255,255,.72)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.top img{height:28px}.avatar{width:84px;height:84px;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.join,.top a.home{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><img src="/assets/vrek-pro.jpg" alt=""></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a href="/" aria-label="VREK, ir al inicio"><img src="/assets/logo.png" alt="VREK"></a>
+  <a class="home" href="/">Ir a vorek.lat</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="avatar"><img src="/assets/logo.png" alt="Logo de VREK"></div>
+    <p class="kicker">Vorek te ha invitado a unirte a</p>
+    <h1>La comunidad<br>de <span class="red">VREK</span> en Discord</h1>
+    <p class="sub">Películas, series, anime, novelas y WWE con gente que disfruta lo mismo que tú. Habla en vivo, pide recomendaciones y entérate de todo antes que nadie.</p>
+
+    <div class="pills">
+      <span class="pill"><i></i>Comunidad oficial</span>
+      <span class="pill blue"><i></i>Invitación permanente</span>
+      <span class="pill"><i></i>Entrada gratis</span>
+    </div>
+
+    <div class="grid">
+      <div class="benefit"><div class="ic">🎬</div><div><b>Recomendaciones reales</b><span>Qué ver hoy, joyas ocultas y debates sin spoilers sin aviso.</span></div></div>
+      <div class="benefit"><div class="ic">🎁</div><div><b>Sorteos VREK+</b><span>Avisos de sorteos y novedades de membresías Plus, Fan y Pro.</span></div></div>
+      <div class="benefit"><div class="ic">🍿</div><div><b>Ver juntos</b><span>Salas de voz para comentar estrenos y eventos en vivo.</span></div></div>
+      <div class="benefit"><div class="ic">🛟</div><div><b>Ayuda y sugerencias</b><span>Soporte, reporte de errores e ideas que sí se escuchan.</span></div></div>
+    </div>
+
+    <a class="join" href="https://discord.gg/HcnhtUk5gr" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.128 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>
+      Unirme al Discord de VREK
+    </a>
+    <p class="note">Sin caducidad · <b>discord.gg/HcnhtUk5gr</b></p>
+
+    <div class="channels">
+      <h2>Canales que te esperan</h2>
+      <div class="chan">
+        <span>bienvenida</span><span>anuncios</span><span>general</span><span>películas</span><span>series</span>
+        <span>anime</span><span>novelas</span><span>wwe</span><span>sorteos</span><span>membresías</span>
+        <span>soporte</span><span>sugerencias</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>VREK · <a href="/">vorek.lat</a> · Comunidad oficial en Discord</footer>
+</body>
+</html>
