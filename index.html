@@ -2122,7 +2122,8 @@ img{background:rgba(255,255,255,.04)}
 }
 
 /* Botón central: solo el icono, sin fondo ni borde, centrado.
-   El SVG a 70px cubre el botón nativo de vimeos (70px, fondo rgba(0,0,0,.6)). */
+   El SVG a 74px cubre por completo el botón nativo de vimeos (70px, fondo rgba(0,0,0,.6))
+   aunque haya 1-2 px de desalineación por sub-píxeles. */
 .va-player-center{place-items:center;justify-items:center;align-items:center}
 .va-player-bigplay,
 .va-player-bigplay:hover{
@@ -2133,7 +2134,7 @@ img{background:rgba(255,255,255,.04)}
   color:#fff!important;
 }
 .va-player-bigplay{filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))}
-.va-player-bigplay svg{width:70px;height:70px;display:block}
+.va-player-bigplay svg{width:74px;height:74px;display:block}
 .va-player-bigplay .ico-play{margin-left:3px}
 .va-player-bigplay:hover{
   transform:scale(1.08);color:#ff3440!important;
@@ -2261,7 +2262,7 @@ img{background:rgba(255,255,255,.04)}
   #va-player-quality{min-width:48px}
   .va-player-btn-label{font-size:10.5px}
   .va-player-bigplay{width:84px;height:84px}
-  .va-player-bigplay svg{width:70px;height:70px}
+  .va-player-bigplay svg{width:74px;height:74px}
   .va-player-menu{
     right:calc(10px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));
     width:min(260px,calc(100% - 20px));max-height:min(55vh,300px);border-radius:16px;
