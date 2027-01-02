@@ -10,14 +10,43 @@ try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\
 <meta charset="utf-8">
 <script>/* VREK híbrido invisible: lecturas públicas cacheadas en Cloudflare, cuentas normales en Supabase */
 (()=>{const API='https://vrek-api-beta.vrek.workers.dev';const orig=window.fetch.bind(window);
-window.fetch=async function(input,init){try{const url=typeof input==='string'?input:input.url;const method=((init&&init.method)||(typeof input!=='string'&&input.method)||'GET').toUpperCase();
-let target=null;let bodyText='';try{bodyText=init&&typeof init.body==='string'?init.body:'';}catch(e){}
-if(url.includes('/rest/v1/rpc/web_home_hero'))target=API+'/api/hybrid/hero';
-else if(url.includes('/rest/v1/rpc/ads_config')){let plat='web';try{plat=JSON.parse(bodyText||'{}').p_platform||'web'}catch(e){}target=API+'/api/hybrid/ads?platform='+encodeURIComponent(plat);}
-else if(url.includes('/functions/v1/catalogo')){try{const b=JSON.parse(bodyText||'{}');if(b.action==='home')target=API+'/api/hybrid/catalog/home'+(b.page?'?page='+encodeURIComponent(b.page):'');else if(b.action==='search'&&b.query)target=API+'/api/hybrid/catalog/search?q='+encodeURIComponent(b.query);}catch(e){}}
-if(target){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),4000);try{const r=await orig(target,{method:'GET',signal:ctl.signal});clearTimeout(t);if(r.ok)return r;}catch(e){clearTimeout(t);}}}catch(e){}
-return orig(input,init);};})();
+const keys=(o,allowed)=>Object.keys(o).every(k=>allowed.includes(k));
+window.fetch=async function(input,init){
+ try{
+  const rawUrl=typeof input==='string'?input:input.url;
+  const method=((init&&init.method)||(typeof input!=='string'&&input.method)||'GET').toUpperCase();
+  if(method!=='POST'||!init||typeof init.body!=='string')return orig(input,init);
+  const u=new URL(rawUrl,location.href);
+  if(u.protocol!=='https:'||u.search||!(u.hostname==='supabase.co'||u.hostname.endsWith('.supabase.co')))return orig(input,init);
+  let b;try{b=JSON.parse(init.body||'{}')}catch(e){return orig(input,init)}
+  if(!b||typeof b!=='object'||Array.isArray(b))return orig(input,init);
+  let target=null;
+  if(u.pathname==='/rest/v1/rpc/web_home_hero'&&keys(b,[]))target=API+'/api/hybrid/hero';
+  else if(u.pathname==='/rest/v1/rpc/ads_config'&&keys(b,['p_platform'])&&typeof b.p_platform==='string'&&/^[a-z][a-z0-9_-]{0,31}$/.test(b.p_platform))target=API+'/api/hybrid/ads?platform='+encodeURIComponent(b.p_platform);
+  else if(u.pathname==='/functions/v1/catalogo'&&b.action==='home'&&keys(b,['action','page','refresh'])&&b.refresh!==true&&(b.page===undefined||(Number.isInteger(b.page)&&b.page>=1&&b.page<=20)))target=API+'/api/hybrid/catalog/home'+(b.page>1?'?page='+b.page:'');
+  else if(u.pathname==='/functions/v1/catalogo'&&b.action==='search'&&keys(b,['action','query'])&&typeof b.query==='string'&&b.query.trim().length>=1&&b.query.trim().length<=80)target=API+'/api/hybrid/catalog/search?q='+encodeURIComponent(b.query.trim());
+  if(!target)return orig(input,init);
+  const callerSignal=(init&&init.signal)||(typeof input!=='string'&&input.signal)||null;
+  if(callerSignal&&callerSignal.aborted)return orig(input,init);
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),4000);
+  const onAbort=()=>ctl.abort();
+  if(callerSignal&&callerSignal.addEventListener)callerSignal.addEventListener('abort',onAbort,{once:true});
+  try{
+   const r=await orig(target,{method:'GET',signal:ctl.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!r.ok){try{if(r.body)r.body.cancel()}catch(e){}}
+   else{
+    const text=await r.text();
+    JSON.parse(text);
+    const h={'content-type':'application/json','cache-control':'no-store'};
+    const xc=r.headers.get('x-vrek-cache');if(xc)h['x-vrek-cache']=xc;
+    return new Response(text,{status:r.status,headers:h});
+   }
+  }catch(e){}finally{clearTimeout(t);if(callerSignal&&callerSignal.removeEventListener)callerSignal.removeEventListener('abort',onAbort);}
+ }catch(e){}
+ return orig(input,init);
+};})();
 </script>
+
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style id="vrek-press-css">html{-webkit-tap-highlight-color:transparent}button,a,[role=button],[data-action],[data-app-action],input[type=submit],input[type=button],label,summary{touch-action:manipulation}.vrek-press{transform:scale(.94)!important;filter:brightness(1.35)!important;transition:transform .03s ease-out,filter .03s ease-out!important}.vrek-press-soft{transform:scale(.985)!important;filter:brightness(1.18)!important;transition:transform .03s ease-out,filter .03s ease-out!important}@media(prefers-reduced-motion:reduce){.vrek-press,.vrek-press-soft{transform:none!important}}.tier-badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#E50914;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}.tier-badge.fan{background:#ff7a18}.tier-badge.pro{background:linear-gradient(90deg,#E50914,#ff7a18)}.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.tier-card{background:#141417;border:1px solid var(--line);border-radius:20px;overflow:hidden}.tier-card.current{border-color:#E50914;box-shadow:0 0 0 2px rgba(229,9,20,.35)}.tier-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.tier-card .tc{padding:16px}.tier-card h4{margin:0 0 6px;font-size:19px}.tier-card .price{font-size:26px;font-weight:900}.tier-card ul{margin:10px 0 16px;padding-left:18px;color:var(--mut2);line-height:1.55}.tier-card .btn{width:100%;text-align:center;text-decoration:none;box-sizing:border-box}@media(max-width:900px){.tier-grid{grid-template-columns:1fr}}.membership-hero{position:relative;overflow:hidden;border-radius:26px;padding:34px 30px;margin-bottom:20px;background:radial-gradient(700px 320px at 85% -10%,rgba(229,9,20,.5),transparent 60%),radial-gradient(520px 280px at 0% 110%,rgba(255,122,24,.28),transparent 60%),linear-gradient(135deg,#1d0507,#101013 58%);border:1px solid rgba(255,255,255,.1)}.membership-hero h2{font-size:clamp(30px,5vw,52px);line-height:1.02;margin:8px 0 12px;letter-spacing:-.02em}.membership-hero p{color:#d7d7dc;font-size:17px;line-height:1.55;max-width:720px;margin:0}.membership-kicker{color:#ff5964;font-weight:900;letter-spacing:.16em;font-size:12px}.pay-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pay-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);padding:9px 14px;border-radius:999px;font-weight:800}.tier-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.tier-card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.28);box-shadow:0 22px 50px rgba(0,0,0,.45)}.tier-card.popular{border-color:#E50914}.tier-pop{display:inline-block;background:#E50914;color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;letter-spacing:.08em;margin-bottom:8px}.tier-check{color:#ff5964;font-weight:900}.member-tools{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.member-tool{background:#141417;border:1px solid var(--line);border-radius:20px;padding:20px}.member-tool h3{margin-top:0}@media(max-width:900px){.member-tools{grid-template-columns:1fr}.membership-hero{padding:26px 20px}}
@@ -146,6 +175,7 @@ function build(logged,profiles){
     ${logged&&list.length>1?`<div class="beta-pmenu-label">Cambiar de perfil</div><div class="beta-pmenu-profiles">${profRows}</div><a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
     ${logged&&!list.length?`<a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
     ${item("/app/mi-lista","bookmark","Mi lista")}
+    ${cur?.is_kids?"":`<a class="beta-pmenu-item beta-pmenu-discord" role="menuitem" href="https://discord.gg/HcnhtUk5gr" target="_blank" rel="noopener noreferrer" aria-label="Discord de VREK"><span class="ico">${svg("users")}</span><span class="grow"><b>Discord</b></span>${svg("chev","chev")}</a>`}
     ${logged?item("/app/membresias","gem","Membresías"):""}
     ${logged?item("/app/config","gear","Configuración"):""}
     <div class="beta-pmenu-sep"></div>
@@ -3457,6 +3487,12 @@ document.querySelectorAll('.app-top .app-user').forEach(u=>{if(!u.querySelector(
 new MutationObserver(paint).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',paint);paint();})();
 </script>
+<style id="vrek-ui-fix-20270102">
+#vrek-dialog{margin:auto!important;inset:0;max-width:calc(100vw - 28px);max-height:calc(100dvh - 36px)}
+#vrek-dialog:has(#prompt-form){width:min(480px,calc(100vw - 28px))}
+@media(min-width:861px){.beta-pmenu-item.beta-pmenu-discord{display:none!important}}
+@media(orientation:landscape) and (min-width:1024px){.detail-page .detail-top{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%}}
+</style>
 </head>
 <body>
 <div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
@@ -5717,9 +5753,10 @@ function confirmDialog(title,text,actionLabel,onConfirm){
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red" id="confirm-yes">${esc(actionLabel)}</button></div>`);
   $("#confirm-yes").onclick=async e=>{busy(e.target);try{await onConfirm();closeDialog();}catch(err){fail(err);}finally{busy(e.target,false);}};
 }
-function promptDialog(title,label,value,onSave){
-  openDialog(`<h2 style="font-size:30px">${esc(title)}</h2><form id="prompt-form"><div class="field"><label>${esc(label)}</label><input class="input" name="value" required value="${esc(value||"")}"></div>
-  <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">Guardar</button></div></form>`);
+function promptDialog(title,label,value,onSave,opts={}){
+  openDialog(`<h2 style="font-size:30px">${esc(title)}</h2>${opts.help?`<p class="muted" style="margin:10px 0 4px">${esc(opts.help)}</p>`:""}<form id="prompt-form"><div class="field"><label>${esc(label)}</label><input class="input" name="value" required type="${esc(opts.type||"text")}"${opts.autocomplete?` autocomplete="${esc(opts.autocomplete)}"`:""}${opts.placeholder?` placeholder="${esc(opts.placeholder)}"`:""} value="${esc(value||"")}"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn ghost" data-action="dialog-close">Cancelar</button><button class="btn red">${esc(opts.action||"Guardar")}</button></div></form>`);
+  setTimeout(()=>document.querySelector('#prompt-form [name="value"]')?.focus(),60);
   $("#prompt-form").onsubmit=async e=>{e.preventDefault();const btn=e.submitter;busy(btn);try{await onSave(String(new FormData(e.target).get("value")).trim());closeDialog();}catch(err){fail(err);}finally{busy(btn,false);}};
 }
 
@@ -5804,7 +5841,8 @@ document.addEventListener("click",async e=>{
     if(a==="auth-mode"){state.authMode=el.dataset.mode;state.authStep="main";renderAccount();}
     else if(a==="auth-back"){state.authStep="main";renderAccount();}
     else if(a==="auth-reset"){state.authMode="login";state.authPurpose="reset";
-      promptDialog("Recuperar contraseña","Tu correo",state.authEmail,async email=>{state.authEmail=email.toLowerCase();await callAuthCode({action:"send",email:state.authEmail,purpose:"reset"});state.authStep="code";renderAccount();toast("Código enviado a tu correo.");});}
+      const typed=String(document.querySelector('#login-form [name="email"]')?.value||"").trim();if(typed)state.authEmail=typed.toLowerCase();
+      promptDialog("Recuperar contraseña","Tu correo",state.authEmail,async email=>{state.authEmail=email.toLowerCase();await callAuthCode({action:"send",email:state.authEmail,purpose:"reset"});state.authStep="code";renderAccount();toast("Código enviado a tu correo.");},{action:"Enviar código",type:"email",autocomplete:"email",placeholder:"tu@correo.com",help:"Te enviaremos un código de 6 dígitos a tu correo para crear una contraseña nueva."});}
     else if(a==="auth-resend"){await callAuthCode({action:"send",email:state.authEmail,purpose:state.authPurpose});toast("Código reenviado");}
     else if(a==="section"){state.section=el.dataset.section;renderAccount();window.scrollTo({top:0,behavior:"smooth"});}
     else if(a==="chat-retry"){
