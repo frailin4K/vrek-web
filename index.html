@@ -3676,7 +3676,7 @@ document.addEventListener('DOMContentLoaded',paint);paint();})();
 <div id="notif-root"></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/vrek-ruleta.js?v=20261229a" defer></script>
-<script src="/assets/sorteos.js?v=20261229r" defer></script>
+<script src="/assets/sorteos.js?v=20270102egress1" defer></script>
 
 <script>
 const BASE = "https://awkmefvkzsaencazhpyt.supabase.co/storage/v1/object/public/vrek-updates/";
@@ -3866,7 +3866,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       clearTimeout(timer); timer = setTimeout(latido, 400);
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && Date.now() - ultimoEnvio > 15000) latido();
+      if (!document.hidden && Date.now() - ultimoEnvio > 55000) latido();
     });
   } catch (e) {}
 })();
@@ -3969,8 +3969,28 @@ const notifKindNorm=k=>{const v=String(k||"").toLowerCase();
 /* Cuentas admin: sin «Hablar con VOREK» ni chat directo de usuario. */
 const ADMIN_EMAILS=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
 const isAdminAccount=()=>ADMIN_EMAILS.has(String((typeof state!=="undefined"&&state.user?.email)||"").toLowerCase());
-let vrekPremium=null,vrekTier="";
-async function loadPremium(){if(!state.user){vrekPremium=false;vrekTier="";applyPlusTheme();return;}const ck="vrek-tier-"+state.user.id;try{const{data,error}=await Promise.race([sb.rpc("my_vrek_tier"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("premium_timeout")),4000))]);if(error)throw error;vrekTier=data||"";try{localStorage.setItem(ck,vrekTier)}catch(e){}}catch(e){try{vrekTier=localStorage.getItem(ck)||""}catch(_){vrekTier=""}}vrekPremium=!!vrekTier||isAdminAccount();if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());applyPlusTheme();try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(noAds()||!state.user){if(b)b.remove();}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}}
+let vrekPremium=null,vrekTier="",vrekTierCheckedAt=0,vrekTierUserId=null;
+async function loadPremium(force=false){
+  if(!state.user){vrekPremium=false;vrekTier="";vrekTierCheckedAt=0;vrekTierUserId=null;applyPlusTheme();return;}
+  const uid=state.user.id,ck="vrek-tier-"+uid,TTL=15*60*1000;
+  let cachedTier=null,cachedAt=0;
+  try{cachedTier=localStorage.getItem(ck);cachedAt=Number(localStorage.getItem(ck+"-at"))||0;}catch(e){}
+  const fresh=!force&&((vrekPremium!==null&&vrekTierUserId===uid&&Date.now()-vrekTierCheckedAt<TTL)||(cachedTier!==null&&Date.now()-cachedAt<TTL));
+  if(fresh){
+    if(!(vrekPremium!==null&&vrekTierUserId===uid&&Date.now()-vrekTierCheckedAt<TTL)){vrekTier=cachedTier||"";vrekTierCheckedAt=cachedAt;vrekTierUserId=uid;}
+  }else{
+    try{
+      const{data,error}=await Promise.race([sb.rpc("my_vrek_tier"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("premium_timeout")),4000))]);
+      if(error)throw error;
+      vrekTier=data||"";vrekTierCheckedAt=Date.now();vrekTierUserId=uid;
+      try{localStorage.setItem(ck,vrekTier);localStorage.setItem(ck+"-at",String(vrekTierCheckedAt));}catch(e){}
+    }catch(e){vrekTier=cachedTier||"";vrekTierCheckedAt=cachedAt;vrekTierUserId=uid;}
+  }
+  vrekPremium=!!vrekTier||isAdminAccount();
+  if(vrekPremium)document.querySelectorAll(".vrek-ad,[data-vrek-ad-slot]").forEach(x=>x.remove());
+  applyPlusTheme();
+  try{const b=document.querySelector('a.download-app-btn[href="/app/membresias"]');if(noAds()||!state.user){if(b)b.remove();}else if(!b){const dl=document.querySelector('a.download-app-btn[href="/descargas"]');if(dl)dl.insertAdjacentHTML("beforebegin",'<a class="download-app-btn" style="background:#E50914" href="/app/membresias">VREK+ US$1/mes</a>');}}catch{}
+}
 const tierBadge=()=>vrekTier==="pro"?'<span class="tier-badge pro">VREK Pro</span>':vrekTier==="fan"?'<span class="tier-badge fan">VREK Fan</span>':vrekTier==="plus"?'<span class="tier-badge">VREK+</span>':"";
 async function loadPlusExtras(){const c=$("#support-credits");if(c){try{const{data}=await sb.rpc("vrek_support_credits");c.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${displayNameHTML(x.display_name,x.tier)}</b><span>${x.tier==="pro"?"VREK Pro":"VREK Fan"}</span></div></div>`).join(""):'<div class="list-row"><div class="grow"><b>Aún no hay Fan/Pro</b><span>El primer nombre puede ser el tuyo.</span></div></div>';}catch{c.innerHTML="";}}
  const v=$("#pro-vote-results");if(v){try{const{data}=await sb.rpc("vrek_pro_vote_results");v.innerHTML=data?.length?data.map(x=>`<div class="list-row"><div class="grow"><b>${esc(x.choice)}</b></div><b>${x.votes}</b></div>`).join(""):"";}catch{}}}
@@ -4469,12 +4489,24 @@ async function ensureProfiles(){
   state.forceMainProfile=false;
   localStorage.setItem("vrek-web-profile",state.profileId);
 }
-let loadAccountPromise=null;
-async function loadAccount(show=true){
+let loadAccountPromise=null,lastLoadAccountAt=0,loadAccountCooldownTimer=null,loadAccountUserId=null;
+/* Anti-egress: las sincronizaciones de fondo (realtime, focus, poll) no
+   recargan la cuenta completa si ya se cargó hace <30s; queda una sola
+   recarga programada para cuando venza el cooldown. Las acciones del
+   usuario (guardar, borrar, cambiar de perfil, actualizar) fuerzan. */
+async function loadAccount(show=true,force=false){
   if(!state.user)return;
   if(loadAccountPromise)return loadAccountPromise;
+  const now=Date.now();
+  if(!force&&loadAccountUserId===state.user.id&&state.profiles.length&&now-lastLoadAccountAt<30000){
+    clearTimeout(loadAccountCooldownTimer);
+    loadAccountCooldownTimer=setTimeout(()=>{if(state.user)loadAccount(false).catch(()=>{});},30000-(now-lastLoadAccountAt)+50);
+    return;
+  }
+  clearTimeout(loadAccountCooldownTimer);
+  loadAccountUserId=state.user.id;lastLoadAccountAt=now;
   loadAccountPromise=loadAccountInner(show);
-  try{return await loadAccountPromise;}finally{loadAccountPromise=null;}
+  try{return await loadAccountPromise;}finally{loadAccountPromise=null;lastLoadAccountAt=Date.now();}
 }
 async function loadAccountInner(show=true){
   state.loading=true;if(show&&document.body.dataset.view==="account")renderAccount();
@@ -4505,6 +4537,31 @@ async function loadAccountInner(show=true){
   if(document.body.dataset.view==="dev")renderDev();
   if(document.body.dataset.view==="app")renderApp();
 }
+let watchRealtimeRenderTimer=null;
+function applyWatchRealtime(table,payload){
+  const row=payload.new&&Object.keys(payload.new).length?payload.new:null;
+  const old=payload.old&&Object.keys(payload.old).length?payload.old:null;
+  const pid=row?.profile_id||old?.profile_id;
+  if(pid&&profile()&&String(pid)!==String(profile().id))return; // otro perfil: se trae al cambiar (forzado)
+  const key=table==="watch_history"?"history":"progress";
+  if(payload.eventType==="DELETE"){
+    if(!old?.id){loadAccount(false).catch(()=>{});return;}
+    state[key]=state[key].filter(x=>String(x.id)!==String(old.id));
+  }else{
+    if(!row?.id){loadAccount(false).catch(()=>{});return;}
+    const i=state[key].findIndex(x=>String(x.id)===String(row.id));
+    if(i>=0)state[key][i]={...state[key][i],...row};else state[key].unshift(row);
+    state[key].sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
+    if(state[key].length>300)state[key]=state[key].slice(0,300);
+  }
+  state.lastSync=new Date();
+  clearTimeout(watchRealtimeRenderTimer);
+  watchRealtimeRenderTimer=setTimeout(()=>{
+    if(document.querySelector(".wa-chat")||document.querySelector("#va-player-modal.open"))return;
+    if(document.body.dataset.view==="account")renderAccount();
+    else if(document.body.dataset.view==="app")renderApp();
+  },800);
+}
 function resyncRealtime(){
   if(!state.user)return;
   loadNotifications();
@@ -4514,7 +4571,10 @@ function resyncRealtime(){
 let lastResyncAt=0;
 function resyncOnReturn(){
   if(!state.user||document.hidden)return;
-  const now=Date.now();if(now-lastResyncAt<4000)return;lastResyncAt=now;
+  const now=Date.now();
+  if(now-lastResyncAt<4000)return;
+  if(now-lastResyncAt<60000&&state.realtimeStatus==="SUBSCRIBED")return; // focus rápido: realtime ya trae todo
+  lastResyncAt=now;
   if(["CHANNEL_ERROR","TIMED_OUT","CLOSED",""].includes(state.realtimeStatus))setupRealtime(true);
   resyncRealtime();
 }
@@ -4541,8 +4601,12 @@ function setupRealtime(force=false){
     if(document.body.dataset.view==="dev")loadDev().then(()=>{if(document.body.dataset.view==="dev")renderDev();}).catch(()=>{});
   },450);};
   const ch=sb.channel("vrek-web-"+uid+"-"+Date.now().toString(36));
-  for(const table of ["profiles","library_items","watch_history","watch_progress","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
+  for(const table of ["profiles","library_items","search_history","app_settings","devices","presence","telemetry_consent","feedback","dev_applications","beta_submissions","dev_messages"]){
     ch.on("postgres_changes",{event:"*",schema:"public",table},refresh);
+  }
+  // Progreso/historial: se aplica la fila del evento, sin recargar la cuenta.
+  for(const table of ["watch_history","watch_progress"]){
+    ch.on("postgres_changes",{event:"*",schema:"public",table},payload=>applyWatchRealtime(table,payload));
   }
   // Notificaciones: entran al panel con badge, sin popup.
   ch.on("postgres_changes",{event:"*",schema:"public",table:"notifications"},payload=>{
@@ -4617,7 +4681,7 @@ function scheduleAccountSync(delay){
   __vrekSyncTimer=setTimeout(()=>{if(state.user)loadAccount(false).catch(()=>{});},delay||350);
 }
 window.addEventListener("vrek:progress-updated",()=>scheduleAccountSync(350));
-window.addEventListener("focus",()=>{if(!document.hidden)scheduleAccountSync(450);});
+window.addEventListener("focus",()=>{if(!document.hidden&&Date.now()-lastLoadAccountAt>=60000)scheduleAccountSync(450);});
 function mediaCard(item,kind){
   const poster=item.poster_url?`<img src="${esc(imgSize(item.poster_url,"poster"))}" alt="" loading="lazy" decoding="async">`:esc(item.title||"VREK");
   const meta=[typeName(item.type),item.year,item.rating?`${starIco()} ${item.rating}`:""].filter(Boolean).join(" · ");
@@ -5587,7 +5651,7 @@ function bindAccountForms(){
       state.section="soporte";if(vrekRoute().startsWith("app")){history.pushState(null,"","/app/config/soporte");renderApp();}else renderAccount();
       // Directo a hablar con soporte en tiempo real, ahí mismo
       await askSupport(`Acabo de enviar una ${category==="queja"?"queja":category==="idea"?"idea":category==="error"?"reporte de error":"mensaje"} desde la web: ${message}`,message);
-      await loadAccount(false);state.section="soporte";paintChat("support");gotoChat("support");
+      await loadAccount(false,true);state.section="soporte";paintChat("support");gotoChat("support");
     }catch(err){fail(err);}finally{busy(btn,false);}});
 }
 function bindDevForms(){
@@ -5634,7 +5698,7 @@ function profileEditor(p=null){
         const {data,error}=await sb.from("profiles").insert({user_id:state.user.id,name:String(f.get("name")).trim(),avatar:editingAvatar,color:editingColor}).select().single();
         if(error)throw error;saved=data;state.profileId=data.id;localStorage.setItem("vrek-web-profile",data.id);
       }
-      closeDialog();toast("Perfil guardado y sincronizado");await loadAccount(false);
+      closeDialog();toast("Perfil guardado y sincronizado");await loadAccount(false,true);
     }catch(err){fail(err);}finally{busy(btn,false);}});
 }
 function confirmDialog(title,text,actionLabel,onConfirm){
@@ -5716,7 +5780,7 @@ async function selectProfile(id,forcePin=false){
   if(p.has_pin&&(forcePin||p.id!==state.profileId)){const ok=await askProfilePin(p);if(!ok)return false;}
   state.profileId=p.id;localStorage.setItem("vrek-web-profile",p.id);
   if(p.is_kids){sessionStorage.removeItem("vrek-kids-exit-ok");document.querySelectorAll(".wa-chat").forEach(c=>c.remove());notifState.panelOpen=false;const nr=$("#notif-root");if(nr)nr.innerHTML="";}
-  await loadAccount(false);
+  await loadAccount(false,true);
   if(document.body.dataset.view==="app"&&!sessionStorage.getItem("vrek-pick-profile"))renderApp();
   toast("Perfil: "+p.name);
   return true;
@@ -5738,7 +5802,7 @@ document.addEventListener("click",async e=>{
       if(failed){setChatMsgs(kind,c.msgs.filter(m=>m!==failed&&m.role!=="system"));paintChat(kind);
         await sendChat(kind,failed.content,null,{file:failed.imageFile||null,imagePath:failed.imagePath||null,imageUrl:failed.imageUrl||null});}
     }
-    else if(a==="refresh"){await loadAccount(false);toast("Cuenta actualizada");}
+    else if(a==="refresh"){await loadAccount(false,true);toast("Cuenta actualizada");}
     else if(a==="pro-vote"){const{data,error}=await sb.rpc("cast_vrek_pro_vote",{p_choice:el.dataset.choice});if(error||!data)toast("Solo VREK Pro puede votar.",true);else{toast("Voto guardado: "+el.dataset.choice);loadPlusExtras();}}
     else if(a==="signout"){if(profile()?.is_kids){await openKidsProfilePicker();}else await sb.auth.signOut();}
     else if(a==="kids-exit"){e.preventDefault();await openKidsProfilePicker();}
@@ -5756,15 +5820,15 @@ document.addEventListener("click",async e=>{
     else if(a==="dialog-close")closeDialog();
     else if(a==="profile-delete"){const p=state.profiles.find(x=>x.id===el.dataset.id);
       confirmDialog("Eliminar perfil",`Se elimina ${p.name} con su lista, historial y ajustes. No se puede deshacer.`,"Eliminar",async()=>{
-        const {error}=await sb.from("profiles").delete().eq("id",p.id);if(error)throw error;toast("Perfil eliminado");await loadAccount(false);});}
-    else if(a==="library-remove"){const {error}=await sb.from("library_items").delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false);}
+        const {error}=await sb.from("profiles").delete().eq("id",p.id);if(error)throw error;toast("Perfil eliminado");await loadAccount(false,true);});}
+    else if(a==="library-remove"){const {error}=await sb.from("library_items").delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false,true);}
     else if(a==="library-move"){const item=state.library.find(x=>x.id===el.dataset.id);const kind=item.kind==="list"?"favorite":"list";
       const {error}=await sb.from("library_items").upsert({...item,id:undefined,kind,created_at:undefined},{onConflict:"user_id,profile_id,tmdb_id,type,kind"});if(error)throw error;
-      const {error:del}=await sb.from("library_items").delete().eq("id",item.id);if(del)throw del;toast(kind==="favorite"?"Movido a Favoritos":"Movido a Mi lista");await loadAccount(false);}
-    else if(a==="row-remove"){const {error}=await sb.from(el.dataset.table).delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false);}
-    else if(a==="history-toggle"){const {error}=await sb.from(el.dataset.table).update({completed:el.dataset.completed==="1",updated_at:new Date().toISOString()}).eq("id",el.dataset.id);if(error)throw error;await loadAccount(false);}
+      const {error:del}=await sb.from("library_items").delete().eq("id",item.id);if(del)throw del;toast(kind==="favorite"?"Movido a Favoritos":"Movido a Mi lista");await loadAccount(false,true);}
+    else if(a==="row-remove"){const {error}=await sb.from(el.dataset.table).delete().eq("id",el.dataset.id);if(error)throw error;toast("Quitado");await loadAccount(false,true);}
+    else if(a==="history-toggle"){const {error}=await sb.from(el.dataset.table).update({completed:el.dataset.completed==="1",updated_at:new Date().toISOString()}).eq("id",el.dataset.id);if(error)throw error;await loadAccount(false,true);}
     else if(a==="clear-table"){confirmDialog("Borrar todo","Se borra solo lo de este perfil. No se puede deshacer.","Borrar todo",async()=>{
-      const {error}=await sb.from(el.dataset.table).delete().eq("profile_id",profile().id);if(error)throw error;toast("Borrado");await loadAccount(false);});}
+      const {error}=await sb.from(el.dataset.table).delete().eq("profile_id",profile().id);if(error)throw error;toast("Borrado");await loadAccount(false,true);});}
     else if(a==="custom-list-new")promptDialog("Nueva lista","Nombre","",async name=>saveExtras(x=>x.lists.push({id:"l"+Date.now(),name,cover:null,items:[]})));
     else if(a==="custom-list-rename"){const l=state.extras.lists.find(x=>x.id===el.dataset.id);
       promptDialog("Renombrar lista","Nombre",l.name,async name=>saveExtras(x=>{x.lists.find(y=>y.id===l.id).name=name;}));}
@@ -5846,8 +5910,11 @@ async function loadCatalog(force=false){
   const cached=!force?catalogCacheRead():null;
   if(cached){
     appState.catalog=cached;
-    // Refresco silencioso: si llega catálogo nuevo, repintar sin splash.
-    fetchCatalogOnce(false).then(cat=>{if(cat?.items?.length){catalogCacheWrite(cat);appState.catalog=cat;if(document.body.dataset.view==="app"&&!document.querySelector(".wa-chat"))renderApp();}}).catch(()=>{});
+    // Anti-egress: caché de menos de 45 min se usa tal cual, sin refrescar.
+    if(Date.now()-(cached.cachedAt||0)>=45*60*1000){
+      // Refresco silencioso: si llega catálogo nuevo, repintar sin splash.
+      fetchCatalogOnce(false).then(cat=>{if(cat?.items?.length){catalogCacheWrite(cat);appState.catalog=cat;if(document.body.dataset.view==="app"&&!document.querySelector(".wa-chat"))renderApp();}}).catch(()=>{});
+    }
     return cached;
   }
   const run=(async()=>{
@@ -5929,13 +5996,21 @@ const homeVisible=x=>!!x&&!HOME_HIDDEN.has(x.type+":"+x.id)&&normSearch(x.title)
 let pinnedHeroPromise=null;
 function loadPinnedHero(){
   if(!pinnedHeroPromise)pinnedHeroPromise=(async()=>{
-    let cached=null;try{cached=JSON.parse(localStorage.getItem("vrek-pinned-hero")||"null");}catch(e){}
+    const TTL=20*60*1000;
+    let cached=null,cachedAt=0;
+    try{const raw=JSON.parse(localStorage.getItem("vrek-pinned-hero")||"null");
+      if(raw&&typeof raw==="object"&&"item" in raw){cached=raw.item;cachedAt=Number(raw.at)||0;}
+      else if(raw?.id){cached=raw;cachedAt=0;} // formato viejo sin fecha: se refresca una vez
+    }catch(e){}
+    if(cachedAt&&Date.now()-cachedAt<TTL)
+      return cached?.id&&cached?.title?normItem({...cached,verified:true},"admin"):null;
     const fetchPinned=(async()=>{try{
       const {data,error}=await sb.rpc("web_home_hero");
-      if(error||!data?.id||!data?.title)return null;
-      try{localStorage.setItem("vrek-pinned-hero",JSON.stringify(data));}catch(e){}
-      return normItem({...data,verified:true},"admin");
-    }catch(e){return null}})();
+      if(error)throw error;
+      const item=data?.id&&data?.title?data:null;
+      try{localStorage.setItem("vrek-pinned-hero",JSON.stringify({at:Date.now(),item}));}catch(e){}
+      return item?normItem({...item,verified:true},"admin"):null;
+    }catch(e){return cached?.id&&cached?.title?normItem({...cached,verified:true},"admin"):null}})();
     if(cached?.id&&cached?.title){fetchPinned.catch(()=>{});return normItem({...cached,verified:true},"admin");}
     const timed=await Promise.race([fetchPinned,new Promise(r=>setTimeout(()=>r("timeout"),400))]);
     if(timed!=="timeout")return timed;
@@ -5960,12 +6035,20 @@ const VREK_AD_ID="5816d7ceae8c98c00cdf3f99ca31919c";
 let vrekAdsCfg=null,vrekAdsCfgPromise=null;
 function loadAdsCfg(){
  if(vrekAdsCfgPromise)return vrekAdsCfgPromise;
- vrekAdsCfgPromise=(async()=>{try{
+ vrekAdsCfgPromise=(async()=>{
+  const TTL=20*60*1000;
+  let stale=null;
+  try{const raw=JSON.parse(localStorage.getItem("vrek-ads-cfg")||"null");
+    if(raw&&Array.isArray(raw.data)){stale=raw.data;
+      if(Date.now()-(Number(raw.at)||0)<TTL){vrekAdsCfg=stale;return vrekAdsCfg;}}
+  }catch(e){}
+  try{
    const{data,error}=await Promise.race([sb.rpc("ads_config",{p_platform:"web"}),
      new Promise((_,rej)=>setTimeout(()=>rej(new Error("ads_timeout")),3500))]);
    if(error)throw error;
    vrekAdsCfg=Array.isArray(data)?data:[];
- }catch(e){vrekAdsCfg=null}
+   try{localStorage.setItem("vrek-ads-cfg",JSON.stringify({at:Date.now(),data:vrekAdsCfg}));}catch(e){}
+  }catch(e){vrekAdsCfg=stale} // sin red: última config conocida; si nunca hubo, respaldo Adsterra
   return vrekAdsCfg})();
  return vrekAdsCfgPromise;
 }
@@ -6889,8 +6972,8 @@ function membershipHTML(){
   const ctaPlan=pl=>!user?`<a class="mem-cta ${pl.featured?"red":"dark"}" href="/cuenta/registro">Crear cuenta y unirme ${memIcon("zap",19)}</a>`
     :`<a class="mem-cta ${pl.featured?"red":"dark"}" href="https://ko-fi.com/vrekapp/tiers" target="_blank" rel="noopener">${vrekTier===pl.id?"Gestionar en Ko-fi":"Quiero "+pl.name} ${memIcon("zap",19)}</a>`;
   setTimeout(()=>{if(!user)return;loadPlusExtras();
-    const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};
-    const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada 💛");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};
+    const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium(true);renderApp();}};
+    const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada 💛");await loadPremium(true);renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};
   },0);
   return `<main class="mem-page">
   <section class="mem-hero" aria-labelledby="mem-h1">
@@ -7089,7 +7172,7 @@ function configPageHTML(slug){
      <div class="row-actions"><a class="chip-btn" href="https://vorek.lat/descargas/VREK-movil-1.1.79.apk" style="text-decoration:none">Beta Android</a><a class="chip-btn" href="https://vorek.lat/descargas/VREK-Setup-1.1.210.exe" style="text-decoration:none">Beta PC</a></div>
      <div class="list-rows" style="margin-top:14px">${["Listas personalizadas","Top 10 hoy","Sorpréndeme","Filtros por año y género"].map(x=>`<div class="list-row"><div class="grow"><b>${x}</b></div><button data-action="pro-vote" data-choice="${x}">Votar</button></div>`).join("")}</div>
      <div class="list-rows" id="pro-vote-results" style="margin-top:10px"></div></div>`:""}`;
-    setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium();renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium();renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
+    setTimeout(()=>{loadPlusExtras();const rf=$("#redeem-code-form");if(rf)rf.onsubmit=async e=>{e.preventDefault();const code=String(new FormData(rf).get("code")||"").trim().toUpperCase();const{data,error}=await sb.rpc("redeem_vrek_code",{p_code:code});if(error)toast(error.message||"Ese código no sirve o ya se usó.",true);else{toast("¡Código canjeado! Ya tienes tu membresía sin anuncios 💛");await loadPremium(true);renderApp();}};const f=$("#claim-premium-form");if(f)f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const{data,error}=await sb.rpc("claim_vrek_premium",{p_payer_email:String(fd.get("payer")||"").trim().toLowerCase(),p_transaction_id:String(fd.get("tx")||"").trim()});if(error)toast("No se pudo reclamar. Revisa correo e ID.",true);else if(data==="ok"){toast("Membresía reclamada. Ya eres "+(vrekTier||"premium")+".");await loadPremium(true);renderApp();}else toast(data==="payer_has_account"?"Ese correo ya tiene cuenta VREK: entra con esa cuenta.":data==="claimed"?"Esa membresía ya fue reclamada.":data==="already"?"Ya tienes una membresía activa.":"No encontramos ese pago. Revisa correo e ID de transacción.",true);};},0);
   }
   else if(slug==="acerca"){
     inner=`<div class="panel"><div class="section-head"><div><h3>VREK</h3><p>Tu cine, tus series y tu anime, sincronizado en todos tus dispositivos.</p></div></div>
@@ -7561,7 +7644,7 @@ document.addEventListener("click",async e=>{
         const {error}=await sb.from("library_items").upsert({user_id:state.user.id,profile_id:profile().id,tmdb_id:Number(x.id)||0,type:x.type,kind,title:x.title,poster_url:x.poster,year:x.year,rating:x.rating},{onConflict:"user_id,profile_id,tmdb_id,type,kind"});
         if(error)throw error;toast(kind==="list"?"Guardado en Mi lista":"Guardado en Favoritos");
       }
-      await loadAccount(false);renderApp();
+      await loadAccount(false,true);renderApp();
       }catch(e){el.classList.toggle("on");throw e;}
     }
     else if(a==="play"){
@@ -7631,7 +7714,7 @@ function supportPromptCheckTier(){
   const uid=state.user?.id||null;
   if(!uid)return false; // invitados: ninguna referencia a pagar
   if(supportPromptTier.uid!==uid)supportPromptTier={uid,known:false,member:false,checking:false,retryAt:0};
-  if(vrekTier||vrekPremium===true){supportPromptTier.known=true;supportPromptTier.member=true;}
+  if(vrekTier||vrekPremium===true||(vrekPremium===false&&vrekTierUserId===uid&&Date.now()-vrekTierCheckedAt<15*60*1000)){supportPromptTier.known=true;supportPromptTier.member=!!vrekTier||vrekPremium===true;}
   if(supportPromptTier.known)return !supportPromptTier.member;
   if(!supportPromptTier.checking&&Date.now()>=supportPromptTier.retryAt){
     supportPromptTier.checking=true;
@@ -7725,7 +7808,7 @@ async function initAuth(){
       if(!next)clearNotificationsOnSignOut();
     }
     updateNav();setupRealtime(); // mismo usuario: no-op, el canal sigue vivo
-    if(next&&changed){state.forceMainProfile=true;await loadAccount(false);await loadDev().catch(()=>{});}
+    if(next&&changed){state.forceMainProfile=true;await loadAccount(false,true);await loadDev().catch(()=>{});}
     if(next&&(changed||event==="SIGNED_IN"))loadNotifications();
     if(!next){state.profiles=[];state.library=[];state.history=[];state.progress=[];}
     if(changed||event==="SIGNED_IN"||event==="SIGNED_OUT")setView();
