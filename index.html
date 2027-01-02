@@ -8044,10 +8044,20 @@ initAuth().catch(e=>{console.error(e);setView();});
     introGlow=root.querySelector(".vrek-loader__glow");
     introStarted=performance.now();
     introRaf=window.requestAnimationFrame(introFrame);
+    clearTimeout(introFallbackTimer);
+    // Red de seguridad: si el vídeo nunca llega a arrancar, no dejar los
+    // controles del reproductor bloqueados indefinidamente.
+    introFallbackTimer=setTimeout(()=>{
+      if(session)finishIntro(session);
+      else destroyIntro();
+    },30000);
   }
+  let introFallbackTimer=0;
   function finishIntro(s,immediate){
     if(s&&s.introDone)return;
     if(s)s.introDone=true;
+    clearTimeout(introFallbackTimer);
+    introFallbackTimer=0;
     if(!introRoot)return;
     const el=introRoot;
     el.classList.add("is-done");
@@ -8471,6 +8481,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(evt==="error"||evt==="404"||evt==="notfound"){
       setLoading(false);
       s.status="error";
+      finishIntro(s,true);
       showWarning("No se pudo reproducir este título. Inténtalo de nuevo más tarde.",8000);
     }
     if(s.status==="playing"||s.status==="paused"||s.status==="ended"||s.status==="error"||s.duration>0){
@@ -8482,6 +8493,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     if(s.status==="playing"&&wasStatus!=="playing"&&!s.ended)pokeBar();
     maybeAutoPlay(s);
     maybeSyncNativeUi(s);
+    maybeFinishIntro(s);
   }
 
   /* ---------------- Controles de usuario ---------------- */
@@ -8707,6 +8719,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     hideWarningSoon();
     hideRatingOverlay();
     setLoading(true);
+    startIntro();
     modal.classList.add("open");
     modal.classList.remove("idle");
     document.body.style.overflow="hidden";
@@ -8795,7 +8808,9 @@ initAuth().catch(e=>{console.error(e);setView();});
       nativeUiSynced:false,
       nativeSyncBusy:false,
       nativeSyncTimer:0,
-      nativeSyncTimer2:0
+      nativeSyncTimer2:0,
+      introDone:false,
+      introLastProgress:null
     };
     session=currentSession;
     updateUI(currentSession);
@@ -8843,6 +8858,7 @@ initAuth().catch(e=>{console.error(e);setView();});
             setLoading(false);
             currentSession.ready=true;
             currentSession.status="playing";
+            finishIntro(currentSession,true);
             updateUI(currentSession);
           }else{
             maybeApplyResume(currentSession);
@@ -8907,6 +8923,7 @@ initAuth().catch(e=>{console.error(e);setView();});
     press=null;
     clearTapState();
     setLoading(false);
+    destroyIntro();
     clearTimeout(idleTimer);
     closeMenus();
     hideEndOverlay(null,true);
