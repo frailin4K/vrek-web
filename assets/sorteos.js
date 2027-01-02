@@ -186,7 +186,8 @@
     modalSuccess: "",
     lastModalTry: 0,
     leaveArmUntil: 0,
-    transitionRefreshed: ""
+    transitionRefreshed: "",
+    lastFetchAt: 0
   };
   function serverNow() { return Date.now() + S.offset; }
   function raffle() { return S.data && S.data.raffle ? S.data.raffle : null; }
@@ -295,6 +296,7 @@
   function fetchState() {
     if (S.fetching) { S.rerun = true; return S.fetching; }
     var t0 = Date.now();
+    S.lastFetchAt = t0;
     /* El preview privado solo se pide en la propia página del sorteo: así un
        borrador jamás asoma en la pastilla ni en el modal del resto de la web. */
     var pid = isSorteosRoute() ? previewId() : null;
@@ -2371,9 +2373,12 @@
   function pollDelay() {
     var ph = phase();
     if (S.error && !S.data) return Math.min(60000, 15000 * Math.pow(2, Math.min(S.fails, 2)));
-    if (ph === "live") return 2000;
-    if (ph === "countdown" || isSorteosRoute()) return 5000;
-    return 30000;
+    /* En la ruta del sorteo se mira en vivo; fuera, anti-egress: el reloj
+       local ya dispara el refresco al cambiar de fase, así que basta
+       60s con sorteo activo y 120s sin sorteo. */
+    if (isSorteosRoute()) return ph === "live" ? 2000 : 5000;
+    if (!raffle() || ph === "finished" || ph === "cancelled" || !ph) return 120000;
+    return 60000;
   }
   function schedulePoll() {
     clearTimeout(S.pollTimer);
@@ -2489,6 +2494,8 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       clearTimeout(S.pollTimer);
+    } else if (Date.now() - S.lastFetchAt < (isSorteosRoute() ? 5000 : 60000)) {
+      schedulePoll(); /* vuelta rápida: el estado sigue fresco, sin pedir */
     } else {
       fetchState(); /* al volver: estado fresco y se reprograma el poll */
     }
@@ -2497,7 +2504,10 @@
     S._pageWaitSince = 0;
     if (S.modalFor && !modalEligible()) closeModal();
     applyUI();
-    fetchState(); /* preview/ruta pudo cambiar; también acelera el poll en /app/sorteos */
+    /* Solo pedir al entrar a /app/sorteos o si el estado ya tiene >60s:
+       navegar por el resto de la web no genera pedidos de sorteos. */
+    if (isSorteosRoute() || Date.now() - S.lastFetchAt >= 60000) fetchState();
+    else schedulePoll();
     maybeShowModal();
   });
   window.addEventListener("storage", function (e) {
