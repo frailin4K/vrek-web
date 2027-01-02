@@ -2600,7 +2600,7 @@ img{background:rgba(255,255,255,.04)}
 .app-loading.splash{position:fixed;inset:0;z-index:500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0;min-height:100dvh}
 .app-loading.splash::before{content:none}
 .splash-logo{display:flex;width:min(240px,62vw);aspect-ratio:520/177}
-.splash-logo span{flex:1;background-image:url("/assets/logo.png?v=2");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge .85s cubic-bezier(.22,1,.36,1) both!important}
+.splash-logo span{flex:1;background-image:url("/assets/logo.png?v=2");background-repeat:no-repeat;background-size:400% 100%;opacity:0;animation:splashConverge 1.6s cubic-bezier(.22,1,.36,1) both!important}
 .splash-logo span:nth-child(1){background-position:0% 0;--dx:-20px}
 .splash-logo span:nth-child(2){background-position:33.333% 0;--dx:-7px;animation-delay:.07s!important}
 .splash-logo span:nth-child(3){background-position:66.666% 0;--dx:7px;animation-delay:.14s!important}
@@ -2613,12 +2613,7 @@ img{background:rgba(255,255,255,.04)}
 .splash-dots i:nth-child(4){animation-delay:.45s!important}
 @keyframes splashDot{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.splash-logo span,.splash-dots i{animation:none!important;opacity:1}}
-#boot-splash{transition:opacity .25s ease}
-.splash-wave{width:min(220px,56vw);height:26px;overflow:visible}
-.splash-wave path{fill:none;stroke:#e50914;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 240;animation:splashWave 1.15s linear infinite;filter:drop-shadow(0 0 7px rgba(229,9,20,.85))}
-.splash-wave .w2{stroke:rgba(255,255,255,.28);stroke-width:1.6;stroke-dasharray:none;animation:none;filter:none}
-@keyframes splashWave{to{stroke-dashoffset:-300}}
-@media (prefers-reduced-motion:reduce){.splash-wave path{animation:none}}
+#boot-splash{transition:opacity .35s ease}
 .home-skel{padding:96px var(--pad,48px) 40px;max-width:1600px;margin:0 auto}
 .home-skel .sk-hero{height:min(52vh,460px);border-radius:24px;margin-bottom:34px}
 .home-skel .sk-row{display:flex;gap:14px;overflow:hidden;margin-bottom:30px}
@@ -3348,7 +3343,7 @@ html.support-prompt-open,body.support-prompt-open{overflow:hidden!important}
 </style>
 </head>
 <body>
-<div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><svg class="splash-wave" viewBox="0 0 300 26" aria-hidden="true"><path class="w2" d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/><path d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/></svg></div>
+<div id="boot-splash" class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 <script>window.__vrekBootT=setTimeout(()=>{const b=document.getElementById('boot-splash');if(b)b.remove();},3500);</script>
 <div class="bg"></div>
 
@@ -4155,7 +4150,7 @@ const state={
   realtime:null,poll:null,realtimeUser:null,realtimeStatus:"",realtimeRetry:null,realtimeFails:0
 };
 const profile=()=>state.profiles.find(p=>p.id===state.profileId)||state.profiles.find(p=>p.is_main)||state.profiles[0]||null;
-function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),280);}
+function hideBootSplash(){const b=document.getElementById("boot-splash");if(!b)return;clearTimeout(window.__vrekBootT);b.classList.add("gone");setTimeout(()=>b.remove(),400);}
 function setView(){
   const h=vrekRoute();
   if(state.user&&profile()?.is_kids&&!h.startsWith("app")){document.body.classList.add("kids-mode");vrekGo("app");return;}
@@ -7061,7 +7056,7 @@ async function renderApp(){
     if(vrekRoute()&&!vrekRoute().startsWith("app"))return;
   }
   if(false){
-    root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><svg class="splash-wave" viewBox="0 0 300 26" aria-hidden="true"><path class="w2" d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/><path d="M0 13 Q 37 2 75 13 T 150 13 T 225 13 T 300 13"/></svg></div>`);
+    root.innerHTML=appShell("Inicio",`<div class="app-loading splash" role="status" aria-label="Cargando VREK"><div class="splash-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`);
     await loadCatalog();
     if(vrekRoute()&&!vrekRoute().startsWith("app"))return; // navegó fuera mientras cargaba
   }
