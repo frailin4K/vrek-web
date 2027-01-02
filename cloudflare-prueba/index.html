@@ -10025,13 +10025,13 @@ initAuth().catch(e=>{console.error(e);setView();});
 })();
 </script>
 
-<!-- VREK BETA CLOUDFLARE (ruta separada, original intacta) -->
+<!-- VREK BETA CLOUDFLARE v3 login-contrasena (ruta separada, original intacta) --><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>
 window.VREK_BACKEND='cloudflare-beta';
 window.VREK_CF_API='https://vrek-api-beta.vrek.workers.dev';
 (function(){
  var css=document.createElement('style');
- css.textContent='#cf-beta-badge{position:fixed;left:14px;bottom:14px;z-index:99999;background:rgba(10,10,14,.88);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:10px 12px;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.45)}#cf-beta-badge button{background:#f6821f;color:#111;border:0;border-radius:9px;padding:7px 10px;font-weight:800;cursor:pointer;margin-left:8px}#cf-beta-panel{position:fixed;left:14px;bottom:64px;z-index:99999;width:min(360px,calc(100vw - 28px));background:rgba(12,12,16,.96);border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#eee;padding:16px;font:14px system-ui;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}#cf-beta-panel h3{margin:0 0 6px}#cf-beta-panel .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}#cf-beta-panel input{width:100%;box-sizing:border-box;margin:10px 0 8px;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a20;color:#fff}#cf-beta-panel .go{width:100%;background:#f6821f;color:#111;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}#cf-beta-msg{margin-top:9px;color:#ffb37a;min-height:18px}';
+ css.textContent='#cf-beta-badge{position:fixed;left:14px;bottom:14px;z-index:99999;background:rgba(10,10,14,.88);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:10px 12px;font:600 13px system-ui;box-shadow:0 10px 30px rgba(0,0,0,.45)}#cf-beta-badge button{background:#f6821f;color:#111;border:0;border-radius:9px;padding:7px 10px;font-weight:800;cursor:pointer;margin-left:8px}#cf-beta-panel{display:block;position:fixed;left:14px;bottom:64px;z-index:99999;width:min(360px,calc(100vw - 28px));background:rgba(12,12,16,.96);border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#eee;padding:16px;font:14px system-ui;box-shadow:0 18px 50px rgba(0,0,0,.55)}#cf-beta-panel h3{margin:0 0 6px}#cf-beta-panel .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}#cf-beta-panel input{width:100%;box-sizing:border-box;margin:10px 0 8px;padding:10px;border-radius:10px;border:1px solid #444;background:#1a1a20;color:#fff}#cf-beta-panel .go{width:100%;background:#f6821f;color:#111;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}#cf-beta-msg{margin-top:9px;color:#ffb37a;min-height:18px}';
  document.head.appendChild(css);
  var badge=document.createElement('div');badge.id='cf-beta-badge';
  badge.innerHTML='☁️ BETA Cloudflare <span style="opacity:.65;font-weight:500">prueba, no oficial</span><button id="cf-beta-open">Probar API</button>';
@@ -10054,7 +10054,7 @@ window.VREK_CF_API='https://vrek-api-beta.vrek.workers.dev';
    try{var ses=JSON.parse(localStorage.getItem('vrek-cf-hybrid-session')||'null');set('cf-raf',ses&&ses.user?ses.user.email:'sin entrar');document.getElementById('cf-logout').style.display=ses?'block':'none';}catch(e){set('cf-raf','sin entrar');}
    try{var r4=await fetch(window.VREK_CF_API+'/api/hybrid/ads?platform=web');var d4=await r4.json();set('cf-ads',(Array.isArray(d4)?d4.length:(d4.ads||[]).length)+' '+(r4.headers.get('x-vrek-cache')||''));}catch(e){set('cf-ads','error');}
  }
- document.getElementById('cf-beta-open').onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';check();};
+ check();document.getElementById('cf-beta-open').onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';check();};
  async function cfAuth(path,label){
    var email=document.getElementById('cf-email').value.trim(),pass=document.getElementById('cf-pass').value,msg=document.getElementById('cf-beta-msg');
    if(!email||!pass){msg.textContent='Escribe correo y contraseña.';return;}
