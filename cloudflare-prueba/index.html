@@ -37,7 +37,7 @@ window.__vrekEarlyCatalogAt=Date.now();
 window.__vrekEarlyCatalog=fetch(U+"/functions/v1/catalogo",{method:"POST",headers:H,body:JSON.stringify({action:"home",refresh:false})}).then(r=>r.ok?r.json():null).catch(()=>null);
 window.__vrekEarlyHero=fetch(U+"/rest/v1/rpc/web_home_hero",{method:"POST",headers:H,body:"{}"}).then(r=>r.ok?r.json():null).catch(()=>null);
 }catch(e){}})();</script>
-<title>[BETA Cloudflare] VREK</title>
+<title>VREK</title>
 <script>
 window.vrekRoute=()=>location.pathname.replace(/^\//,"").replace(/\/$/,"");
 window.vrekGo=r=>{const p="/"+String(r||"").replace(/^#?\/?/,"");if(location.pathname!==p)history.pushState(null,"",p);window.dispatchEvent(new PopStateEvent("popstate"));};
