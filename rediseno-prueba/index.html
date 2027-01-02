@@ -33,9 +33,9 @@ const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descarga
 document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
 </script>
-<!-- BETA menú desplegable de perfil glass — solo /rediseno-prueba/ -->
+<!-- Menú desplegable de perfil glass (publicado desde beta) -->
 <style id="vrek-beta-profile-menu-css">
-.beta-pmenu{position:fixed;top:78px;right:26px;width:308px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;z-index:95;border-radius:22px;padding:10px;color:#fff;
+.beta-pmenu{position:fixed;top:78px;right:26px;width:308px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;z-index:9999;border-radius:22px;padding:10px;color:#fff;
   background:linear-gradient(180deg,rgba(24,24,29,.78),rgba(14,14,18,.82));
   backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
   border:1px solid rgba(255,255,255,.09);
@@ -86,7 +86,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 }
 @media(prefers-reduced-motion:reduce){.beta-pmenu{transition:none}}
 </style>
-<script>/* Menú de perfil: todo sin pasar por Configuración */
+<script>/* Menú de perfil v3: sesión real del mismo origen (vrek-web-auth), no el estado interno de la app */
 (()=>{
 const I={
  bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -100,31 +100,72 @@ const I={
  out:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/>',
  login:'<path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="m10 17 5-5-5-5M15 12H3"/>',
  check:'<path d="m4 12.5 5 5L20 6.5"/>',
- chev:'<path d="m9 6 6 6-6 6"/>'
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ flame:'<path d="M12 22c4.4 0 7-2.8 7-6.6 0-3-1.8-5.2-3.4-7C14.2 6.8 13 5 13 2c-3 2-4.6 4.4-4.8 7-.1 1 .1 2 .5 2.8C8 11 7.4 10 7.2 8.6 5.9 10.2 5 12 5 15.4 5 19.2 7.6 22 12 22Z"/>'
 };
 const svg=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const escH=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let menu=null,lastTrigger=null;
-const appState=()=>{try{return (typeof state!=="undefined")?state:null}catch{return null}};
-const curProfile=()=>{try{return (typeof profile==="function")?profile():null}catch{return null}};
-const avatarOf=p=>{try{return (typeof avatarHTML==="function")?avatarHTML(p):'<div class="avatar"></div>'}catch{return '<div class="avatar"></div>'}};
-function build(){
-  const st=appState(),p=curProfile(),logged=!!st?.user;
-  const profiles=(st?.profiles||[]).filter(x=>logged||x.id==="guest");
-  const typeOf=x=>x.is_main?"Principal":x.is_kids?"Niños":"Perfil";
+const SUPA_URL="https://awkmefvkzsaencazhpyt.supabase.co";
+const SUPA_KEY="sb_publishable_sqCjpLESYpINPiy6aQOkDg_3I-dgRCl";
+let menu=null,lastTrigger=null,cache={userId:null,profiles:null,at:0};
+function localSession(){
+  try{
+    const raw=localStorage.getItem("vrek-web-auth");if(!raw)return null;
+    const j=JSON.parse(raw),s=j?.currentSession||j?.session||j;
+    return s?.user?.id?s:null;
+  }catch{return null}
+}
+const chipName=()=>document.querySelector('.app-top .app-user .name')?.textContent.trim()||"";
+function avatarOf(p){
+  const id=String(p?.avatar||"");
+  if(id.startsWith("foto:"))return `<div class="avatar"><img src="/assets/avatars/${escH(id.slice(5))}.jpg" alt=""></div>`;
+  return `<div class="avatar" style="background:linear-gradient(145deg,#E50914,#800812);color:#fff">${svg("flame")}</div>`;
+}
+const typeOf=x=>x?.is_main?"Principal":x?.is_kids?"Niños":"Perfil";
+function build(logged,profiles){
+  const list=(profiles||[]).filter(x=>!/^invitado$/i.test(String(x.name||"").trim()));
+  let curId="";try{curId=localStorage.getItem("vrek-web-profile")||""}catch{}
+  const cur=list.find(x=>x.id===curId)||list.find(x=>x.is_main)||list[0]||null;
   const item=(href,icon,label,cls="")=>`<a class="beta-pmenu-item ${cls}" role="menuitem" href="${href}"><span class="ico">${svg(icon)}</span><span class="grow"><b>${label}</b></span>${svg("chev","chev")}</a>`;
-  const profRows=profiles.map(x=>`<button type="button" class="beta-pmenu-profile" role="menuitemradio" aria-checked="${x.id===p?.id}" data-action="profile-select" data-id="${escH(x.id)}">${avatarOf(x)}<span class="grow"><b>${escH(x.name)}</b><small>${typeOf(x)}${x.has_pin?" · PIN":""}</small></span>${x.has_pin?'<span class="pin">PIN</span>':""}${x.id===p?.id?svg("check","check"):""}</button>`).join("");
+  const profRows=list.map(x=>`<button type="button" class="beta-pmenu-profile" role="menuitemradio" aria-checked="${x.id===cur?.id}" data-action="profile-select" data-id="${escH(x.id)}">${avatarOf(x)}<span class="grow"><b>${escH(x.name)}</b><small>${typeOf(x)}${x.has_pin?" · PIN":""}</small></span>${x.has_pin?'<span class="pin">PIN</span>':""}${x.id===cur?.id?svg("check","check"):""}</button>`).join("");
   menu.innerHTML=`
-    <div class="beta-pmenu-head">${avatarOf(p)}<div><b>${escH(p?.name||"Perfil")}</b><span>${logged?typeOf(p||{}):"Invitado"}</span></div></div>
-    ${profiles.length>1?`<div class="beta-pmenu-label">Cambiar de perfil</div><div class="beta-pmenu-profiles">${profRows}</div><a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
+    <div class="beta-pmenu-head">${avatarOf(cur)}<div><b>${escH(logged?(cur?.name||chipName()||"Principal"):(chipName()||"Perfil"))}</b><span>${logged?(cur?typeOf(cur):"Sesión iniciada"):"Invitado"}</span></div></div>
+    ${logged&&list.length>1?`<div class="beta-pmenu-label">Cambiar de perfil</div><div class="beta-pmenu-profiles">${profRows}</div><a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
+    ${logged&&!list.length?`<a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
     ${item("/app/mi-lista","bookmark","Mi lista")}
-    ${item("/app/favoritos","heart","Favoritos")}
-    ${logged?item("/app/membresias","gem","Membresías")+item("/app/sorteos","ticket","Sorteos")+item("/app/comunidad","users","Comunidad"):""}
-    ${item("/descargas","download","Descargar app")}
-    ${logged?item("/app/config/soporte","buoy","Soporte")+item("/app/config","gear","Configuración"):""}
+    ${logged?item("/app/membresias","gem","Membresías"):""}
+    ${logged?item("/app/config","gear","Configuración"):""}
     <div class="beta-pmenu-sep"></div>
     ${logged?`<button type="button" class="beta-pmenu-item danger" role="menuitem" data-action="signout"><span class="ico">${svg("out")}</span><span class="grow"><b>Cerrar sesión</b></span></button>`
             :item("/cuenta","login","Iniciar sesión")}`;
+}
+async function fetchProfiles(session){
+  const r=await fetch(SUPA_URL+"/rest/v1/profiles?select=*&order=created_at.asc",{
+    headers:{apikey:SUPA_KEY,Authorization:"Bearer "+session.access_token}});
+  if(!r.ok)throw new Error("profiles "+r.status);
+  return r.json();
+}
+async function refresh(){
+  const session=localSession();
+  if(!session){cache={userId:null,profiles:null,at:0};if(menu&&!menu.hidden)build(false,[]);return;}
+  if(cache.userId===session.user.id&&cache.profiles&&Date.now()-cache.at<60000){
+    if(menu&&!menu.hidden)build(true,cache.profiles);return;
+  }
+  try{
+    let profiles;
+    try{profiles=await fetchProfiles(session);}
+    catch(e){
+      // Token vencido: el cliente Supabase de la página refresca la sesión guardada.
+      if(!window.supabase)throw e;
+      window.__vrekBetaSb=window.__vrekBetaSb||window.supabase.createClient(SUPA_URL,SUPA_KEY,
+        {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"vrek-web-auth"}});
+      const {data}=await window.__vrekBetaSb.auth.getSession();
+      if(!data.session){if(menu&&!menu.hidden)build(false,[]);return;}
+      profiles=await fetchProfiles(data.session);
+    }
+    cache={userId:session.user.id,profiles,at:Date.now()};
+    if(menu&&!menu.hidden)build(true,profiles);
+  }catch(e){/* con sesión local el menú completo ya se pintó; perfiles llegan al reabrir */}
 }
 function ensure(){
   if(menu&&document.body.contains(menu))return menu;
@@ -142,18 +183,31 @@ function close(focusBack=false){
   if(focusBack&&lastTrigger)lastTrigger.focus();
 }
 function open(trigger){
-  ensure();build();lastTrigger=trigger;
-  menu.hidden=false;requestAnimationFrame(()=>menu.classList.add("open"));setExpanded(true);
+  ensure();lastTrigger=trigger;
+  const session=localSession();
+  // Pintado inmediato con la sesión real: completo si hay sesión, invitado solo si no hay.
+  build(!!session,session&&cache.userId===session.user.id?cache.profiles:[]);
+  menu.hidden=false;requestAnimationFrame(()=>{menu.classList.add("open");setExpanded(true);});
+  refresh();
 }
 function toggle(trigger){ensure();(menu.hidden||!menu.classList.contains("open"))?open(trigger):close();}
-document.addEventListener("click",e=>{
+let lastToggleAt=0;
+function onTrigger(e){
   const t=e.target.closest&&e.target.closest('.app-top .app-user[data-action="profile-top"],.app-bottom a[href="/app/perfiles"]');
-  if(t){e.preventDefault();e.stopPropagation();toggle(t);return;}
+  if(!t)return false;
+  e.preventDefault();e.stopPropagation();
+  const now=Date.now();if(now-lastToggleAt<600)return true;lastToggleAt=now;
+  toggle(t);return true;
+}
+document.addEventListener("pointerdown",e=>{if(e.button>0)return;onTrigger(e);},true);
+document.addEventListener("click",e=>{
+  if(onTrigger(e))return;
   if(menu&&!menu.hidden&&!e.target.closest("#beta-profile-menu"))close();
   else if(menu&&e.target.closest("#beta-profile-menu a,#beta-profile-menu button"))close();
 },true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close(true);});
 window.addEventListener("popstate",()=>close());
+window.addEventListener("storage",e=>{if(e.key==="vrek-web-auth"){cache={userId:null,profiles:null,at:0};if(menu&&!menu.hidden)refresh();}});
 new MutationObserver(()=>setExpanded(!!(menu&&!menu.hidden&&menu.classList.contains("open"))))
   .observe(document.documentElement,{childList:true,subtree:true});
 })();
