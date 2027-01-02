@@ -33,6 +33,131 @@ const h=location.hash.replace(/^#/,"");if(/^(app|cuenta|desarrolladores|descarga
 document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const href=a.getAttribute("href")||"";if(href==="#"){e.preventDefault();return;}if(href.startsWith("/")&&!href.startsWith("//")){e.preventDefault();window.vrekGo(href);}});})();
 </script>
+<!-- BETA menú desplegable de perfil glass — solo /rediseno-prueba/ -->
+<style id="vrek-beta-profile-menu-css">
+.beta-pmenu{position:fixed;top:78px;right:26px;width:308px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;z-index:95;border-radius:22px;padding:10px;color:#fff;
+  background:linear-gradient(180deg,rgba(24,24,29,.78),rgba(14,14,18,.82));
+  backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;scrollbar-width:thin}
+.beta-pmenu.open{opacity:1;transform:none;pointer-events:auto}
+.beta-pmenu[hidden]{display:none!important}
+.beta-pmenu-head{display:flex;align-items:center;gap:11px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.beta-pmenu-head .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font-size:15px}
+.beta-pmenu-head .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.beta-pmenu-head .avatar svg{width:20px;height:20px}
+.beta-pmenu-head b{display:block;font-size:15px;line-height:1.2;color:#fff!important;-webkit-text-fill-color:#fff}
+.beta-pmenu-head span{display:block;font-size:12px;color:rgba(255,255,255,.62);margin-top:2px}
+.beta-pmenu-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.48);padding:8px 10px 5px}
+.beta-pmenu-profiles{display:grid;gap:2px}
+.beta-pmenu-profile,.beta-pmenu-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:14px;padding:9px 10px;text-decoration:none;box-sizing:border-box}
+.beta-pmenu-profile:hover,.beta-pmenu-item:hover,.beta-pmenu-profile:focus-visible,.beta-pmenu-item:focus-visible{background:rgba(255,255,255,.08);outline:none}
+.beta-pmenu-profile .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font-size:13px}
+.beta-pmenu-profile .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.beta-pmenu-profile .avatar svg{width:16px;height:16px}
+.beta-pmenu-profile .grow,.beta-pmenu-item .grow{flex:1;min-width:0}
+.beta-pmenu-profile b,.beta-pmenu-item b{display:block;font-size:13.5px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important;-webkit-text-fill-color:#fff}
+.beta-pmenu-profile small{display:block;font-size:11.5px;color:rgba(255,255,255,.58);margin-top:1px}
+.beta-pmenu-profile .check{width:18px;height:18px;color:#ff2a35;flex:none}
+.beta-pmenu-profile .pin{font-size:10px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 7px;flex:none}
+.beta-pmenu-sep{height:1px;background:rgba(255,255,255,.08);margin:8px 4px}
+.beta-pmenu-item .ico{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;color:rgba(255,255,255,.88);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.08)}
+.beta-pmenu-item .ico svg{width:17px;height:17px}
+.beta-pmenu-item .chev{width:15px;height:15px;color:rgba(255,255,255,.4);flex:none}
+.beta-pmenu-item.danger b{color:#ff6b72!important;-webkit-text-fill-color:#ff6b72}
+.beta-pmenu-item.danger .ico{color:#ff6b72}
+.beta-pmenu-manage{display:block;text-align:center;font-size:12.5px;font-weight:650;color:rgba(255,255,255,.72);text-decoration:none;padding:8px;border-radius:12px}
+.beta-pmenu-manage:hover{background:rgba(255,255,255,.07);color:#fff}
+.app-top .app-user .beta-chev{transition:transform .18s ease}
+.app-top .app-user[aria-expanded="true"] .beta-chev{transform:rotate(180deg)}
+@media(max-width:860px){
+  .beta-pmenu{top:auto;right:12px;left:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - 120px);transform-origin:bottom center;transform:translateY(10px) scale(.98)}
+  .beta-pmenu.open{transform:none}
+  .beta-pmenu-head{padding:6px 10px 9px;margin-bottom:5px}
+  .beta-pmenu-head .avatar{width:34px;height:34px}
+  .beta-pmenu-label{padding:5px 10px 3px}
+  .beta-pmenu-profile,.beta-pmenu-item{padding:6px 10px}
+  .beta-pmenu-profile .avatar,.beta-pmenu-item .ico{width:28px;height:28px}
+  .beta-pmenu-manage{padding:5px}
+  .beta-pmenu-sep{margin:5px 4px}
+}
+@media(prefers-reduced-motion:reduce){.beta-pmenu{transition:none}}
+</style>
+<script>/* Menú de perfil: todo sin pasar por Configuración */
+(()=>{
+const I={
+ bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ heart:'<path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2Z"/>',
+ gem:'<path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6L12 21"/>',
+ ticket:'<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.6 2.2 3 4.6"/>',
+ download:'<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/>',
+ buoy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+ out:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+ login:'<path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="m10 17 5-5-5-5M15 12H3"/>',
+ check:'<path d="m4 12.5 5 5L20 6.5"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>'
+};
+const svg=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const escH=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let menu=null,lastTrigger=null;
+const appState=()=>{try{return (typeof state!=="undefined")?state:null}catch{return null}};
+const curProfile=()=>{try{return (typeof profile==="function")?profile():null}catch{return null}};
+const avatarOf=p=>{try{return (typeof avatarHTML==="function")?avatarHTML(p):'<div class="avatar"></div>'}catch{return '<div class="avatar"></div>'}};
+function build(){
+  const st=appState(),p=curProfile(),logged=!!st?.user;
+  const profiles=(st?.profiles||[]).filter(x=>logged||x.id==="guest");
+  const typeOf=x=>x.is_main?"Principal":x.is_kids?"Niños":"Perfil";
+  const item=(href,icon,label,cls="")=>`<a class="beta-pmenu-item ${cls}" role="menuitem" href="${href}"><span class="ico">${svg(icon)}</span><span class="grow"><b>${label}</b></span>${svg("chev","chev")}</a>`;
+  const profRows=profiles.map(x=>`<button type="button" class="beta-pmenu-profile" role="menuitemradio" aria-checked="${x.id===p?.id}" data-action="profile-select" data-id="${escH(x.id)}">${avatarOf(x)}<span class="grow"><b>${escH(x.name)}</b><small>${typeOf(x)}${x.has_pin?" · PIN":""}</small></span>${x.has_pin?'<span class="pin">PIN</span>':""}${x.id===p?.id?svg("check","check"):""}</button>`).join("");
+  menu.innerHTML=`
+    <div class="beta-pmenu-head">${avatarOf(p)}<div><b>${escH(p?.name||"Perfil")}</b><span>${logged?typeOf(p||{}):"Invitado"}</span></div></div>
+    ${profiles.length>1?`<div class="beta-pmenu-label">Cambiar de perfil</div><div class="beta-pmenu-profiles">${profRows}</div><a class="beta-pmenu-manage" href="/app/perfiles">Administrar perfiles</a><div class="beta-pmenu-sep"></div>`:""}
+    ${item("/app/mi-lista","bookmark","Mi lista")}
+    ${item("/app/favoritos","heart","Favoritos")}
+    ${logged?item("/app/membresias","gem","Membresías")+item("/app/sorteos","ticket","Sorteos")+item("/app/comunidad","users","Comunidad"):""}
+    ${item("/descargas","download","Descargar app")}
+    ${logged?item("/app/config/soporte","buoy","Soporte")+item("/app/config","gear","Configuración"):""}
+    <div class="beta-pmenu-sep"></div>
+    ${logged?`<button type="button" class="beta-pmenu-item danger" role="menuitem" data-action="signout"><span class="ico">${svg("out")}</span><span class="grow"><b>Cerrar sesión</b></span></button>`
+            :item("/cuenta","login","Iniciar sesión")}`;
+}
+function ensure(){
+  if(menu&&document.body.contains(menu))return menu;
+  menu=document.createElement("div");
+  menu.className="beta-pmenu";menu.id="beta-profile-menu";menu.setAttribute("role","menu");
+  menu.setAttribute("aria-label","Menú de perfil");menu.hidden=true;
+  document.body.appendChild(menu);
+  return menu;
+}
+function setExpanded(v){document.querySelectorAll('.app-top .app-user[data-action="profile-top"],.app-bottom a[href="/app/perfiles"]').forEach(el=>{el.setAttribute("aria-haspopup","menu");el.setAttribute("aria-expanded",String(v));el.setAttribute("aria-controls","beta-profile-menu");});}
+function close(focusBack=false){
+  if(!menu||menu.hidden)return;
+  menu.classList.remove("open");setExpanded(false);
+  setTimeout(()=>{if(menu&&!menu.classList.contains("open"))menu.hidden=true;},190);
+  if(focusBack&&lastTrigger)lastTrigger.focus();
+}
+function open(trigger){
+  ensure();build();lastTrigger=trigger;
+  menu.hidden=false;requestAnimationFrame(()=>menu.classList.add("open"));setExpanded(true);
+}
+function toggle(trigger){ensure();(menu.hidden||!menu.classList.contains("open"))?open(trigger):close();}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest('.app-top .app-user[data-action="profile-top"],.app-bottom a[href="/app/perfiles"]');
+  if(t){e.preventDefault();e.stopPropagation();toggle(t);return;}
+  if(menu&&!menu.hidden&&!e.target.closest("#beta-profile-menu"))close();
+  else if(menu&&e.target.closest("#beta-profile-menu a,#beta-profile-menu button"))close();
+},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close(true);});
+window.addEventListener("popstate",()=>close());
+new MutationObserver(()=>setExpanded(!!(menu&&!menu.hidden&&menu.classList.contains("open"))))
+  .observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 <meta name="description" content="Descarga VREK para Android y PC. Las apps están en fase beta: solo versiones beta, directo desde los manifiestos oficiales.">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
